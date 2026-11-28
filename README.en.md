@@ -9,23 +9,24 @@ Try it: **https://jungrok5.github.io/air-strings/**
 
 ## How to play
 
+There are two states, **playing** and **editing**. While playing, however wildly you strum, the strings and pads stay where they are; the pencil button at the top switches to editing, where strings are hung, moved and removed and pads are arranged. It keeps a two-person jam from wrecking the layout.
+
 | Gesture | What happens |
 |---|---|
-| Pinch thumb and index finger on both hands, pull apart, let go | A string hangs between your hands |
+| (Editing) pinch thumb and index finger on both hands, hold still 0.3 s, pull apart, let go | A string hangs between your hands (it starts when the ring around the pinch fills) |
 | Sweep an index (or middle) finger across a string | Pluck it; the faster the sweep, the louder |
 | Height of the string | Pitch: higher is higher; a slanted string plays a different note wherever you pluck it |
-| Hold an open palm still for 0.6 s, then turn your hand | The instrument wheel turns; make a fist to confirm |
-| Pinch a string's end (or middle) with one hand and move it | That end (or the whole string) follows; drop it on the bin at the top to delete it |
-| Make a fist over a string | Delete that string |
+| (Editing) hold an open palm still for 0.6 s, then turn your hand | The instrument wheel turns; make a fist to confirm |
+| (Editing) pinch a string's end (or middle) with one hand, hold 0.2 s, then move it | That end (or the whole string) follows; drop it on the bin at the top to delete it |
 | (Pads on) hit a pad at the edge of the screen with a hand or finger | A drum or chord sounds |
-| (Wearing a mask) sweep a hand across your face | Face-changing: the next mask |
-| Touch the screen with two fingers / swipe with one | String a new string / pluck by touch |
-| Drag a string's end / press and hold a string, then drag | Move an end / move the whole string by touch (the bin deletes) |
+| (Wearing a mask) sweep an open palm across your face | Face-changing: the next mask (a pointing hand strumming past is ignored) |
+| Swipe with one finger / (editing) touch with two | Pluck / hang a new string by touch |
+| (Editing) drag a string's end / press and hold a string, then drag | Move an end / move the whole string by touch (the bin deletes) |
 | Rub a cello string with a fingertip | It sounds long, like a bow |
 
 - Eight instruments: harp, gayageum (with its vibrato), kalimba, marimba, glass bell, synth, cello (bowed) and drums (kick, tom, snare, clap and hi-hat by height). Each string keeps the instrument it was hung with, so instruments can be mixed.
 - Scales: pentatonic, pyeongjo, gyemyeonjo (Korean modes), major, blues. No string ever plays a note outside the scale.
-- Pads: turn them on from the square button at the top right and drum spots appear around the edge of the screen. A fingertip entering one fast hits it (resting a hand inside does not); by touch, tap, or slide across pads to roll them. Each pad plays a kick, snare, hi-hat, tom, clap or crash, or a C, G, Am, F, Dm or Em chord in the chosen instrument. "Arrange pads" lets you drag them, resize them by the corner dot, tap to choose the sound, drop them on the bin, or add more. One person can play the pads around the edge while another plays the strings in the middle (up to four hands are tracked). Pad layouts go into saves and challenge links too.
+- Pads: turn them on from the square button at the top right and drum spots appear around the edge of the screen. A fingertip entering one fast hits it (resting a hand inside does not); by touch, tap, or slide across pads to roll them. Each pad plays a kick, snare, hi-hat, tom, clap or crash, or a C, G, Am, F, Dm or Em chord in the chosen instrument. In editing you can drag them, resize them by the corner dot, tap to choose the sound, drop them on the bin, or add more. One person can play the pads around the edge while another plays the strings in the middle (once two or more faces are in view up to four hands are tracked; with one face only two, which keeps it light). Pad layouts go into saves and challenge links too.
 - Loop: tap once to record, again to loop it; plucks during playback are overdubbed.
 - Cello (bowed): cello strings are not plucked but rubbed; rubbing speed is loudness, and rubbing along a slanted string glides the pitch.
 - Play-along songs: only the notes a song needs hang as steps, and the next one lights up. Fourteen public-domain tunes are included: Twinkle Twinkle Little Star, Mary Had a Little Lamb, Hänschen klein, Ode to Joy, Happy Birthday, Jingle Bells, Silent Night, Oh My Darling Clementine, London Bridge, Row Row Row Your Boat, Amazing Grace, When the Saints Go Marching In, Für Elise and the Fifth Symphony.
@@ -36,7 +37,7 @@ Try it: **https://jungrok5.github.io/air-strings/**
 - Flash: a hard strum through two or more strings flashes the stage in that instrument's colour.
 - Challenge links: "make a challenge link" in Saves packs the current layout (and song) into one link; whoever opens it starts with the same layout. Everything lives in the URL, no server.
 - Demo: "watch the demo first" on the start screen lets virtual hands show stringing, plucking, the instrument wheel, deleting and face-changing in 20 seconds.
-- Face cover: from the face button at the top right, choose a mask, mosaic, blur or hide camera. The live view and the recording get the same cover. Masks and mosaic follow face detection (MediaPipe Face Detector); if no frame may ever show the face, use hide camera (strings and hand skeleton only, no camera picture). The choice is remembered.
+- Face cover: from the face button at the top right, choose a mask, mosaic, blur or hide camera, and how big the cover is (small, medium, large). The live view and the recording get the same cover. Masks and mosaic follow face detection (MediaPipe Face Detector); if no frame may ever show the face, use hide camera (strings and hand skeleton only, no camera picture). The choice is remembered.
 - Face-changing: wearing a mask, sweep a hand across your face and the next mask wipes in the way your hand moved, with a whoosh and a woodblock clack. Seven masks: fox, four painted opera faces (red, blue, gold, black and white), robot and moon. By touch, swipe a finger fast across the face or tap the mask row in the menu.
 - Saves: name and save the layout, instrument, scale and loop in this browser (localStorage), then load them back. The last state is kept automatically and returns next time.
 
@@ -53,6 +54,10 @@ When you switch apps or turn the screen off, the page lets go of sound and the c
 - Recording: canvas `captureStream` + Web Audio `MediaStreamDestination` → `MediaRecorder` (H.264 MP4 first, WebM otherwise)
 - Drawing: Canvas 2D, a single `index.html` with no build step
 - Performance: strings at rest and the note lanes are drawn once on a still layer and redrawn only when they change; masks have their own layer. Canvas resolution follows the frame rate, and sparks are drawn in batches by colour. Voices are capped at 24 and a string plucked again damps its last note. Hand and face detection take turns rather than running in the same frame.
+
+## Tests
+
+`npm install`, then `npm test`: a headless Chromium fakes touches, hand landmarks and a camera and runs each feature. See [tests/README.md](tests/README.md).
 
 ## Running it
 

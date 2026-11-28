@@ -40,7 +40,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .ib:active,.chip:active,.pill:active{transform:scale(.95)}
 .sp{flex:1}
 .pill{display:flex;gap:6px;align-items:center;padding:0 12px;font-size:14px;white-space:nowrap;flex:none}
-#beatBtn.on{border-color:var(--gold);color:var(--gold)}
+#beatBtn.on,#editBtn.on{border-color:var(--gold);color:var(--gold)}
+#editBtn.on{background:rgba(255,209,102,.18)}
 #beatBtn.on svg{animation:pulse .625s infinite}
 .pill b{width:10px;height:10px;border-radius:50%;background:var(--red);display:block;flex:none}
 #loop.rec,#rec.on{border-color:var(--red);color:#ffb3ba}
@@ -134,15 +135,15 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
       <option value="blues">블루스</option>
     </select>
     <div class="sp"></div>
+    <button class="ib" id="editBtn" aria-label="편집 (줄 걸기·옮기기, 패드 배치)" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
     <button class="ib" id="layoutBtn" aria-label="줄과 패드" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7"/></svg></button>
     <button class="ib" id="camBtn" aria-label="카메라와 얼굴 가리기" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M8.5 9.5h.01M15.5 9.5h.01M9 14c1.8 1.4 4.2 1.4 6 0"/><path d="M5 20h14"/></svg></button>
   </div>
   <div id="menu" class="pop" hidden></div>
   <div id="songMenu" class="pop" hidden></div>
   <div id="layoutMenu" class="pop" hidden>
-    <small>패드는 화면 가장자리의 드럼 자리예요. 한 사람은 패드, 한 사람은 줄을 쳐도 돼요</small>
+    <small>패드는 화면 가장자리의 드럼 자리예요. 한 사람은 패드, 한 사람은 줄을 쳐도 돼요. 배치는 연필 버튼(편집)에서 바꿔요</small>
     <button id="padToggle">패드 켜기</button>
-    <button id="padEdit">패드 배치 편집</button>
     <button id="undo">마지막 줄 지우기</button>
     <button id="clear">모든 줄 지우기</button>
   </div>
@@ -161,6 +162,8 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
   <div id="camMenu" class="pop" hidden>
     <small>얼굴 가리기 · 화면과 녹화 영상에 함께 적용돼요</small>
     <div id="faceList"></div>
+    <small>가리는 크기</small>
+    <div class="seg" id="maskSize" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-z="s">작게</button><button data-z="m">보통</button><button data-z="l">크게</button></div>
     <button id="flipCam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg>앞·뒤 카메라 전환</button>
   </div>
 
@@ -182,13 +185,9 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
       <h1>Air Strings<span>허공에 빛의 줄을 걸고 손가락으로 튕기는 악기</span></h1>
       <button class="demo" id="startDemo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>데모 먼저 보기 · 20초</button>
       <ul class="how">
-        <li><svg viewBox="0 0 44 44"><circle cx="8" cy="26" r="5" stroke="#f4f1ea" stroke-width="2"/><circle cx="36" cy="16" r="5" stroke="#f4f1ea" stroke-width="2"/><path d="M8 26 36 16" stroke="#ffd166" stroke-width="3"/></svg><div><b>줄 걸기</b>양손 엄지·검지를 집은 채 벌렸다가 놓아요</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M4 30 40 30" stroke="#ffd166" stroke-width="3"/><path d="M22 6v34" stroke="#f4f1ea" stroke-width="2" stroke-dasharray="3 4"/><path d="M17 35l5 6 5-6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>튕기기</b>검지로 줄을 긋고 지나가요. 빠를수록 크게</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M4 8h36M4 18h36M4 28h36M4 38h36" stroke="#f4f1ea" stroke-opacity=".3" stroke-width="2"/><path d="M8 38 36 8" stroke="#5eead4" stroke-width="3"/></svg><div><b>높이가 곧 음</b>위로 갈수록 높은 음. 비스듬한 줄은 튕기는 자리마다 음이 달라요</div></li>
-        <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="15" stroke="#f4f1ea" stroke-opacity=".35" stroke-width="2"/><path d="M22 7a15 15 0 0 1 14 10" stroke="#ff5ec4" stroke-width="3"/><path d="M33 12l3 5 5-2" stroke="#ff5ec4" stroke-width="2"/></svg><div><b>악기 바퀴</b>손바닥을 펴고 잠깐 멈췄다가 손을 돌려요. 주먹을 쥐면 확정</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M4 22c6-5 10 5 16 0s10-5 16 0" stroke="#b98cff" stroke-width="3"/><path d="M10 34 34 10" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>첼로는 활로</b>첼로 줄은 손끝으로 문지르면 길게 울려요</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M4 22h36" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><rect x="14" y="12" width="16" height="18" rx="6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>패드</b>오른쪽 위 네모 버튼에서 켜면 화면 가장자리에 드럼 자리가 생겨요. 손이나 손가락으로 치고, 배치도 바꿀 수 있어요</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M4 22h36" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><rect x="14" y="12" width="16" height="18" rx="6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>옮기기·지우기</b>줄 끝이나 가운데를 집어서 옮겨요. 위쪽 휴지통에 놓거나 줄 위에서 주먹을 쥐면 지워져요</div></li>
+        <li><svg viewBox="0 0 44 44"><path d="M4 30 40 30" stroke="#ffd166" stroke-width="3"/><path d="M22 6v34" stroke="#f4f1ea" stroke-width="2" stroke-dasharray="3 4"/><path d="M17 35l5 6 5-6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>튕기기</b>검지로 줄을 긋고 지나가요. 줄의 높이가 곧 음이에요</div></li>
+        <li><svg viewBox="0 0 44 44"><path d="M8 36h7L36 15l-7-7L8 29z" stroke="#ffd166" stroke-width="2.5"/><path d="M26 11l7 7" stroke="#ffd166" stroke-width="2.5"/></svg><div><b>편집</b>연필 버튼을 누르면 양손을 집고 잠깐 멈췄다 벌려 줄을 걸고, 집어서 옮기고, 휴지통에 놓아 지워요. 연주 중엔 배치가 안 바뀌어요</div></li>
+        <li><svg viewBox="0 0 44 44"><rect x="3" y="6" width="12" height="9" rx="3" stroke="#ff6b6b" stroke-width="2"/><rect x="29" y="6" width="12" height="9" rx="3" stroke="#5eead4" stroke-width="2"/><path d="M8 30 36 26" stroke="#ffd166" stroke-width="3"/></svg><div><b>둘이서</b>한 사람은 가장자리 패드, 한 사람은 가운데 줄. 얼굴은 가면으로 가리고, 손바닥으로 얼굴 앞을 쓸면 변검</div></li>
       </ul>
       <div class="go">
         <button class="p" id="startCam">카메라로 시작</button>
@@ -406,7 +405,7 @@ function parseSong(text){
   return {notes: f.notes, bad: r.bad.slice(0, 8), fmt: label, title: r.title || '', shift: f.shift, folded: f.folded};
 }
 
-const S = {pads:[], padsOn:false, padEdit:false, pid:0, padDrag:null, strings:[], inst:0, scale:'penta', mirror:true, hands:[], live:null, liveLostAt:0, wheel:null, song:null,
+const S = {pads:[], padsOn:false, edit:false, arm:null, pid:0, padDrag:null, strings:[], inst:0, scale:'penta', mirror:true, hands:[], live:null, liveLostAt:0, wheel:null, song:null,
   sparks:[], laneFlash:{}, contacts:[], mode:'off', facing:'user', fake:null, fakeMode:false, sid:0, hid:0, lastVideoTime:-1, handsAt:0};
 
 function laneCount(){ return SCALES[S.scale].length*2 + 1; }
@@ -732,7 +731,7 @@ function padSweep(a, b, dt, now){
 }
 const rrect = (r, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(r.x, r.y, r.w, r.h, rad); else g.rect(r.x, r.y, r.w, r.h); };
 function drawPad(p, now){
-  const r = padRect(p), c = padColor(p), f = p.hitAt ? Math.max(0, 1 - (now - p.hitAt)/280) : 0, rad = Math.min(16, r.w/4, r.h/4), edit = S.padEdit;
+  const r = padRect(p), c = padColor(p), f = p.hitAt ? Math.max(0, 1 - (now - p.hitAt)/280) : 0, rad = Math.min(16, r.w/4, r.h/4), edit = S.edit;
   g.fillStyle = rgba(c, .1 + .42*f*(p.vel || 1)); rrect(r, rad); g.fill();
   g.strokeStyle = rgba(c, .5 + .5*f); g.lineWidth = 2 + 2*f; if (edit) g.setLineDash([7, 5]); rrect(r, rad); g.stroke(); g.setLineDash([]);
   if (f > 0){ const k = (1 - f)*16; g.strokeStyle = rgba(c, .6*f); g.lineWidth = 2; rrect({x:r.x - k, y:r.y - k, w:r.w + 2*k, h:r.h + 2*k}, rad + k); g.stroke(); }
@@ -745,11 +744,18 @@ function drawPad(p, now){
 const padLive = (p, now) => p.hitAt && now - p.hitAt < 280;
 function padUI(){
   $('#padToggle').textContent = S.padsOn ? '패드 끄기' : '패드 켜기';
-  const ed = S.padEdit; $('#editBar').hidden = !ed; document.querySelector('.acts').hidden = ed || DEMO.on;
+  const ed = S.edit && !DEMO.on; $('#editBar').hidden = !ed; document.querySelector('.acts').hidden = ed || DEMO.on;
+  $('#editBtn').classList.toggle('on', S.edit); $('#editBtn').setAttribute('aria-pressed', String(S.edit));
+  $('#padAdd').hidden = $('#padReset').hidden = !S.padsOn;
 }
-function padsToggle(on){ S.padsOn = on ?? !S.padsOn; if (S.padsOn && !S.pads.length) S.pads = defaultPads(); if (!S.padsOn) S.padEdit = false; padUI(); autosave();
+function padsToggle(on){ S.padsOn = on ?? !S.padsOn; if (S.padsOn && !S.pads.length) S.pads = defaultPads(); padUI(); autosave();
   hintOnce(S.padsOn ? '가장자리 패드를 손이나 손가락으로 쳐 보세요. 가운데 줄은 그대로예요' : '패드를 껐어요'); }
-function padEditToggle(on){ S.padEdit = on ?? !S.padEdit; if (S.padEdit){ if (!S.padsOn) padsToggle(true); } padUI(); autosave(); }
+// Playing never changes the layout; editing is where strings are hung, moved and removed, pads arranged and the instrument wheel turned
+function padEditToggle(on){
+  S.edit = on ?? !S.edit;
+  if (!S.edit){ S.wheel = null; S.arm = null; grabCancel(); if (S.live) S.live = null; }
+  padUI(); hintOnce(S.edit ? '편집 중이에요. 다 하면 편집 끝을 눌러요' : '연주 상태예요. 이제 쳐도 줄 배치가 바뀌지 않아요');
+}
 function openPadMenu(p){
   S.padSel = p.id; const box = $('#padSounds'); box.textContent = '';
   for (const [code, name] of PAD_SOUNDS){ const b = document.createElement('button'), i = document.createElement('i');
@@ -761,7 +767,7 @@ $('#padSounds').addEventListener('click', e => { const b = e.target.closest('but
   p.s = b.dataset.s; if (p.s[0] === 'c') p.inst = padInst(S.inst); $('#padMenu').hidden = true; p.hitAt = 0; hitPad(p, .7, performance.now(), true); autosave(); });
 $('#padDel').addEventListener('click', () => { S.pads = S.pads.filter(x => x.id !== S.padSel); $('#padMenu').hidden = true; autosave(); });
 $('#padToggle').addEventListener('click', () => { closePops(); padsToggle(); });
-$('#padEdit').addEventListener('click', () => { closePops(); padEditToggle(true); });
+$('#editBtn').addEventListener('click', () => { closePops(); padEditToggle(); });
 $('#padDone').addEventListener('click', () => padEditToggle(false));
 $('#padAdd').addEventListener('click', () => { S.pads.push({id:++S.pid, x:.4, y:.45, w:.2, h:.1, s:'d2', inst:0}); autosave(); });
 $('#padReset').addEventListener('click', () => { S.pads = defaultPads(); autosave(); });
@@ -847,7 +853,7 @@ function restore(st, withLoop){
   if (Array.isArray(st.pads)){
     const ok = new Set(PAD_SOUNDS.map(x => x[0])), n01 = v => typeof v === 'number' && isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
     S.pads = st.pads.filter(p => p && ok.has(p.s)).slice(0, 40).map(p => ({id:++S.pid, x:n01(p.x), y:n01(p.y), w:Math.max(.05, n01(p.w)), h:Math.max(.04, n01(p.h)), s:p.s, inst:padInst(p.inst)}));
-    S.padsOn = !!st.padsOn && S.pads.length > 0; S.padEdit = false; fitPads(); padUI();
+    S.padsOn = !!st.padsOn && S.pads.length > 0; S.edit = false; fitPads(); padUI();
   }
   const pids = S.pads.map(p => p.id);
   LP.state = 'off'; LP.ev = [];
@@ -1017,7 +1023,8 @@ const MASKS = [['fox','여우'],['opRed','변검 · 홍'],['opBlue','변검 · �
 const MASK_COLOR = {fox:'#ff9f45', opRed:'#e0283c', opBlue:'#3d7bff', opGold:'#ffc83d', opMono:'#ffffff', robot:'#c9ced8', moon:'#ffe9a0'};
 const FACE_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
 const KEY_FACE = 'airstrings.face';
-const F = {at:0, mode:'none', mask:0, det:null, loading:null, failed:false, faces:[], seenAt:0, tick:0, fake:null, swap:null, swapAt:0, trail:null};
+const MASK_SIZE = {s:.82, m:1, l:1.22};
+const F = {at:0, size:'m', mode:'none', mask:0, det:null, loading:null, failed:false, faces:[], seenAt:0, tick:0, fake:null, swap:null, swapAt:0, trail:null};
 const masky = m => m !== 'none' && m !== 'hide';
 const fc = document.createElement('canvas'), fg = fc.getContext('2d');
 async function loadFace(){
@@ -1030,6 +1037,15 @@ async function loadFace(){
   })();
   try { return await F.loading; } catch(e){ F.loading = null; F.failed = true; hintOnce('얼굴 인식을 불러오지 못했어요. 카메라 숨기기를 써 주세요'); return null; }
 }
+// two hands for one player; four once a second face has been in view for a moment, back to two a few seconds after it leaves
+const HN = {n:2, want:2, since:0};
+function handsWanted(faces, now){
+  const w = faces >= 2 ? 4 : 2; if (w !== HN.want){ HN.want = w; HN.since = now; }
+  if (HN.want !== HN.n && landmarker && now - HN.since > (HN.want === 4 ? 800 : 3000)){
+    HN.n = HN.want; try { landmarker.setOptions({numHands:HN.n}); } catch(e){}
+    hintOnce(HN.n === 4 ? '두 사람이 보여서 손을 4개까지 찾아요' : '한 사람이라 손을 2개만 찾아요');
+  }
+}
 function setFace(m){
   const old = MASKS.findIndex(x => x[0] === m); if (old >= 0){ F.mask = old; m = 'mask'; } // earlier saves kept the mask name
   if (!FACE_MODES.some(x => x[0] === m)) m = 'none';
@@ -1038,8 +1054,10 @@ function setFace(m){
   faceMenuUI();
   if (masky(m)) loadFace();
 }
-function saveFacePref(){ store.set(KEY_FACE, {mode:F.mode, mask:F.mask}); }
-function faceMenuUI(){
+function saveFacePref(){ store.set(KEY_FACE, {mode:F.mode, mask:F.mask, size:F.size}); }
+function faceSizeUI(){ [...$('#maskSize').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === F.size))); }
+$('#maskSize').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.size = b.dataset.z; saveFacePref(); faceSizeUI(); });
+function faceMenuUI(){ faceSizeUI();
   [...$('#faceList').children].forEach(b => { b.setAttribute('aria-current', b.dataset.m === F.mode);
     if (b.dataset.m === 'mask') b.textContent = `가면 · ${MASKS[F.mask][1]}`; });
 }
@@ -1085,7 +1103,7 @@ function faceUpdate(dets, now){
 }
 function drawCrop(f, blur){
   const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
-  const k = f.w / f.src.w, sw = f.src.w*1.1, sh = f.src.h*1.35, scx = f.src.x + f.src.w/2, scy = f.src.y + f.src.h*.42;
+  const k = f.w / f.src.w, z = MASK_SIZE[F.size], sw = f.src.w*.98*z, sh = f.src.h*1.22*z, scx = f.src.x + f.src.w/2, scy = f.src.y + f.src.h*.42;
   const ax = Math.max(0, scx - sw/2), ay = Math.max(0, scy - sh/2), bx = Math.min(vw, scx + sw/2), by = Math.min(vh, scy + sh/2);
   if (bx - ax < 2 || by - ay < 2) return;
   const n = blur ? 10 : 12; fc.width = n; fc.height = Math.max(2, Math.round(n*(by-ay)/(bx-ax)));
@@ -1098,7 +1116,7 @@ function drawCrop(f, blur){
   g.restore(); g.imageSmoothingEnabled = true;
 }
 function drawMask(kind, f, now){
-  const u = Math.max(f.w*.5, f.h*.55); // the face itself, forehead to chin; ears and hair stay visible
+  const u = Math.max(f.w*.43, f.h*.47)*MASK_SIZE[F.size]; // the face itself, forehead to chin; ears and hair stay visible
   g.save(); g.translate(f.x, f.y - f.h*.08); g.rotate(f.roll); g.lineJoin = 'round'; g.lineCap = 'round';
   if (kind === 'fox'){
     for (const sx of [-1, 1]){
@@ -1236,7 +1254,7 @@ function vision(){
 async function loadHands(){
   const {mod:{HandLandmarker}, files} = await vision();
   const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d},
-    runningMode:'VIDEO', numHands:4, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
+    runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
   try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch(e){ landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
@@ -1279,22 +1297,29 @@ function updateHands(dets, now){
 }
 function gestures(dt, now){
   const hs = S.hands, pinchers = hs.filter(h => h.pinch);
-  // 0. a single pinch that starts on a string's end moves that end; on its middle, the whole string
+  // 0. (editing) a single pinch on a string's end, held still for a moment, moves that end; on its middle, the whole string
   for (const h of hs){
-    if (h.pinch && !h.wasPinch && !S.grab && !S.live && !S.wheel){ const hit = grabHit(h.pinchPt, h.size*.6, h.size*.35); if (hit) grabStart(hit, h.pinchPt, 'hand', h.id, now); }
+    if (h.pinch && !h.wasPinch){ h.pinchT0 = now; h.pinchAt = {...h.pinchPt}; h.cand = S.edit && !S.grab && !S.live && !S.wheel ? grabHit(h.pinchPt, h.size*.6, h.size*.35) : null; }
+    if (!h.pinch) h.cand = null;
+    if (h.cand && !S.grab && pinchers.length === 1){
+      if (D(h.pinchPt, h.pinchAt) > h.size*.5) h.cand = null;
+      else if (now - h.pinchT0 >= 200){ grabStart(h.cand, h.pinchPt, 'hand', h.id, now); h.cand = null; }
+    }
     h.wasPinch = h.pinch;
   }
-  if (S.grab && S.grab.src === 'hand'){
-    const h = hs.find(x => x.id === S.grab.id);
-    if (pinchers.length >= 2 && now - S.grab.t0 < 450) grabCancel();   // the other hand joined at once: it is a new string
-    else if (!h || !h.pinch) grabEnd(now);
-    else grabMove(h.pinchPt);
-  }
-  // 1. two pinches stretch a new string
-  if (pinchers.length >= 2 && !S.wheel && !S.grab){ S.live = {a:pinchers[0].pinchPt, b:pinchers[1].pinchPt, src:'hand'}; S.liveLostAt = 0; }
-  else if (S.live && S.live.src === 'hand'){
-    if (!S.liveLostAt) S.liveLostAt = now;
-    if (now - S.liveLostAt > 120) commitLive();
+  if (S.grab && S.grab.src === 'hand'){ const h = hs.find(x => x.id === S.grab.id); if (!h || !h.pinch) grabEnd(now); else grabMove(h.pinchPt); }
+  // 1. (editing) two pinches held still for 0.3 s, then pulled apart, stretch a new string. A pinch that moves at once is playing, not stringing
+  if (S.edit && pinchers.length >= 2 && !S.wheel && !S.grab){
+    const [p1, p2] = pinchers, key = p1.id + ':' + p2.id;
+    if (S.live && S.live.src === 'hand'){ S.live.a = p1.pinchPt; S.live.b = p2.pinchPt; S.liveLostAt = 0; }
+    else {
+      if (!S.arm || S.arm.key !== key) S.arm = {key, t0:now, a:{...p1.pinchPt}, b:{...p2.pinchPt}, bad:false};
+      if (D(p1.pinchPt, S.arm.a) > p1.size*.6 || D(p2.pinchPt, S.arm.b) > p2.size*.6) S.arm.bad = true;
+      if (!S.arm.bad && now - S.arm.t0 >= 300){ S.live = {a:p1.pinchPt, b:p2.pinchPt, src:'hand'}; S.liveLostAt = 0; S.arm = null; }
+    }
+  } else {
+    if (pinchers.length < 2) S.arm = null;
+    if (S.live && S.live.src === 'hand'){ if (!S.liveLostAt) S.liveLostAt = now; if (now - S.liveLostAt > 120) commitLive(); }
   }
   // 2. fingertips sweeping across strings pluck them; rubbing a bowed string bows it
   for (const h of hs){
@@ -1304,7 +1329,7 @@ function gestures(dt, now){
   }
   // 3. open palm held still opens the instrument wheel; turning the hand turns it; a fist closes it
   if (!S.wheel){
-    for (const h of hs){
+    if (S.edit) for (const h of hs){
       // one open hand held still opens it; two raised hands (getting ready to string) or a hand resting low never do
       h.stillT = (!hs.some(o => o !== h && D(o.pts[0], h.pts[0]) < h.size*4) && h.open && !pinchers.length && h.speed < h.size*.9 && h.palm.y < H*.8) ? h.stillT + dt : 0;
       if (h.stillT > .6){ S.wheel = {hid:h.id, a0:h.angle, i0:S.inst, cur:S.inst, lost:0, at:now}; h.stillT = 0; previewInst(); break; }
@@ -1320,18 +1345,9 @@ function gestures(dt, now){
     }
   }
   // 6. fingertips entering a pad hit it
-  if (S.padsOn && !S.padEdit && S.pads.length && dt > 0) for (const h of hs){ if (!h.prev) continue; for (const t of [8, 12, 4]) padSweep(h.prev[t], h.pts[t], dt, now); }
-  // 5. a hand swept across the face turns to the next mask
-  for (const h of hs) if (h.palmPrev && !h.pinch && faceSwipe(h.palmPrev, h.palm, dt, now)) break;
-  // 4. a fist held over a string removes it
-  for (const h of hs){
-    if (S.wheel && S.wheel.hid === h.id) continue;
-    if (!h.fist){ h.fistT = 0; continue; } if (h.fistT < 0) continue;
-    h.fistT += dt; if (h.fistT < .25) continue;
-    let best = null, bd = h.size*.9;
-    for (const s of S.strings){ if (s.dying) continue; const d = distSeg(h.palm, px(s.a), px(s.b)).d; if (d < bd){ bd = d; best = s; } }
-    if (best){ removeString(best, now); h.fistT = -1; }
-  }
+  if (S.padsOn && !S.edit && S.pads.length && dt > 0) for (const h of hs){ if (!h.prev) continue; for (const t of [8, 12, 4]) padSweep(h.prev[t], h.pts[t], dt, now); }
+  // 5. an open palm swept across the face turns to the next mask (a pointing hand strumming past the face does not)
+  for (const h of hs) if (h.palmPrev && h.open && faceSwipe(h.palmPrev, h.palm, dt, now)) break;
 }
 /* ---------- grabbing a string: an end moves that end, the middle moves the whole string; drop on the bin to delete ---------- */
 function binPos(){ const r = Math.max(30, Math.min(W, H)*.075); return {x:W/2, y:TOP*H + r + 10, r}; }
@@ -1399,12 +1415,12 @@ cv.addEventListener('pointerdown', e => {
   const now = performance.now(), p = {x:e.clientX, y:e.clientY, t:now, shift:e.shiftKey, start:{x:e.clientX, y:e.clientY}};
   ptrs.set(e.pointerId, p);
   $('#padMenu').hidden = true;
-  if (S.padEdit){ // arranging pads: drag to move, the corner handle to resize, a tap to choose its sound
+  if (S.edit && S.padsOn){ // arranging pads: drag to move, the corner handle to resize, a tap to choose its sound
     const pd = padAt(p) || S.pads.find(q => { const r = padRect(q); return D(p, {x:r.x + r.w, y:r.y + r.h}) < 24; });
-    if (pd && !S.padDrag){ const r = padRect(pd); S.padDrag = {id:pd.id, pid:e.pointerId, mode:D(p, {x:r.x + r.w, y:r.y + r.h}) < 26 ? 'size' : 'move', start:{...p}, p:{...p}, orig:{x:pd.x, y:pd.y, w:pd.w, h:pd.h}, moved:false, t0:now}; }
-    return;
+    if (pd && !S.padDrag){ const r = padRect(pd); S.padDrag = {id:pd.id, pid:e.pointerId, mode:D(p, {x:r.x + r.w, y:r.y + r.h}) < 26 ? 'size' : 'move', start:{...p}, p:{...p}, orig:{x:pd.x, y:pd.y, w:pd.w, h:pd.h}, moved:false, t0:now}; return; }
   }
-  if (S.padsOn){ const pd = padAt(p); if (pd){ p.pad = pd; hitPad(pd, .8, now); return; } }
+  if (!S.edit && S.padsOn){ const pd = padAt(p); if (pd){ p.pad = pd; hitPad(pd, .8, now); return; } }
+  if (!S.edit) return; // playing: a finger only plucks (on move)
   if (S.grab && S.grab.src === 'touch'){ if (now - S.grab.t0 < 450) grabCancel(); return; }   // a second finger soon after: a new string
   if ([...ptrs.values()].filter(q => !q.pad).length !== 1 || e.shiftKey) return;
   const end = grabHit(p, 28, 0);
@@ -1415,17 +1431,17 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const now = performance.now(), cur = {x:e.clientX, y:e.clientY}, dt = (now - p.t)/1000;
-  if (S.padEdit){ const d0 = S.padDrag; if (d0 && d0.pid === e.pointerId){ const pd = S.pads.find(q => q.id === d0.id); if (pd){
+  { const d0 = S.padDrag; if (d0 && d0.pid === e.pointerId){ const pd = S.pads.find(q => q.id === d0.id); if (pd){
       const dx = (cur.x - d0.start.x)/W, dy = (cur.y - d0.start.y)/H; if (D(cur, d0.start) > 6) d0.moved = true; d0.p = {...cur};
       if (d0.mode === 'move'){ pd.x = Math.min(1 - pd.w, Math.max(0, d0.orig.x + dx)); pd.y = Math.min(1 - pd.h, Math.max(0, d0.orig.y + dy)); }
-      else { pd.w = Math.min(1 - pd.x, Math.max(.08, d0.orig.w + dx)); pd.h = Math.min(1 - pd.y, Math.max(.05, d0.orig.h + dy)); } } }
-    p.x = cur.x; p.y = cur.y; p.t = now; return; }
+      else { pd.w = Math.min(1 - pd.x, Math.max(.08, d0.orig.w + dx)); pd.h = Math.min(1 - pd.y, Math.max(.05, d0.orig.h + dy)); } }
+    p.x = cur.x; p.y = cur.y; p.t = now; return; } }
   if (p.pad){ const pd = padAt(cur); if (pd && pd !== p.pad) hitPad(pd, .7, now); p.pad = pd || p.pad; p.x = cur.x; p.y = cur.y; p.t = now; return; }   // sliding across pads rolls them
   if (S.grab && S.grab.src === 'touch'){ if (S.grab.id === e.pointerId) grabMove(cur); p.x = cur.x; p.y = cur.y; p.t = now; return; }
   if (p.hold && D(cur, p.start) >= 10){ clearTimeout(p.hold); p.hold = 0; }
   const free = [...ptrs.values()].filter(q => !q.pad);
-  if (free.length >= 2){ const [a,b] = free; p.x = cur.x; p.y = cur.y; S.live = {a:{x:a.x,y:a.y}, b:{x:b.x,y:b.y}, src:'touch'}; return; }
-  if (p.shift){ S.live = {a:p.start, b:cur, src:'touch'}; }
+  if (S.edit && free.length >= 2){ const [a,b] = free; p.x = cur.x; p.y = cur.y; S.live = {a:{x:a.x,y:a.y}, b:{x:b.x,y:b.y}, src:'touch'}; return; }
+  if (S.edit && p.shift){ S.live = {a:p.start, b:cur, src:'touch'}; }
   else { sweep({x:p.x, y:p.y}, cur, dt, now, 'p' + e.pointerId); if (dt > 0) contact(cur, D(p, cur)/dt, now); faceSwipe({x:p.x, y:p.y}, cur, dt, now); }
   p.x = cur.x; p.y = cur.y; p.t = now;
 });
@@ -1511,7 +1527,7 @@ function drawStill(now, rest){
   let sig = `${W}x${H}@${DPR}|${S.mode}|${S.scale}|${S.inst}|${TOP}|${BOT}|${padL}|${maskBed()}|`;
   for (const s of rest) sig += `${s.id}:${s.a.x},${s.a.y},${s.b.x},${s.b.y},${s.inst};`;
   const pads = S.padsOn ? S.pads.filter(p => !padLive(p, now)) : [];
-  sig += `|p${S.padEdit}|`; for (const p of pads) sig += `${p.id}:${p.x},${p.y},${p.w},${p.h},${p.s},${p.inst};`;
+  sig += `|p${S.edit}|`; for (const p of pads) sig += `${p.id}:${p.x},${p.y},${p.w},${p.h},${p.s},${p.inst};`;
   if (sig === bgSig) return; bgSig = sig;
   g = bctx; g.clearRect(0, 0, W, H);
   if (S.mode !== 'off') drawLanesBase();
@@ -1603,7 +1619,9 @@ function drawHands(now){
     if (h.pinch){ g.fillStyle = INST[S.inst].color; g.beginPath(); g.arc(h.pinchPt.x, h.pinchPt.y, 7, 0, TAU); g.fill(); }
     else for (const t of [8,12]){ g.strokeStyle = rgba(INST[S.inst].color, .9); g.lineWidth = 2; g.beginPath(); g.arc(p[t].x, p[t].y, 8, 0, TAU); g.stroke(); }
     if (!S.wheel && h.stillT > .05){ g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(h.palm.x, h.palm.y, h.size*.9, -Math.PI/2, -Math.PI/2 + TAU*Math.min(1, h.stillT/.6)); g.stroke(); }
-    if (h.fist && h.fistT > 0){ g.strokeStyle = '#ff4d5e'; g.lineWidth = 3; g.beginPath(); g.arc(h.palm.x, h.palm.y, h.size*.7, -Math.PI/2, -Math.PI/2 + TAU*Math.min(1, h.fistT/.25)); g.stroke(); }
+    // a ring fills while a pinch is held still: string (both hands, 0.3 s) or grab (one hand on a string, 0.2 s)
+    const armK = h.pinch && S.arm && !S.arm.bad ? (now - S.arm.t0)/300 : h.cand ? (now - h.pinchT0)/200 : 0;
+    if (armK > 0){ g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(h.pinchPt.x, h.pinchPt.y, 16, -Math.PI/2, -Math.PI/2 + TAU*Math.min(1, armK)); g.stroke(); }
   }
 }
 function drawWheel(now){
@@ -1647,9 +1665,10 @@ function frame(now){
   // hands on every new camera frame, faces about 12 times a second
   const live = !DEMO.on && video.readyState >= 2 && S.mode === 'cam';
   const handDue = live && !S.fakeMode && landmarker && video.currentTime !== S.lastVideoTime;
-  const faceDue = live && masky(F.mode) && F.det && now - F.at > 80;
+  // faces are also counted (twice a second when no cover is on) to know how many hands to look for
+  const faceDue = live && F.det && now - F.at > (masky(F.mode) ? 80 : 500);
   const doFace = faceDue && (!handDue || F.turn === 'face');
-  if (doFace){ F.at = now; F.turn = 'hand'; try { faceUpdate(F.det.detectForVideo(video, now).detections || [], now); } catch(e){} }
+  if (doFace){ F.at = now; F.turn = 'hand'; try { const dets = F.det.detectForVideo(video, now).detections || []; if (masky(F.mode)) faceUpdate(dets, now); handsWanted(dets.length, now); } catch(e){} }
   else if (handDue){
     S.lastVideoTime = video.currentTime; F.turn = 'face';
     try { const r = landmarker.detectForVideo(video, now); updateHands((r.landmarks || []).map(mapLm), now); } catch(e){}
@@ -1681,7 +1700,8 @@ function hint(now){
   if (DEMO.on) t = DEMO.cap;
   else if (now < hintUntil) t = hintMsg;
   else if (S.wheel) t = `악기 바퀴: ${INST[S.wheel.cur].ko} · 손을 돌려 고르고 주먹을 쥐면 확정`;
-  else if (S.padEdit) t = '패드 편집: 끌어서 옮기기 · 모서리 점으로 크기 · 탭하면 소리 바꾸기 · 휴지통에 놓으면 지우기';
+  else if (S.edit) t = S.mode === 'touch' ? `편집: 두 손가락으로 줄 걸기 · 줄 끝을 끌어 옮기기 · 길게 눌러 통째로 · 휴지통에 놓으면 지우기${S.padsOn ? ' · 패드는 끌어 옮기고 탭해서 소리 바꾸기' : ''}`
+    : `편집: 양손을 집고 잠깐 멈췄다 벌리면 줄 · 줄 끝을 집고 멈추면 옮기기 · 휴지통에 놓으면 지우기 · 손바닥 펴고 멈추면 악기 바퀴`;
   else if (S.grab) t = '끌어서 옮겨요 · 위쪽 휴지통에 놓으면 지워져요';
   else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
   else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = '손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요';
@@ -1689,11 +1709,10 @@ function hint(now){
   else if (sg && SG(sg.k) && sg.done) t = `${SG(sg.k).ko} 완주! 곡 버튼에서 다시 하거나 다른 곡을 골라요`;
   else if (sg && SG(sg.k)){ const so = SG(sg.k), m = so.notes[sg.i]; t = `${so.ko} ${sg.i + 1}/${so.notes.length} · 다음 음: ${midiName(m)[0]}`; }
   else if (INST[S.inst].bow) t = '첼로: 줄을 손끝으로 문지르면 길게 울려요. 빠를수록 크게';
-  else if (S.mode === 'touch') t = '두 손가락으로 짚으면 줄 · 한 손가락으로 쓸면 튕기기';
+  else if (S.mode === 'touch') t = '한 손가락으로 쓸면 튕기기 · 줄을 걸거나 옮기려면 연필 버튼';
   else if (!landmarker) t = '손 추적 모델을 불러오는 중…';
   else if (!S.hands.length) t = '양손을 화면에 보여 주세요';
-  else if (S.hands.length === 1) t = '검지로 줄을 그어 튕기기 · 손바닥을 펴고 멈추면 악기 바퀴';
-  else t = '양손 엄지·검지를 집고 벌리면 새 줄 · 줄 위에서 주먹을 쥐면 지우기';
+  else t = S.padsOn ? '검지로 줄을 튕기고 가장자리 패드를 쳐요 · 배치를 바꾸려면 연필 버튼' : '검지로 줄을 그어 튕겨요 · 줄을 걸거나 옮기려면 연필 버튼';
   if (el.textContent !== t) el.textContent = t;
 }
 
@@ -1717,15 +1736,16 @@ function demoPose(t){
     if (ph < .4) point(x, L(.12, .86, ph/.4)); else point(L(x, .97, (ph - .4)/.15), L(.86, .12, (ph - .4)/.6)); };
   let cap = '', face = null;
   if (t < 1.2){ cap = '데모예요. 가상의 손이 연주법을 보여 드려요'; hand(.32, .6, 'open', 0, -1); hand(.68, .6, 'open'); }
-  else if (t < 3){ const u = (t - 1.2)/1.6; cap = '양손 엄지·검지를 집고 벌리면'; hand(L(.42, .12, u), L(.58, .64, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.58, .5, u), 'pinch'); }
+  else if (t < 3){ const u = (t - 1.6)/1.4; cap = '편집 상태에서 양손 엄지·검지를 집고 잠깐 멈췄다가 벌리면'; hand(L(.42, .12, u), L(.58, .64, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.58, .5, u), 'pinch'); }
   else if (t < 3.6){ cap = '손을 놓으면 줄이 걸려요'; hand(.12, .64, 'pinch', 0, -1); hand(.88, .5, 'open'); }
-  else if (t < 5.4){ const u = (t - 3.6)/1.6; cap = '높이가 곧 음이에요. 위쪽일수록 높은 음'; hand(L(.42, .12, u), L(.34, .3, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.34, .38, u), 'pinch'); }
+  else if (t < 5.4){ const u = (t - 4)/1.4; cap = '높이가 곧 음이에요. 위쪽일수록 높은 음'; hand(L(.42, .12, u), L(.34, .3, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.34, .38, u), 'pinch'); }
   else if (t < 6){ cap = '줄 하나 더'; hand(.12, .3, 'pinch', 0, -1); hand(.88, .38, 'open'); }
   else if (t < 8.6){ cap = '검지로 그으면 튕겨요. 세게 쓸면 번쩍'; strum((t - 6)/2.6, 3, .3); }
   else if (t < 12){ const r = t < 9.6 ? 0 : t < 10.8 ? L(0, .95, (t - 9.6)/1.2) : .95;
     cap = t < 9.6 ? '손바닥을 펴고 잠깐 멈추면 악기 바퀴' : t < 11.3 ? '손을 돌려 악기를 고르고' : '주먹을 쥐면 확정'; hand(.3, .42, t < 11.3 ? 'open' : 'fist', r, -1); }
   else if (t < 14.4){ cap = `${INST[S.inst].ko}로 바뀌었어요`; strum((t - 12)/2.4, 3, .35); }
-  else if (t < 15.6){ cap = '줄 위에서 주먹을 쥐면 지워져요'; palmAt(.5, .57, t < 14.8 ? 'open' : 'fist'); }
+  else if (t < 15.8){ cap = '줄 끝을 집고 잠깐 멈췄다가 위쪽 휴지통에 놓으면 지워져요'; const bn = binPos(), u = (t - 15)/.6;
+    const x = t < 15 ? .88*W : L(.88*W, bn.x, u), y = t < 15 ? .5*H : L(.5*H, bn.y, u); hs.push(mkHand(x + .45*s, y + .35*s, s, t < 14.6 || t > 15.65 ? 'open' : 'pinch')); }
   else { const fy = .2; face = {x:.5*W, y:fy*H, w:Math.min(W, H)*.3, h:Math.min(W, H)*.32};
     cap = '얼굴은 가면으로 가릴 수 있어요. 손으로 얼굴 앞을 스윽 쓸면 변검';
     const sw = [[16.4, 1], [18.2, -1], [20, 1]].find(([a]) => t >= a - .5 && t < a + .7);
@@ -1742,6 +1762,7 @@ function demoStart(){
   audioInit(); closePops();
   DEMO.prev = {inst:S.inst, scale:S.scale, fmode:F.mode, mask:F.mask, strings:S.strings, song:S.song};
   S.mode = 'demo'; S.strings = []; S.song = null; S.hands = []; S.live = null; S.wheel = null; S.scale = 'penta'; setInst(0);
+  DEMO.prev.edit = S.edit; DEMO.prev.pads = S.padsOn; S.edit = true; S.padsOn = false;
   DEMO.on = true; DEMO.t0 = performance.now();
   $('#sheet').hidden = true; $('#bar').hidden = true; $('#foot').hidden = false; document.querySelector('.acts').hidden = true; $('#demoStop').hidden = false; layoutLanes();
 }
@@ -1749,6 +1770,7 @@ function demoEnd(){
   if (!DEMO.on) return; DEMO.on = false;
   S.hands = []; S.live = null; S.wheel = null; S.flash = null; F.faces = []; F.swap = null; F.trail = null;
   S.mode = 'off'; const p = DEMO.prev; S.strings = p.strings; S.song = p.song; S.scale = p.scale; F.mode = p.fmode; F.mask = p.mask; setInst(p.inst);
+  S.edit = p.edit; S.padsOn = p.pads; S.arm = null; grabCancel(); padUI();
   document.querySelector('.acts').hidden = false; $('#demoStop').hidden = true; $('#foot').hidden = true; $('#sheet').hidden = false;
   $('#startDemo').textContent = '데모 다시 보기';
 }
@@ -1845,7 +1867,7 @@ async function start(withCam){
       await new Promise(r => setTimeout(r, 1600)); S.mode = 'touch'; $('#camBtn').hidden = true;
     }
   } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
-  if (S.mode === 'cam'){ const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; setFace(fp.mode); } else setFace(fp || 'none'); }
+  if (S.mode === 'cam'){ loadFace(); const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; F.size = MASK_SIZE[fp.size] ? fp.size : 'm'; setFace(fp.mode); } else setFace(fp || 'none'); }
   $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false; layoutLanes();
   if (SHARED){
     history.replaceState(null, '', location.pathname + location.search);
@@ -1867,7 +1889,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, HN, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>

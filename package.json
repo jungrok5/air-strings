@@ -1,0 +1,7 @@
+{
+  "name": "air-strings",
+  "private": true,
+  "description": "A hand-tracked air harp for mobile browsers",
+  "scripts": { "test": "bash tests/run.sh" },
+  "devDependencies": { "playwright": "^1.63.0" }
+}
