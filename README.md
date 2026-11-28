@@ -21,11 +21,13 @@
 - 첼로(활): 첼로로 건 줄은 튕기지 않고 손끝으로 문지르면 길게 울립니다. 문지르는 속도가 곧 세기이고, 비스듬한 줄을 따라 문지르면 음이 미끄러지듯 바뀝니다.
 - 곡 따라치기: 반짝반짝 작은 별, 떴다 떴다 비행기, 나비야, 환희의 송가. 곡에 필요한 음만 계단처럼 줄이 걸리고, 다음에 칠 줄이 빛납니다.
 - 녹화: 카메라 영상, 빛나는 줄, 소리를 함께 영상으로 저장합니다(최대 90초). 하단에 작게 `air-strings` 워드마크가 들어갑니다. 휴대폰에서는 저장하기를 누르면 공유 창에서 사진 앱에 저장할 수 있습니다.
+- 얼굴 가리기: 오른쪽 위 얼굴 버튼에서 여우 가면, 로봇 헬멧, 달님, 모자이크, 흐림, 카메라 숨기기 중에 고릅니다. 화면과 녹화 영상에 똑같이 들어갑니다. 가면과 모자이크는 얼굴 인식(MediaPipe Face Detector)을 따라가므로, 얼굴을 놓치는 순간이 아예 없어야 하면 카메라 숨기기(배경 영상 없이 줄과 손 뼈대만)를 쓰세요. 고른 설정은 기억됩니다.
 - 저장함: 줄 배치, 악기, 음계, 루프를 이 기기의 브라우저(localStorage)에 이름 붙여 저장하고 불러옵니다. 마지막 상태는 자동으로 기억해서 다음에 열면 이어집니다.
 
 ## 기술
 
 - 카메라 `getUserMedia` (https에서만 동작)
+- 얼굴 위치: [MediaPipe Face Detector](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector) (BlazeFace short range, 약 230KB). 가면을 고를 때만 불러옵니다
 - 손 21개 관절 추적: [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache-2.0), WASM과 GPU로 브라우저에서 실행
 - 소리: Web Audio로 직접 합성(카플러스-스트롱 현, 가산 합성, FM 벨, 신스, 활 소리, 드럼). 음원 파일이 없습니다
 - 녹화: 캔버스 `captureStream` + Web Audio `MediaStreamDestination` → `MediaRecorder` (H.264 MP4 우선, 안 되면 WebM)

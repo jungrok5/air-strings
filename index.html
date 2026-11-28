@@ -51,6 +51,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .pop button[aria-current=true]{background:rgba(255,255,255,.1)}
 .pop small{display:block;padding:4px 14px 6px;color:var(--dim);font-size:13px}
 #menu{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(12px,env(safe-area-inset-left,0px))}
+#camMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(260px,calc(100% - 24px))}
+#faceList{display:grid;gap:2px}
 #songMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 24px))}
 .foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
@@ -102,10 +104,15 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
     <div class="sp"></div>
     <button class="ib" id="undo" aria-label="마지막 줄 지우기"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib" id="clear" aria-label="모든 줄 지우기"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-    <button class="ib" id="flip" aria-label="카메라 전환"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg></button>
+    <button class="ib" id="camBtn" aria-label="카메라와 얼굴 가리기" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M8.5 9.5h.01M15.5 9.5h.01M9 14c1.8 1.4 4.2 1.4 6 0"/><path d="M5 20h14"/></svg></button>
   </div>
   <div id="menu" class="pop" hidden></div>
   <div id="songMenu" class="pop" hidden></div>
+  <div id="camMenu" class="pop" hidden>
+    <small>얼굴 가리기 · 화면과 녹화 영상에 함께 적용돼요</small>
+    <div id="faceList"></div>
+    <button id="flipCam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg>앞·뒤 카메라 전환</button>
+  </div>
 
   <div class="foot" id="foot" hidden>
     <div id="hint" role="status"></div>
@@ -133,7 +140,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
         <button id="startTouch">터치로만 해보기</button>
       </div>
       <p id="status"></p>
-      <p class="fine">폰을 세워 두고, 팔을 뻗었을 때 양손이 다 보이는 거리(약 60cm)에서 하세요. 터치로는 두 손가락으로 짚으면 줄, 한 손가락으로 쓸면 튕기기예요. 카메라 영상은 기기 밖으로 나가지 않아요.</p>
+      <p class="fine">폰을 세워 두고, 팔을 뻗었을 때 양손이 다 보이는 거리(약 60cm)에서 하세요. 터치로는 두 손가락으로 짚으면 줄, 한 손가락으로 쓸면 튕기기예요. 카메라 영상은 기기 밖으로 나가지 않아요. 얼굴이 나오기 싫으면 시작한 뒤 오른쪽 위 얼굴 버튼에서 가면·모자이크·카메라 숨기기를 고르세요.</p>
     </div>
   </div>
 
@@ -484,6 +491,7 @@ function recStart(){
     'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
   const mime = types.find(t => MediaRecorder.isTypeSupported?.(t)) || '';
   R.ext = mime.includes('mp4') ? 'mp4' : 'webm'; R.chunks = [];
+  if (S.mode === 'cam' && F.mode === 'none') hintOnce('얼굴을 가리려면 오른쪽 위 얼굴 버튼을 눌러요');
   try { R.rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6e6} : {}); }
   catch(e){ R.rec = null; hintOnce('이 브라우저는 녹화를 지원하지 않아요.'); return; }
   R.rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
@@ -525,12 +533,124 @@ $('#recSave').addEventListener('click', async () => {
   const a = document.createElement('a'); a.href = R.url; a.download = name; document.body.append(a); a.click(); a.remove();
 });
 
+/* ---------- face cover: masks, mosaic, blur, or no camera at all ---------- */
+const FACE_MODES = [['none','그대로'],['fox','여우 가면'],['robot','로봇 헬멧'],['moon','달님'],['pixel','모자이크'],['blur','흐림'],['hide','카메라 숨기기 (가장 확실)']];
+const FACE_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+const KEY_FACE = 'airstrings.face';
+const F = {mode:'none', det:null, loading:null, failed:false, faces:[], seenAt:0, tick:0, fake:null};
+const masky = m => m !== 'none' && m !== 'hide';
+const fc = document.createElement('canvas'), fg = fc.getContext('2d');
+async function loadFace(){
+  if (F.det) return F.det; if (F.loading) return F.loading;
+  F.loading = (async () => {
+    const {mod:{FaceDetector}, files} = await vision();
+    const o = d => ({baseOptions:{modelAssetPath:FACE_URL, delegate:d}, runningMode:'VIDEO', minDetectionConfidence:.4});
+    try { F.det = await FaceDetector.createFromOptions(files, o('GPU')); } catch(e){ F.det = await FaceDetector.createFromOptions(files, o('CPU')); }
+    return F.det;
+  })();
+  try { return await F.loading; } catch(e){ F.loading = null; F.failed = true; hintOnce('얼굴 인식을 불러오지 못했어요. 카메라 숨기기를 써 주세요'); return null; }
+}
+function setFace(m){
+  if (!FACE_MODES.some(x => x[0] === m)) m = 'none';
+  F.mode = m; F.faces = []; store.set(KEY_FACE, m);
+  video.classList.toggle('on', m !== 'hide' && !!video.srcObject);
+  [...$('#faceList').children].forEach(b => b.setAttribute('aria-current', b.dataset.m === m));
+  if (masky(m)) loadFace();
+}
+// detections are in video pixels; keep a smoothed box per face on screen, and hold it briefly when a frame misses
+function faceUpdate(dets, now){
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720, sc = Math.max(W/vw, H/vh), dw = vw*sc, dh = vh*sc, ox = (W-dw)/2, oy = (H-dh)/2;
+  const toS = (nx, ny) => ({x: ox + (S.mirror ? 1-nx : nx)*dw, y: oy + ny*dh});
+  const list = dets.map(d => {
+    const bb = d.boundingBox, c = toS((bb.originX + bb.width/2)/vw, (bb.originY + bb.height/2)/vh), kp = d.keypoints || [];
+    let roll = 0;
+    if (kp.length >= 2){ const e1 = toS(kp[0].x, kp[0].y), e2 = toS(kp[1].x, kp[1].y); roll = Math.atan2(e2.y-e1.y, e2.x-e1.x); if (roll > Math.PI/2) roll -= Math.PI; if (roll < -Math.PI/2) roll += Math.PI; }
+    return {x:c.x, y:c.y, w:bb.width*sc, h:bb.height*sc, roll, src:{x:bb.originX, y:bb.originY, w:bb.width, h:bb.height}};
+  });
+  if (!list.length){ if (now - F.seenAt > 700) F.faces = []; return; }
+  F.seenAt = now;
+  F.faces = list.map(f => {
+    let best = null, bd = 1e9; for (const o of F.faces){ const d = D(o, f); if (d < bd){ bd = d; best = o; } }
+    if (!best || bd > Math.max(f.w, 60)) return f;
+    const k = .55, lr = (a, b) => a + (b - a)*k;
+    return {x:lr(best.x, f.x), y:lr(best.y, f.y), w:lr(best.w, f.w), h:lr(best.h, f.h), roll:lr(best.roll, f.roll), src:f.src};
+  });
+}
+function drawCrop(f, blur){
+  const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+  const k = f.w / f.src.w, sw = f.src.w*1.6, sh = f.src.h*1.95, scx = f.src.x + f.src.w/2, scy = f.src.y + f.src.h*.38;
+  const ax = Math.max(0, scx - sw/2), ay = Math.max(0, scy - sh/2), bx = Math.min(vw, scx + sw/2), by = Math.min(vh, scy + sh/2);
+  if (bx - ax < 2 || by - ay < 2) return;
+  const n = blur ? 10 : 12; fc.width = n; fc.height = Math.max(2, Math.round(n*(by-ay)/(bx-ax)));
+  fg.drawImage(video, ax, ay, bx-ax, by-ay, 0, 0, fc.width, fc.height);
+  const cx = f.x, cy = f.y - f.h*.12, w = sw*k, h = sh*k;
+  g.save(); g.beginPath(); g.ellipse(cx, cy, w/2, h/2, f.roll, 0, TAU); g.clip();
+  g.translate(cx, cy); if (S.mirror) g.scale(-1, 1);
+  g.imageSmoothingEnabled = blur; g.drawImage(fc, (ax - scx)*k, (ay - scy)*k, (bx-ax)*k, (by-ay)*k);
+  g.fillStyle = 'rgba(7,8,13,.5)'; g.fillRect(-w/2, -h/2, w, h); // match the dimmed camera
+  g.restore(); g.imageSmoothingEnabled = true;
+}
+function drawMask(kind, f, now){
+  const u = Math.max(f.w*.82, f.h*.78);
+  g.save(); g.translate(f.x, f.y - f.h*.1); g.rotate(f.roll); g.lineJoin = 'round'; g.lineCap = 'round';
+  if (kind === 'fox'){
+    for (const sx of [-1, 1]){
+      g.fillStyle = '#ef7a2e'; g.beginPath(); g.moveTo(sx*.35*u, -.7*u); g.lineTo(sx*.92*u, -1.32*u); g.lineTo(sx*.95*u, -.3*u); g.closePath(); g.fill();
+      g.fillStyle = '#5a2a14'; g.beginPath(); g.moveTo(sx*.5*u, -.68*u); g.lineTo(sx*.86*u, -1.12*u); g.lineTo(sx*.86*u, -.5*u); g.closePath(); g.fill();
+    }
+    const gr = g.createLinearGradient(0, -u, 0, u); gr.addColorStop(0, '#ff9f45'); gr.addColorStop(1, '#e2602a');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -.98*u);
+    g.bezierCurveTo(.62*u, -.98*u, 1.02*u, -.55*u, 1.04*u, .05*u); g.bezierCurveTo(1.05*u, .45*u, .55*u, .8*u, 0, 1.08*u);
+    g.bezierCurveTo(-.55*u, .8*u, -1.05*u, .45*u, -1.04*u, .05*u); g.bezierCurveTo(-1.02*u, -.55*u, -.62*u, -.98*u, 0, -.98*u); g.fill();
+    g.fillStyle = '#fff4e4'; g.beginPath(); g.moveTo(-1.0*u, .2*u); g.quadraticCurveTo(-.35*u, .02*u, 0, .3*u); g.quadraticCurveTo(.35*u, .02*u, 1.0*u, .2*u);
+    g.bezierCurveTo(.85*u, .6*u, .45*u, .85*u, 0, 1.06*u); g.bezierCurveTo(-.45*u, .85*u, -.85*u, .6*u, -1.0*u, .2*u); g.fill();
+    g.fillStyle = '#e0303b'; // markings
+    g.beginPath(); g.moveTo(0, -.78*u); g.quadraticCurveTo(.13*u, -.55*u, 0, -.36*u); g.quadraticCurveTo(-.13*u, -.55*u, 0, -.78*u); g.fill();
+    for (const sx of [-1, 1]){ g.beginPath(); g.moveTo(sx*.22*u, -.3*u); g.quadraticCurveTo(sx*.45*u, -.42*u, sx*.66*u, -.28*u); g.quadraticCurveTo(sx*.45*u, -.33*u, sx*.22*u, -.3*u); g.fill(); }
+    g.strokeStyle = '#2a1608'; g.lineWidth = .07*u;
+    for (const sx of [-1, 1]){ g.beginPath(); g.arc(sx*.4*u, -.04*u, .16*u, Math.PI*1.15, Math.PI*1.85); g.stroke(); }
+    g.fillStyle = '#2a1608'; g.beginPath(); g.ellipse(0, .62*u, .11*u, .08*u, 0, 0, TAU); g.fill();
+    g.lineWidth = .04*u; g.beginPath(); g.moveTo(0, .7*u); g.quadraticCurveTo(-.1*u, .82*u, -.2*u, .76*u); g.moveTo(0, .7*u); g.quadraticCurveTo(.1*u, .82*u, .2*u, .76*u); g.stroke();
+  } else if (kind === 'robot'){
+    g.strokeStyle = '#c9ced8'; g.lineWidth = .06*u; g.beginPath(); g.moveTo(0, -1.02*u); g.lineTo(0, -1.32*u); g.stroke();
+    g.fillStyle = `rgba(255,77,94,${.6 + .4*Math.sin(now/220)})`; g.beginPath(); g.arc(0, -1.38*u, .1*u, 0, TAU); g.fill();
+    const gr = g.createLinearGradient(0, -u, 0, u); gr.addColorStop(0, '#f1f4f9'); gr.addColorStop(1, '#8d97aa');
+    g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(-1.0*u, -1.05*u, 2*u, 2.12*u, .55*u) : g.rect(-1.0*u, -1.05*u, 2*u, 2.12*u); g.fill();
+    g.fillStyle = '#6d778a'; for (const sx of [-1, 1]){ g.beginPath(); g.arc(sx*1.02*u, 0, .14*u, 0, TAU); g.fill(); }
+    g.fillStyle = '#11131c'; g.beginPath(); g.roundRect ? g.roundRect(-.82*u, -.45*u, 1.64*u, .66*u, .33*u) : g.rect(-.82*u, -.45*u, 1.64*u, .66*u); g.fill();
+    const c = INST[S.inst].color, sh = Math.sin(now/650)*.1*u;
+    g.globalCompositeOperation = 'lighter';
+    for (const sx of [-1, 1]){ g.fillStyle = rgba(c, .35); g.beginPath(); g.ellipse(sx*.36*u + sh, -.12*u, .24*u, .14*u, 0, 0, TAU); g.fill();
+      g.fillStyle = c; g.beginPath(); g.ellipse(sx*.36*u + sh, -.12*u, .14*u, .07*u, 0, 0, TAU); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = '#59627a'; g.lineWidth = .06*u; for (let i=-2;i<=2;i++){ g.beginPath(); g.moveTo(i*.16*u, .5*u); g.lineTo(i*.16*u, .78*u); g.stroke(); }
+  } else if (kind === 'moon'){
+    g.globalCompositeOperation = 'lighter';
+    const hl = g.createRadialGradient(0, 0, u*.9, 0, 0, u*1.5); hl.addColorStop(0, 'rgba(255,230,150,.35)'); hl.addColorStop(1, 'rgba(255,230,150,0)');
+    g.fillStyle = hl; g.beginPath(); g.arc(0, 0, u*1.5, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    const gr = g.createRadialGradient(-.3*u, -.35*u, .1*u, 0, 0, 1.1*u); gr.addColorStop(0, '#fffbe2'); gr.addColorStop(1, '#f2d277');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1.08*u, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(205,165,70,.32)'; for (const [x,y,r] of [[-.55,-.55,.16],[.6,-.45,.11],[.45,.62,.14],[-.7,.35,.08],[.15,-.8,.07]]){ g.beginPath(); g.arc(x*u, y*u, r*u, 0, TAU); g.fill(); }
+    g.strokeStyle = '#5b4520'; g.lineWidth = .065*u;
+    for (const sx of [-1, 1]){ g.beginPath(); g.arc(sx*.38*u, -.16*u, .16*u, Math.PI*.15, Math.PI*.85); g.stroke(); }
+    g.fillStyle = 'rgba(255,130,140,.45)'; for (const sx of [-1, 1]){ g.beginPath(); g.ellipse(sx*.6*u, .22*u, .16*u, .1*u, 0, 0, TAU); g.fill(); }
+    g.beginPath(); g.arc(0, .3*u, .16*u, Math.PI*.2, Math.PI*.8); g.stroke();
+  }
+  g.restore();
+}
+function drawFaces(now){
+  if (!masky(F.mode) || S.mode !== 'cam') return;
+  for (const f of F.faces){ if (F.mode === 'pixel' || F.mode === 'blur') drawCrop(f, F.mode === 'blur'); else drawMask(F.mode, f, now); }
+}
+
 /* ---------- hands: MediaPipe in the browser ---------- */
-let landmarker = null;
+let landmarker = null, visionP = null;
+const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+function vision(){
+  return visionP ||= (async () => { const mod = await import(V + '/vision_bundle.mjs'); return {mod, files: await mod.FilesetResolver.forVisionTasks(V + '/wasm')}; })().catch(e => { visionP = null; throw e; });
+}
 async function loadHands(){
-  const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  const {FilesetResolver, HandLandmarker} = await import(V + '/vision_bundle.mjs');
-  const files = await FilesetResolver.forVisionTasks(V + '/wasm');
+  const {mod:{HandLandmarker}, files} = await vision();
   const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d},
     runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
   try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
@@ -541,7 +661,7 @@ async function openCam(facing){
   const st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:facing, width:{ideal:1280}, height:{ideal:720}}});
   video.srcObject = st; await video.play().catch(()=>{});
   S.facing = facing; S.mirror = facing === 'user';
-  video.classList.toggle('mirror', S.mirror); video.classList.add('on');
+  video.classList.toggle('mirror', S.mirror); video.classList.toggle('on', F.mode !== 'hide');
 }
 function mapLm(lm){
   const vw = video.videoWidth || 1280, vh = video.videoHeight || 720, sc = Math.max(W/vw, H/vh), dw = vw*sc, dh = vh*sc, ox = (W-dw)/2, oy = (H-dh)/2;
@@ -590,7 +710,7 @@ function gestures(dt, now){
   // 3. open palm held still opens the instrument wheel; turning the hand turns it; a fist closes it
   if (!S.wheel){
     for (const h of hs){
-      h.stillT = (h.open && !pinchers.length && h.speed < h.size*.9) ? h.stillT + dt : 0;
+      h.stillT = (h.open && !pinchers.length && h.speed < h.size*.9 && h.palm.y < H*.8) ? h.stillT + dt : 0; // a hand resting low in frame never opens it
       if (h.stillT > .6){ S.wheel = {hid:h.id, a0:h.angle, i0:S.inst, cur:S.inst, lost:0, at:now}; h.stillT = 0; previewInst(); break; }
     }
   } else {
@@ -621,7 +741,7 @@ function previewInst(){ const lane = Math.floor(laneCount()*.45); play(S.inst, {
 
 /* ---------- touch / mouse: two fingers = string, one finger = pluck (or bow) ---------- */
 const ptrs = new Map();
-function closePops(){ $('#menu').hidden = true; $('#songMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
+function closePops(){ $('#menu').hidden = true; $('#songMenu').hidden = true; $('#camMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
 cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch(err){} closePops();
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, t:performance.now(), shift:e.shiftKey, start:{x:e.clientX, y:e.clientY}});
@@ -777,10 +897,14 @@ function frame(now){
     S.lastVideoTime = video.currentTime;
     try { const r = landmarker.detectForVideo(video, now); updateHands((r.landmarks || []).map(mapLm), now); } catch(e){}
   } else if (S.mode === 'cam' && now - S.handsAt > 300 && S.hands.length){ updateHands([], now); }
+  if (masky(F.mode) && F.det && S.mode === 'cam' && video.readyState >= 2 && (F.tick++ & 1) === 0){
+    try { faceUpdate(F.det.detectForVideo(video, now).detections || [], now); } catch(e){}
+  } else if (F.fake){ faceUpdate(F.fake, now); }
   loopTick(now); bowTick(now, dt);
   S.strings = S.strings.filter(s => !s.dying || now - s.dying < 400);
   g.clearRect(0, 0, W, H);
   if (S.mode !== 'off') drawLanes(now);
+  drawFaces(now);
   for (const s of S.strings) drawString(s, now);
   drawSong(now); drawLive(now); drawSparks(dt); drawHands(now); drawWheel(now);
   if (R.rec){ compose(); const s = Math.floor((now - R.t0)/1000); $('#rec span').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; if (s >= 90) recStop(); }
@@ -794,6 +918,7 @@ function hint(now){
   if (now < hintUntil) t = hintMsg;
   else if (S.wheel) t = `악기 바퀴: ${INST[S.wheel.cur].ko} · 손을 돌려 고르고 주먹을 쥐면 확정`;
   else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
+  else if (masky(F.mode) && S.mode === 'cam' && !F.det && !F.failed) t = '얼굴 인식 모델을 불러오는 중…';
   else if (sg && sg.done) t = `${SONGS[sg.k].ko} 완주! 곡 버튼에서 다시 하거나 다른 곡을 골라요`;
   else if (sg){ const m = SONGS[sg.k].notes[sg.i]; t = `${SONGS[sg.k].ko} ${sg.i + 1}/${SONGS[sg.k].notes.length} · 다음 음: ${midiName(m)[0]}`; }
   else if (INST[S.inst].bow) t = '첼로: 줄을 손끝으로 문지르면 길게 울려요. 빠를수록 크게';
@@ -825,7 +950,10 @@ $('#loop').addEventListener('click', loopBtn);
 function undo(){ const s = [...S.strings].reverse().find(x => !x.dying); if (s) removeString(s, performance.now()); }
 $('#undo').addEventListener('click', undo);
 $('#clear').addEventListener('click', () => { const now = performance.now(); S.strings.forEach(s => removeString(s, now)); songStop(); });
-$('#flip').addEventListener('click', async () => { try { await openCam(S.facing === 'user' ? 'environment' : 'user'); } catch(e){} });
+$('#flipCam').addEventListener('click', async () => { closePops(); try { await openCam(S.facing === 'user' ? 'environment' : 'user'); } catch(e){} });
+$('#faceList').innerHTML = FACE_MODES.map(([id, ko]) => `<button data-m="${id}">${ko}</button>`).join('');
+$('#faceList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setFace(b.dataset.m); closePops(); });
+$('#camBtn').addEventListener('click', () => { const m = $('#camMenu'), open = m.hidden; closePops(); m.hidden = !open; });
 if (!recSupported()) $('#rec').hidden = true;
 
 async function start(withCam){
@@ -838,9 +966,10 @@ async function start(withCam){
       S.mode = 'cam';
     } catch(e){
       st.textContent = '카메라를 쓸 수 없어서 터치 모드로 시작해요. (' + (e && e.name || '오류') + ')';
-      await new Promise(r => setTimeout(r, 1600)); S.mode = 'touch'; $('#flip').hidden = true;
+      await new Promise(r => setTimeout(r, 1600)); S.mode = 'touch'; $('#camBtn').hidden = true;
     }
-  } else { S.mode = 'touch'; $('#flip').hidden = true; }
+  } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
+  if (S.mode === 'cam') setFace(store.get(KEY_FACE) || 'none');
   $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false;
   if (!S.strings.length){
     const cur = store.get(KEY_CUR);
@@ -856,7 +985,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, INST, SONGS, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, INST, SONGS, setFace, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>
