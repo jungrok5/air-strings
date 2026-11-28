@@ -16,19 +16,22 @@
    COLOUR night #07080d ground, white ink, one colour per instrument (gold harp leads)
    TYPE   Black Han Sans display + IBM Plex Sans KR text
    LAYOUT full-screen stage; slim control bar on top, hint and actions at the bottom, sheets centred */
-:root{--bg:#07080d;--ink:#f4f1ea;--dim:#a7a9b4;--line:rgba(255,255,255,.14);--gold:#ffd166;--red:#ff4d5e;--panel:rgba(14,15,24,.8)}
+:root{--bg:#07080d;--ink:#f4f1ea;--dim:#a7a9b4;--line:rgba(255,255,255,.14);--gold:#ffd166;--red:#ff4d5e;--panel:rgba(14,15,24,.9)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 10%,#1a1830 0%,#07080d 70%)}
-#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.7) contrast(1.05);opacity:0;transition:opacity .6s}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+#dim{position:absolute;inset:0;background:rgba(7,8,13,.5);opacity:0;pointer-events:none;transition:opacity .6s}
+#cam.on~#dim{opacity:1}
+#bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cam.on{opacity:1}
 #cam.mirror{transform:scaleX(-1)}
 #fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(#07080dcc,#07080d00);pointer-events:none}
 .bar>*{pointer-events:auto}
-.chip,.ib,select,.pill{height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px/1 "IBM Plex Sans KR",sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}
+.chip,.ib,select,.pill{height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px/1 "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .chip{display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;white-space:nowrap;flex:none}
 .chip i{width:14px;height:14px;border-radius:50%;background:var(--c,#ffd166);box-shadow:0 0 12px var(--c,#ffd166)}
 select{padding:0 14px;appearance:none;-webkit-appearance:none;flex:none}
@@ -47,7 +50,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 #rec b{background:none;border:2px solid currentColor;width:14px;height:14px}
 #rec.on b{background:var(--red);border-color:var(--red)}
 @keyframes pulse{50%{opacity:.25}}
-.pop{position:absolute;display:grid;gap:4px;padding:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pop{position:absolute;display:grid;gap:4px;padding:8px;border-radius:18px;background:rgba(14,15,24,.95);border:1px solid var(--line)}
 .pop button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 15px "IBM Plex Sans KR",sans-serif;text-align:left;cursor:pointer}
 .pop button i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
 .pop button[aria-current=true]{background:rgba(255,255,255,.1)}
@@ -74,7 +77,7 @@ textarea{width:100%;min-height:120px;padding:12px 16px;border-radius:18px;border
 #songMsg{min-height:1.4em;color:var(--gold)}
 .foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
-#hint{max-width:100%;padding:9px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.45;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#hint{max-width:100%;padding:9px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.45;text-align:center}
 .sheet{position:absolute;inset:0;display:grid;place-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));background:rgba(7,8,13,.6);-webkit-user-select:text;user-select:text}
 .card{width:min(560px,100%);padding:28px clamp(18px,4vw,32px);border-radius:28px;background:rgba(12,13,22,.92);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 h1{margin:0;font:400 clamp(40px,9vw,56px)/1.02 "Black Han Sans",sans-serif;letter-spacing:-.01em}
@@ -109,6 +112,8 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 <body>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
+  <div id="dim"></div>
+  <canvas id="bg"></canvas>
   <canvas id="fx"></canvas>
 
   <div class="bar" id="bar" hidden>
@@ -211,7 +216,10 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 <script type="module">
 {
 const $ = s => document.querySelector(s);
-const video = $('#cam'), cv = $('#fx'), g = cv.getContext('2d');
+const video = $('#cam'), cv = $('#fx'), bgc = $('#bg'), fctx = cv.getContext('2d'), bctx = bgc.getContext('2d');
+let g = fctx; // drawing goes to the live layer; the still layer swaps it in while it redraws
+// canvas resolution follows the frame rate: down a step when frames run long, back up when there is room
+const Q = {max:Math.min(2, window.devicePixelRatio || 1), dpr:Math.min(1.5, window.devicePixelRatio || 1), ema:16.7, slow:0, fast:0};
 let W = 0, H = 0, DPR = 1, padL = 12;
 const REPO = 'air-strings';
 
@@ -403,7 +411,7 @@ function audioInit(){
   const conv = A.ctx.createConvolver(), sr = A.ctx.sampleRate, n = sr*2.4|0, ir = A.ctx.createBuffer(2, n, sr);
   for (let c=0;c<2;c++){ const d = ir.getChannelData(c); for (let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, 3.2); }
   conv.buffer = ir; A.wet = A.ctx.createGain(); A.wet.gain.value = .3; A.wet.connect(conv); conv.connect(A.comp);
-  A.ctx.resume();
+  A.ctx.resume(); warm(S.inst);
 }
 const TAU = Math.PI*2, mtof = m => 440*Math.pow(2,(m-69)/12);
 function genKS(f, t60, bright, sr){
@@ -458,6 +466,13 @@ function bufferFor(inst, nt){
   const s = pk ? .9/pk : 1, fade = Math.min(d.length, sr*.05|0);
   for (let i=0;i<d.length;i++) d[i] *= s * (i > d.length-fade ? (d.length-i)/fade : 1);
   b = A.ctx.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); A.cache.set(key, b); return b;
+}
+// every note of the chosen instrument is synthesised ahead in small idle slices, so the first pluck never stalls a frame
+const WQ = []; let warming = false;
+function warm(inst){ if (!A.ctx) return; for (let i=0;i<laneCount();i++){ const nt = {lane:i, base:baseMidi(i)}; WQ.push(() => bufferFor(inst, nt)); } pump(); }
+function pump(){
+  if (warming || !WQ.length) return; warming = true;
+  (window.requestIdleCallback || (f => setTimeout(f, 30)))(() => { warming = false; for (let n=0;n<2 && WQ.length;n++){ const job = WQ.shift(); if (A.ctx) job(); } pump(); }, {timeout:500});
 }
 function out(node, xf){
   let o = node; if (A.ctx.createStereoPanner){ const p = A.ctx.createStereoPanner(); p.pan.value = (xf*2-1)*.7; node.connect(p); o = p; }
@@ -535,7 +550,8 @@ function bkSched(){ if (!A.ctx) return; A.lastSound = performance.now(); const s
 function bkToggle(quiet){
   if (!BK.on){ audioInit(); if (!A.ctx) return; }
   BK.on = !BK.on; clearInterval(BK.timer);
-  if (BK.on){ BK.step = 0; BK.next = A.ctx.currentTime + .08; BK.timer = setInterval(bkSched, 25); bkSched(); }
+  if (BK.on){ for (const k of [0, 2, 4]) drumBuf(k); for (const r of [0, 7, 9, 5, 8, 10]) WQ.push(() => bassBuf(36 + r)); pump();
+    BK.step = 0; BK.next = A.ctx.currentTime + .12; BK.timer = setInterval(bkSched, 25); bkSched(); }
   $('#beatBtn').classList.toggle('on', BK.on); $('#beatBtn').setAttribute('aria-pressed', String(BK.on));
   if (!quiet) hintOnce(BK.on ? '반주를 켰어요. 아무 줄이나 튕겨도 곡이 돼요' : '반주를 껐어요');
 }
@@ -605,11 +621,16 @@ function sweep(p1, p2, dt, now, key){
   // a hard strum through two or more strings lights the whole stage for a moment
   if (hits >= 2 && vel >= .7) S.flash = {t0:now, x:hx/hits, y:hy/hits, c:col, k:Math.min(1, hits/4)};
 }
+const FLASH = new Map();
+function flashSprite(c){
+  let sp = FLASH.get(c); if (sp) return sp;
+  sp = document.createElement('canvas'); sp.width = sp.height = 128; const x = sp.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, rgba(c, 1)); gr.addColorStop(1, rgba(c, 0)); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); FLASH.set(c, sp); return sp;
+}
 function drawFlash(now){
   const f = S.flash; if (!f) return; const p = (now - f.t0)/340; if (p >= 1){ S.flash = null; return; }
-  const r = Math.max(W, H)*(.35 + .55*p), gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
-  gr.addColorStop(0, rgba(f.c, .42*(1-p)*(.6 + .4*f.k))); gr.addColorStop(1, rgba(f.c, 0));
-  g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const r = Math.max(W, H)*(.35 + .55*p);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = .42*(1-p)*(.6 + .4*f.k); g.drawImage(flashSprite(f.c), f.x - r, f.y - r, 2*r, 2*r); g.globalAlpha = 1;
   g.strokeStyle = rgba(f.c, .75*(1-p)); g.lineWidth = 1 + 7*(1-p); g.beginPath(); g.arc(f.x, f.y, r*.45, 0, TAU); g.stroke();
   g.globalCompositeOperation = 'source-over';
 }
@@ -835,7 +856,7 @@ function recStart(){
 }
 function recStop(){ if (!R.rec || R.rec.state === 'inactive') return; S.strings.forEach(bowSegEnd); R.midi = MI.ev.slice(); MI.on = false; R.rec.stop(); }
 function recDone(){
-  $('#rec').classList.remove('on'); $('#rec span').textContent = '녹화';
+  $('#rec').classList.remove('on'); $('#rec span').textContent = '녹화'; recLabel = '';
   R.blob = new Blob(R.chunks, {type:R.rec.mimeType || `video/${R.ext}`}); R.rec = null;
   if (R.url) URL.revokeObjectURL(R.url); R.url = URL.createObjectURL(R.blob);
   $('#recVideo').src = R.url; $('#recMidi').hidden = !R.midi.length;
@@ -852,7 +873,7 @@ function compose(){
     c.drawImage(video, (W-dw)/2, (H-dh)/2, dw, dh); c.restore();
     c.fillStyle = 'rgba(7,8,13,.5)'; c.fillRect(0, 0, W, H);
   } else { const gr = c.createRadialGradient(W/2, H*.1, 0, W/2, H*.1, Math.max(W,H)*.9); gr.addColorStop(0, '#1a1830'); gr.addColorStop(1, '#07080d'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
-  c.drawImage(cv, 0, 0, W, H);
+  c.drawImage(bgc, 0, 0, W, H); c.drawImage(cv, 0, 0, W, H);
   c.setTransform(1, 0, 0, 1, 0, 0);
   // wordmark: the repository name, small, bottom centre
   const fs = Math.max(12, Math.round(Math.min(w, h)*.028));
@@ -1285,8 +1306,9 @@ async function pageBack(){
 
 /* ---------- drawing ---------- */
 function resize(){
-  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-  cv.width = W*DPR|0; cv.height = H*DPR|0; g.setTransform(DPR,0,0,DPR,0,0);
+  DPR = Q.dpr; W = innerWidth; H = innerHeight;
+  for (const [c, x] of [[cv, fctx], [bgc, bctx]]){ c.width = W*DPR|0; c.height = H*DPR|0; x.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  bgSig = '';
   padL = parseFloat(getComputedStyle($('#bar')).paddingLeft) || 12;
   layoutLanes();
 }
@@ -1294,22 +1316,54 @@ function layoutLanes(){
   const bar = $('#bar').getBoundingClientRect(), acts = document.querySelector('.acts').getBoundingClientRect();
   if (!H || !bar.height || !acts.height){ TOP = .07; BOT = .94; return; }
   TOP = Math.min(.3, (bar.bottom + 2)/H); BOT = Math.max(TOP + .4, (acts.top - 50)/H); // leave a one-line hint clear above the buttons
+  barPadTop = parseFloat(getComputedStyle($('#bar')).paddingTop) || 10;
 }
-const rgba = (hex, a) => { const n = parseInt(hex.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; };
-function drawLanes(now){
-  const L = laneCount(), top = TOP*H, h = (BOT-TOP)*H/L, fs = Math.max(11, Math.min(15, h*.42));
+let barPadTop = 10, bgSig = '';
+function qualityTick(raw){
+  if (raw > 200) return; // a paused or hidden page is not a slow one
+  Q.ema += (raw - Q.ema)*.06;
+  if (Q.ema > 23){ Q.slow += raw; Q.fast = 0; } else if (Q.ema < 17.6){ Q.fast += raw; Q.slow = 0; } else { Q.slow = Q.fast = 0; }
+  if (Q.slow > 1500 && Q.dpr > 1){ Q.dpr = Math.max(1, Q.dpr - .25); Q.slow = 0; Q.ema = 17; resize(); }
+  else if (Q.fast > 5000 && Q.dpr < Q.max){ Q.dpr = Math.min(Q.max, Q.dpr + .25); Q.fast = 0; resize(); }
+}
+const RGB = new Map(), rgba = (hex, a) => { let v = RGB.get(hex); if (!v){ const n = parseInt(hex.slice(1), 16); v = `rgba(${n>>16},${n>>8&255},${n&255},`; RGB.set(hex, v); } return v + a + ')'; };
+function laneGeom(){ const L = laneCount(), h = (BOT-TOP)*H/L; return {L, top:TOP*H, h, fs:Math.max(11, Math.min(15, h*.42))}; }
+function laneText(i, G, a1, a2){
+  const y = G.top + G.h*(G.L-1-i), [a, b] = laneLabel(S.inst, i);
+  g.font = `600 ${G.fs}px "IBM Plex Sans KR",sans-serif`; g.fillStyle = `rgba(255,255,255,${a1})`; g.fillText(a, padL, y + G.h/2);
+  if (b && G.h > 26){ const w = g.measureText(a).width; g.font = `400 ${G.fs*.78}px "IBM Plex Sans KR",sans-serif`; g.fillStyle = `rgba(255,255,255,${a2})`; g.fillText(b, padL + w + G.fs*1.6, y + G.h/2); }
+}
+function drawLanesBase(){
+  const G = laneGeom(); g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.055)';
+  for (let i=0;i<G.L;i++) g.fillRect(0, G.top + G.h*(G.L-1-i), W, 1);
+  for (let i=0;i<G.L;i++) laneText(i, G, .38, .22);
+}
+function drawLanesFx(now){
+  const G = laneGeom();
   if (BK.on && A.ctx){ const ct = A.ctx.currentTime; while (BK.kq.length && BK.kq[0] <= ct) BK.pulse = BK.kq.shift(); const pu = Math.max(0, 1 - (ct - BK.pulse)/.22);
-    if (pu > 0){ g.fillStyle = rgba(INST[S.inst].color, .05*pu); g.fillRect(0, top, W, h*L); } }
+    if (pu > 0){ g.fillStyle = rgba(INST[S.inst].color, .05*pu); g.fillRect(0, G.top, W, G.h*G.L); } }
   g.textBaseline = 'middle';
-  for (let i=0;i<L;i++){
-    const y = top + h*(L-1-i), f = Math.max(0, 1 - (now - (S.laneFlash[i]||-1e9))/600);
-    if (f > 0){ g.fillStyle = rgba(INST[S.inst].color, .1*f); g.fillRect(0, y, W, h); }
-    g.fillStyle = 'rgba(255,255,255,.055)'; g.fillRect(0, y, W, 1);
-    const [a, b] = laneLabel(S.inst, i);
-    g.font = `600 ${fs}px "IBM Plex Sans KR",sans-serif`; g.fillStyle = `rgba(255,255,255,${.38 + .6*f})`; g.fillText(a, padL, y + h/2);
-    if (b && h > 26){ g.font = `400 ${fs*.78}px "IBM Plex Sans KR",sans-serif`; g.fillStyle = `rgba(255,255,255,${.22 + .5*f})`; g.fillText(b, padL + g.measureText(a).width + fs*1.6, y + h/2); }
+  for (const k in S.laneFlash){
+    const i = +k, f = 1 - (now - S.laneFlash[k])/600; if (f <= 0 || i >= G.L){ delete S.laneFlash[k]; continue; }
+    g.fillStyle = rgba(INST[S.inst].color, .1*f); g.fillRect(0, G.top + G.h*(G.L-1-i), W, G.h);
+    laneText(i, G, .6*f, .5*f);
   }
 }
+// a string at rest (not ringing, held, growing or going) is drawn once on the still layer with the lanes
+function restingOf(s, now){
+  if (s.vib.length) s.vib = s.vib.filter(v => now - v.t0 < 1800);
+  return !s.dying && !s.held && !s.vib.length && s.bowE < .01 && now - s.born >= 260;
+}
+function drawStill(now, rest){
+  let sig = `${W}x${H}@${DPR}|${S.mode}|${S.scale}|${S.inst}|${TOP}|${BOT}|${padL}|`;
+  for (const s of rest) sig += `${s.id}:${s.a.x},${s.a.y},${s.b.x},${s.b.y},${s.inst};`;
+  if (sig === bgSig) return; bgSig = sig;
+  g = bctx; g.clearRect(0, 0, W, H);
+  if (S.mode !== 'off') drawLanesBase();
+  for (const s of rest) drawString(s, now);
+  g = fctx;
+}
+if (document.fonts) document.fonts.ready.then(() => { bgSig = ''; });
 function strokeGlow(path, color, energy, w){
   g.globalCompositeOperation = 'lighter';
   g.strokeStyle = rgba(color, .07 + .2*energy); g.lineWidth = w*7; path(); g.stroke();
@@ -1321,9 +1375,9 @@ function drawString(s, now){
   const a = px(s.a), b = px(s.b), dx = b.x-a.x, dy = b.y-a.y, len = Math.hypot(dx,dy) || 1, nx = -dy/len, ny = dx/len;
   const grow = Math.max(0, Math.min(1, (now - s.born)/260)), fade = s.dying ? Math.max(0, 1 - (now - s.dying)/350) : 1;
   if (grow <= 0) return;
-  let energy = s.bowE; s.vib = s.vib.filter(v => now - v.t0 < 2500);
+  let energy = s.bowE; s.vib = s.vib.filter(v => now - v.t0 < 1800);
   for (const v of s.vib) energy = Math.max(energy, Math.exp(-(now - v.t0)/450));
-  const N = 28, pts = [], bt = now/1000;
+  const still = !s.vib.length && s.bowE <= .01, N = still ? 1 : 24, pts = [], bt = now/1000;
   for (let i=0;i<=N;i++){
     const u = i/N*grow; let off = 0;
     for (const v of s.vib){ const t = (now - v.t0)/1000, shape = u < v.pos ? u/v.pos : (1-u)/(1-v.pos);
@@ -1360,7 +1414,7 @@ function drawSong(now){
   if (sg.i + 1 < notes.length && notes[sg.i+1] !== notes[sg.i]) show(sg.i + 1, false);
   show(sg.i, true);
   // progress bar under the top bar
-  const y = (parseFloat(getComputedStyle($('#bar')).paddingTop) || 10) + 52;
+  const y = barPadTop + 52;
   g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(padL, y, W - padL*2, 3);
   g.fillStyle = '#ffd166'; g.fillRect(padL, y, (W - padL*2)*sg.i/notes.length, 3);
 }
@@ -1384,7 +1438,7 @@ function drawHands(now){
   for (const h of S.hands){
     const p = h.pts; g.strokeStyle = 'rgba(255,255,255,.32)'; g.lineWidth = 1.5; g.beginPath();
     for (const [i,j] of BONES){ g.moveTo(p[i].x, p[i].y); g.lineTo(p[j].x, p[j].y); } g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.55)'; for (const q of p){ g.beginPath(); g.arc(q.x, q.y, 2.2, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); for (const q of p){ g.moveTo(q.x + 2.2, q.y); g.arc(q.x, q.y, 2.2, 0, TAU); } g.fill();
     if (h.pinch){ g.fillStyle = INST[S.inst].color; g.beginPath(); g.arc(h.pinchPt.x, h.pinchPt.y, 7, 0, TAU); g.fill(); }
     else for (const t of [8,12]){ g.strokeStyle = rgba(INST[S.inst].color, .9); g.lineWidth = 2; g.beginPath(); g.arc(p[t].x, p[t].y, 8, 0, TAU); g.stroke(); }
     if (!S.wheel && h.stillT > .05){ g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(h.palm.x, h.palm.y, h.size*.9, -Math.PI/2, -Math.PI/2 + TAU*Math.min(1, h.stillT/.6)); g.stroke(); }
@@ -1408,17 +1462,24 @@ function drawWheel(now){
   g.textAlign = 'left';
 }
 function drawSparks(dt){
-  g.globalCompositeOperation = 'lighter';
-  S.sparks = S.sparks.filter(p => (p.life -= dt*1.7) > 0);
-  for (const p of S.sparks){ p.vx *= 1 - dt*2.2; p.vy = p.vy*(1 - dt*2.2) + 240*dt; const ox = p.x, oy = p.y; p.x += p.vx*dt; p.y += p.vy*dt;
-    g.strokeStyle = rgba(p.color, p.life); g.lineWidth = 2; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x + (p.x-ox), p.y + (p.y-oy)); g.stroke(); }
-  g.globalCompositeOperation = 'source-over';
+  const sp = S.sparks; let n = 0;
+  for (let i=0;i<sp.length;i++){ const p = sp[i]; p.life -= dt*1.7; if (p.life <= 0) continue;
+    p.vx *= 1 - dt*2.2; p.vy = p.vy*(1 - dt*2.2) + 240*dt; p.ox = p.x; p.oy = p.y; p.x += p.vx*dt; p.y += p.vy*dt; sp[n++] = p; }
+  sp.length = n; if (n > 600) sp.splice(0, n - 600); if (!sp.length) return;
+  // one path per colour and fade step instead of one stroke per spark
+  const groups = new Map();
+  for (const p of sp){ const k = p.color + Math.ceil(p.life*6); let a = groups.get(k); if (!a) groups.set(k, a = []); a.push(p); }
+  g.globalCompositeOperation = 'lighter'; g.lineWidth = 2;
+  for (const arr of groups.values()){ g.strokeStyle = arr[0].color; g.globalAlpha = Math.ceil(arr[0].life*6)/6; g.beginPath();
+    for (const p of arr){ g.moveTo(p.ox, p.oy); g.lineTo(p.x + (p.x - p.ox), p.y + (p.y - p.oy)); } g.stroke(); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- frame loop ---------- */
 let lastT = performance.now(), hintAt = 0, hintMsg = '', hintUntil = 0;
+let recLabel = '';
 function frame(now){
-  const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
+  const raw = now - lastT, dt = Math.min(.05, raw/1000); lastT = now; qualityTick(raw);
   if (DEMO.on) demoTick(now);
   else if (S.fake){ updateHands(S.fake.map(mapLm), now); S.fake = null; }
   else if (S.fakeMode){}
@@ -1431,12 +1492,16 @@ function frame(now){
   } else if (F.fake){ faceUpdate(F.fake, now); }
   loopTick(now); bowTick(now, dt);
   S.strings = S.strings.filter(s => !s.dying || now - s.dying < 400);
+  // masks sit under the strings, so with a mask on every string stays on the live layer
+  const rest = masky(F.mode) && F.faces.length ? [] : S.strings.filter(x => restingOf(x, now));
+  drawStill(now, rest);
   g.clearRect(0, 0, W, H);
-  if (S.mode !== 'off') drawLanes(now);
+  if (S.mode !== 'off') drawLanesFx(now);
   drawFaces(now);
-  for (const s of S.strings) drawString(s, now);
+  for (const s of S.strings) if (!rest.includes(s)) drawString(s, now);
   drawSong(now); drawLive(now); drawSparks(dt); drawFlash(now); drawHands(now); drawWheel(now);
-  if (R.rec){ compose(); const s = (now - R.t0)/1000, left = Math.max(0, Math.ceil(RP.len - s)); $('#rec span').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; if (s >= RP.len) recStop(); }
+  if (R.rec){ compose(); const s = (now - R.t0)/1000, left = Math.max(0, Math.ceil(RP.len - s)), lb = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+    if (lb !== recLabel){ recLabel = lb; $('#rec span').textContent = lb; } if (s >= RP.len) recStop(); }
   drawCountdown(now); drawGrab(now);
   if (A.ctx && A.ctx.state === 'running' && !BK.on && !R.rec && !R.cd && now - (A.lastSound || now) > 60000 && !S.strings.some(s => s.bowV)) releaseAudio(false);
   if (now - hintAt > 300){ hintAt = now; hint(now); }
@@ -1524,7 +1589,7 @@ $('#demoStop').addEventListener('click', demoEnd);
 
 /* ---------- UI ---------- */
 function setInst(i){
-  S.inst = i; const b = $('#instBtn'); b.style.setProperty('--c', INST[i].color); b.querySelector('span').textContent = INST[i].ko;
+  if (S.inst !== i) warm(i); S.inst = i; const b = $('#instBtn'); b.style.setProperty('--c', INST[i].color); b.querySelector('span').textContent = INST[i].ko;
   [...$('#menu').children].forEach((m, k) => m.setAttribute('aria-current', k === i));
   autosave();
 }
@@ -1585,7 +1650,7 @@ songMenuUI();
 $('#songBtn').addEventListener('click', () => { const m = $('#songMenu'), open = m.hidden; closePops(); m.hidden = !open; });
 $('#savesBtn').addEventListener('click', () => { closePops(); renderSaves(); $('#saveNote').textContent = '줄 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.'; $('#saveSheet').hidden = false; });
 $('#saveClose').addEventListener('click', () => { $('#saveSheet').hidden = true; });
-$('#scale').addEventListener('change', e => { S.scale = e.target.value; S.laneFlash = {}; previewInst(); autosave(); });
+$('#scale').addEventListener('change', e => { S.scale = e.target.value; S.laneFlash = {}; warm(S.inst); previewInst(); autosave(); });
 $('#loop').addEventListener('click', loopBtn);
 $('#beatBtn').addEventListener('click', bkToggle);
 function undo(){ const s = [...S.strings].reverse().find(x => !x.dying); if (s) removeString(s, performance.now()); }
@@ -1622,7 +1687,7 @@ async function start(withCam){
     const cur = store.get(KEY_CUR);
     if (cur && cur.strings?.length && restore(cur, false)) hintOnce('지난번에 걸어 둔 줄을 불러왔어요'); else seedStrings();
   }
-  setTimeout(() => { for (let i=0;i<laneCount();i++) bufferFor(S.inst, {lane:i, base:baseMidi(i)}); }, 50);
+  warm(S.inst);
 }
 $('#startCam').addEventListener('click', () => start(true));
 $('#startTouch').addEventListener('click', () => start(false));
@@ -1633,7 +1698,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, A, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, A, Q, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>
