@@ -162,14 +162,14 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
         <li><svg viewBox="0 0 44 44"><path d="M4 8h36M4 18h36M4 28h36M4 38h36" stroke="#f4f1ea" stroke-opacity=".3" stroke-width="2"/><path d="M8 38 36 8" stroke="#5eead4" stroke-width="3"/></svg><div><b>높이가 곧 음</b>위로 갈수록 높은 음. 비스듬한 줄은 튕기는 자리마다 음이 달라요</div></li>
         <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="15" stroke="#f4f1ea" stroke-opacity=".35" stroke-width="2"/><path d="M22 7a15 15 0 0 1 14 10" stroke="#ff5ec4" stroke-width="3"/><path d="M33 12l3 5 5-2" stroke="#ff5ec4" stroke-width="2"/></svg><div><b>악기 바퀴</b>손바닥을 펴고 잠깐 멈췄다가 손을 돌려요. 주먹을 쥐면 확정</div></li>
         <li><svg viewBox="0 0 44 44"><path d="M4 22c6-5 10 5 16 0s10-5 16 0" stroke="#b98cff" stroke-width="3"/><path d="M10 34 34 10" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>첼로는 활로</b>첼로 줄은 손끝으로 문지르면 길게 울려요</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M4 22h36" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><rect x="14" y="12" width="16" height="18" rx="6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>지우기</b>줄 위에서 주먹을 쥐어요</div></li>
+        <li><svg viewBox="0 0 44 44"><path d="M4 22h36" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><rect x="14" y="12" width="16" height="18" rx="6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>옮기기·지우기</b>줄 끝이나 가운데를 집어서 옮겨요. 위쪽 휴지통에 놓거나 줄 위에서 주먹을 쥐면 지워져요</div></li>
       </ul>
       <div class="go">
         <button class="p" id="startCam">카메라로 시작</button>
         <button id="startTouch">터치로만 해보기</button>
       </div>
       <p id="status"></p>
-      <p class="fine">폰을 세워 두고, 팔을 뻗었을 때 양손이 다 보이는 거리(약 60cm)에서 하세요. 터치로는 두 손가락으로 짚으면 줄, 한 손가락으로 쓸면 튕기기예요. 카메라 영상은 기기 밖으로 나가지 않아요. 얼굴이 나오기 싫으면 시작한 뒤 오른쪽 위 얼굴 버튼에서 가면·모자이크·카메라 숨기기를 고르세요.</p>
+      <p class="fine">폰을 세워 두고, 팔을 뻗었을 때 양손이 다 보이는 거리(약 60cm)에서 하세요. 터치로는 두 손가락으로 짚으면 줄, 한 손가락으로 쓸면 튕기기, 줄 끝을 끌면 옮기기, 줄을 길게 누르면 통째로 옮기기예요. 카메라 영상은 기기 밖으로 나가지 않아요. 얼굴이 나오기 싫으면 시작한 뒤 오른쪽 위 얼굴 버튼에서 가면·모자이크·카메라 숨기기를 고르세요.</p>
     </div>
   </div>
 
@@ -393,6 +393,8 @@ function noteFor(s, yf){ const lane = laneOf(yf); return {lane, base: s.note != 
 /* ---------- audio: every voice is synthesised into a buffer once, then cached ---------- */
 const A = {ctx:null, master:null, wet:null, comp:null, dest:null, cache:new Map(), voices:[]};
 function audioInit(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+  A.lastSound = performance.now();
   if (A.ctx) { A.ctx.resume(); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
   A.ctx = new C();
@@ -461,8 +463,22 @@ function out(node, xf){
   let o = node; if (A.ctx.createStereoPanner){ const p = A.ctx.createStereoPanner(); p.pan.value = (xf*2-1)*.7; node.connect(p); o = p; }
   o.connect(A.master); o.connect(A.wet);
 }
-function play(inst, nt, vel, xf){
+function wake(){ // a sound is about to play: bring a resting context back
+  if (!A.ctx){ hintOnce('화면을 한 번 누르면 소리가 다시 나요'); return false; }
+  A.lastSound = performance.now(); if (A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); return true;
+}
+// let go of the speaker so other apps (navigation, music, calls) are heard: closed when the page is left,
+// suspended after a minute of silence
+function releaseAudio(close){
+  if (BK.on) bkToggle(true);
+  S.strings.forEach(bowStop);
   if (!A.ctx) return;
+  if (close){ try { A.ctx.close(); } catch(e){} A.ctx = null; A.cache.clear(); A.voices = []; A.dest = null; A.whoosh = null; }
+  else A.ctx.suspend().catch(() => {});
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch(e){}
+}
+function play(inst, nt, vel, xf){
+  if (!wake()) return;
   const now = A.ctx.currentTime, src = A.ctx.createBufferSource(); src.buffer = bufferFor(inst, nt);
   const gn = A.ctx.createGain(); gn.gain.value = .18 + .82*vel; src.connect(gn); out(gn, xf);
   if (INST[inst].vib){ const c = new Float32Array(64); for (let i=0;i<64;i++){ const t = i/63*1.8; c[i] = 1 + (t < .06 ? .012*(1-t/.06) : 0) + (t > .3 ? .007*Math.sin(TAU*5.5*(t-.3))*Math.min(1,(t-.3)/.35) : 0); }
@@ -515,13 +531,13 @@ function bkStep(i, t){
   if (st % 2 === 0) bkHit(4, t, st % 4 === 0 ? .3 : .18);
   if (st === 0 || st === 6 || st === 8 || st === 14) bkBass(36 + roots[bar], t, st === 0 ? .85 : .6);
 }
-function bkSched(){ if (!A.ctx) return; const spb = 60/BK.bpm/4; while (BK.next < A.ctx.currentTime + .12){ bkStep(BK.step, BK.next); BK.next += spb; BK.step = (BK.step + 1) % 64; } }
-function bkToggle(){
-  audioInit(); if (!A.ctx) return;
+function bkSched(){ if (!A.ctx) return; A.lastSound = performance.now(); const spb = 60/BK.bpm/4; while (BK.next < A.ctx.currentTime + .12){ bkStep(BK.step, BK.next); BK.next += spb; BK.step = (BK.step + 1) % 64; } }
+function bkToggle(quiet){
+  if (!BK.on){ audioInit(); if (!A.ctx) return; }
   BK.on = !BK.on; clearInterval(BK.timer);
   if (BK.on){ BK.step = 0; BK.next = A.ctx.currentTime + .08; BK.timer = setInterval(bkSched, 25); bkSched(); }
   $('#beatBtn').classList.toggle('on', BK.on); $('#beatBtn').setAttribute('aria-pressed', String(BK.on));
-  hintOnce(BK.on ? '반주를 켰어요. 아무 줄이나 튕겨도 곡이 돼요' : '반주를 껐어요');
+  if (!quiet) hintOnce(BK.on ? '반주를 켰어요. 아무 줄이나 튕겨도 곡이 돼요' : '반주를 껐어요');
 }
 // bowed voice: two detuned saws, a lowpass and a slow vibrato, held while a fingertip rubs the string
 function bowVoice(xf){
@@ -535,7 +551,7 @@ function bowStop(s){ bowSegEnd(s); const v = s.bowV; if (!v) return; s.bowV = nu
 
 // face-change sound: a rising and falling breath of noise and a woodblock clack as the new face lands
 function whoosh(xf){
-  if (!A.ctx) return;
+  if (!wake()) return;
   if (!A.whoosh){
     const sr = A.ctx.sampleRate, n = .5*sr|0, d = new Float32Array(n); let l1 = 0, l2 = 0, pk = 0;
     for (let i=0;i<n;i++){ const t = i/sr, e = Math.sin(Math.PI*Math.min(1, t/.3)), fc = 250 + 3800*e, a = 1 - Math.exp(-TAU*fc/sr), x = Math.random()*2-1;
@@ -584,7 +600,7 @@ function sweep(p1, p2, dt, now, key){
   const len = Math.hypot(p2.x-p1.x, p2.y-p1.y); if (len < 2) return;
   const vel = Math.max(.2, Math.min(1, (len/Math.max(dt,.008)) / (Math.min(W,H)*2.2)));
   let hits = 0, hx = 0, hy = 0, col = null;
-  for (const s of S.strings){ if (s.dying || INST[s.inst].bow) continue; const h = segHit(p1, p2, px(s.a), px(s.b));
+  for (const s of S.strings){ if (s.dying || s.held || INST[s.inst].bow) continue; const h = segHit(p1, p2, px(s.a), px(s.b));
     if (h && now - (s.cool?.[key] || 0) > 110){ (s.cool ||= {})[key] = now; pluck(s, h.t, h, vel, now); hits++; hx += h.x; hy += h.y; col ||= INST[s.inst].color; } }
   // a hard strum through two or more strings lights the whole stage for a moment
   if (hits >= 2 && vel >= .7) S.flash = {t0:now, x:hx/hits, y:hy/hits, c:col, k:Math.min(1, hits/4)};
@@ -613,7 +629,7 @@ function bowTick(now, dt){
     for (const c of S.contacts){ const h = distSeg(c, px(s.a), px(s.b)); if (h.d > reach) continue;
       const e = Math.max(0, Math.min(1, (c.speed - full*.04)/full)); if (e >= best){ best = e; at = h; } }
     s.bowE += (best - s.bowE)*Math.min(1, dt*(best > s.bowE ? 14 : 5));
-    if (best > .02 && A.ctx){
+    if (best > .02 && A.ctx && wake()){
       if (!s.bowV) s.bowV = bowVoice(at.x/W);
       const nt = noteFor(s, at.y/H), f = mtof(nt.base + INST[s.inst].oct), t = A.ctx.currentTime;
       s.bowV.o1.frequency.setTargetAtTime(f, t, .03); s.bowV.o2.frequency.setTargetAtTime(f, t, .03);
@@ -1096,8 +1112,8 @@ const TIPS = [8,12,16,20], PIPS = [6,10,14,18];
 function analyze(h, dt){
   const p = h.pts; h.size = Math.max(24, D(p[0], p[9]));
   const pd = D(p[4], p[8])/h.size;
-  h.pinch = h.pinch ? pd < .48 : pd < .3;
-  const pp = MID(p[4], p[8]); h.pinchPt = h.pinch && h.pinchPt ? {x:h.pinchPt.x + (pp.x-h.pinchPt.x)*.55, y:h.pinchPt.y + (pp.y-h.pinchPt.y)*.55} : pp;
+  const was = h.pinch; h.pinch = h.pinch ? pd < .48 : pd < .3;
+  const pp = MID(p[4], p[8]); h.pinchPt = h.pinch && was && h.pinchPt ? {x:h.pinchPt.x + (pp.x-h.pinchPt.x)*.55, y:h.pinchPt.y + (pp.y-h.pinchPt.y)*.55} : pp;
   const ext = TIPS.map((t,i) => D(p[0], p[t]) > D(p[0], p[PIPS[i]])*1.12);
   h.open = ext.every(Boolean) && pd > .5;
   h.fist = TIPS.every((t,i) => D(p[0], p[t]) < D(p[0], p[PIPS[i]])*.92);
@@ -1106,7 +1122,7 @@ function analyze(h, dt){
   h.angle = Math.atan2(p[9].y - p[0].y, p[9].x - p[0].x);
 }
 function updateHands(dets, now){
-  const dt = S.handsAt ? (now - S.handsAt)/1000 : 0; S.handsAt = now;
+  const dt = S.handsAt ? Math.min(.1, (now - S.handsAt)/1000) : 0; S.handsAt = now; // a gap in tracking never counts as holding still
   const next = [];
   for (const pts of dets){
     let best = null, bd = 1e9;
@@ -1119,8 +1135,19 @@ function updateHands(dets, now){
 }
 function gestures(dt, now){
   const hs = S.hands, pinchers = hs.filter(h => h.pinch);
+  // 0. a single pinch that starts on a string's end moves that end; on its middle, the whole string
+  for (const h of hs){
+    if (h.pinch && !h.wasPinch && !S.grab && !S.live && !S.wheel){ const hit = grabHit(h.pinchPt, h.size*.6, h.size*.35); if (hit) grabStart(hit, h.pinchPt, 'hand', h.id, now); }
+    h.wasPinch = h.pinch;
+  }
+  if (S.grab && S.grab.src === 'hand'){
+    const h = hs.find(x => x.id === S.grab.id);
+    if (pinchers.length >= 2 && now - S.grab.t0 < 450) grabCancel();   // the other hand joined at once: it is a new string
+    else if (!h || !h.pinch) grabEnd(now);
+    else grabMove(h.pinchPt);
+  }
   // 1. two pinches stretch a new string
-  if (pinchers.length >= 2 && !S.wheel){ S.live = {a:pinchers[0].pinchPt, b:pinchers[1].pinchPt, src:'hand'}; S.liveLostAt = 0; }
+  if (pinchers.length >= 2 && !S.wheel && !S.grab){ S.live = {a:pinchers[0].pinchPt, b:pinchers[1].pinchPt, src:'hand'}; S.liveLostAt = 0; }
   else if (S.live && S.live.src === 'hand'){
     if (!S.liveLostAt) S.liveLostAt = now;
     if (now - S.liveLostAt > 120) commitLive();
@@ -1160,6 +1187,49 @@ function gestures(dt, now){
     if (best){ removeString(best, now); h.fistT = -1; }
   }
 }
+/* ---------- grabbing a string: an end moves that end, the middle moves the whole string; drop on the bin to delete ---------- */
+function binPos(){ const r = Math.max(30, Math.min(W, H)*.075); return {x:W/2, y:TOP*H + r + 10, r}; }
+function grabHit(p, reachEnd, reachLine){
+  let best = null, bd = 1e9;
+  for (const s of S.strings){ if (s.dying || s.note != null) continue; const a = px(s.a), b = px(s.b); // song steps stay where the song put them
+    for (const [part, q] of [['a', a], ['b', b]]){ const d = D(p, q); if (d < reachEnd && d < bd){ bd = d; best = {sid:s.id, part}; } } }
+  if (best || !reachLine) return best;
+  for (const s of S.strings){ if (s.dying || s.note != null) continue; const h = distSeg(p, px(s.a), px(s.b)); if (h.d < reachLine && h.t > .12 && h.t < .88 && h.d < bd){ bd = h.d; best = {sid:s.id, part:'all'}; } }
+  return best;
+}
+function grabStart(hit, p, src, id, now){
+  const s = S.strings.find(x => x.id === hit.sid); if (!s) return;
+  S.grab = {...hit, src, id, t0:now, last:{...p}, p:{...p}, orig:{a:{...s.a}, b:{...s.b}}}; s.held = true;
+  excite(s, hit.part === 'a' ? .15 : hit.part === 'b' ? .85 : .5, .3, now); navigator.vibrate?.(12);
+}
+function grabMove(p){
+  const g0 = S.grab; if (!g0) return; const s = S.strings.find(x => x.id === g0.sid); if (!s){ S.grab = null; return; }
+  const cl = v => Math.min(1, Math.max(0, v));
+  if (g0.part === 'all'){ const dx = (p.x - g0.last.x)/W, dy = (p.y - g0.last.y)/H; s.a = {x:cl(s.a.x + dx), y:cl(s.a.y + dy)}; s.b = {x:cl(s.b.x + dx), y:cl(s.b.y + dy)}; }
+  else s[g0.part] = {x:cl(p.x/W), y:cl(p.y/H)};
+  g0.last = {...p}; g0.p = {...p};
+}
+function grabCancel(){ const g0 = S.grab; if (!g0) return; const s = S.strings.find(x => x.id === g0.sid); if (s){ s.a = g0.orig.a; s.b = g0.orig.b; s.held = false; } S.grab = null; }
+function grabEnd(now){
+  const g0 = S.grab; if (!g0) return; S.grab = null;
+  const s = S.strings.find(x => x.id === g0.sid); if (!s) return; s.held = false;
+  const bin = binPos();
+  if (D(g0.p, bin) < bin.r*1.3){ removeString(s, now); hintOnce('줄을 지웠어요'); return; }
+  if (D(px(s.a), px(s.b)) < Math.min(W, H)*.06){ s.a = g0.orig.a; s.b = g0.orig.b; hintOnce('너무 짧아서 되돌렸어요'); return; }
+  const m = MID(px(s.a), px(s.b)); play(s.inst, noteFor(s, m.y/H), .45, m.x/W); excite(s, .5, .5, now); autosave();
+}
+function drawGrab(now){
+  const g0 = S.grab; if (!g0) return; const s = S.strings.find(x => x.id === g0.sid); if (!s) return;
+  const bin = binPos(), over = D(g0.p, bin) < bin.r*1.3, c = INST[s.inst].color;
+  g.fillStyle = over ? 'rgba(255,77,94,.9)' : 'rgba(14,15,24,.8)'; g.strokeStyle = over ? '#fff' : 'rgba(255,255,255,.5)'; g.lineWidth = 2;
+  g.beginPath(); g.arc(bin.x, bin.y, bin.r*(over ? 1.15 : 1), 0, TAU); g.fill(); g.stroke();
+  const k = bin.r*.42, bx = bin.x, by = bin.y; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(bx - k, by - k*.55); g.lineTo(bx + k, by - k*.55); g.moveTo(bx - k*.35, by - k*.55); g.lineTo(bx - k*.3, by - k*.9); g.lineTo(bx + k*.3, by - k*.9); g.lineTo(bx + k*.35, by - k*.55);
+  g.moveTo(bx - k*.75, by - k*.55); g.lineTo(bx - k*.6, by + k); g.lineTo(bx + k*.6, by + k); g.lineTo(bx + k*.75, by - k*.55); g.stroke();
+  const pts = g0.part === 'all' ? [MID(px(s.a), px(s.b))] : [px(s[g0.part])];
+  for (const q of pts){ g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(q.x, q.y, 14 + 2*Math.sin(now/110), 0, TAU); g.stroke(); }
+}
+
 function commitLive(){
   const L = S.live; S.live = null; S.liveLostAt = 0; if (!L) return;
   if (D(L.a, L.b) > Math.min(W,H)*.12){ const s = addString(L.a, L.b, S.inst); const m = MID(L.a, L.b); play(S.inst, noteFor(s, m.y/H), .5, m.x/W); excite(s, .5, .6, performance.now()); }
@@ -1171,11 +1241,20 @@ const ptrs = new Map();
 function closePops(){ $('#menu').hidden = true; $('#songMenu').hidden = true; $('#camMenu').hidden = true; $('#recMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
 cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch(err){} closePops();
-  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, t:performance.now(), shift:e.shiftKey, start:{x:e.clientX, y:e.clientY}});
+  const now = performance.now(), p = {x:e.clientX, y:e.clientY, t:now, shift:e.shiftKey, start:{x:e.clientX, y:e.clientY}};
+  ptrs.set(e.pointerId, p);
+  if (S.grab && S.grab.src === 'touch'){ if (now - S.grab.t0 < 450) grabCancel(); return; }   // a second finger soon after: a new string
+  if (ptrs.size !== 1 || e.shiftKey) return;
+  const end = grabHit(p, 28, 0);
+  if (end){ grabStart(end, p, 'touch', e.pointerId, now); return; }
+  const mid = grabHit(p, 0, 20);   // press and hold on a string to carry the whole of it
+  if (mid) p.hold = setTimeout(() => { if (ptrs.get(e.pointerId) === p && D(p, p.start) < 10 && !S.grab && ptrs.size === 1) grabStart(mid, p, 'touch', e.pointerId, performance.now()); }, 380);
 });
 cv.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const now = performance.now(), cur = {x:e.clientX, y:e.clientY}, dt = (now - p.t)/1000;
+  if (S.grab && S.grab.src === 'touch'){ if (S.grab.id === e.pointerId) grabMove(cur); p.x = cur.x; p.y = cur.y; p.t = now; return; }
+  if (p.hold && D(cur, p.start) >= 10){ clearTimeout(p.hold); p.hold = 0; }
   if (ptrs.size >= 2){ const [a,b] = [...ptrs.values()]; p.x = cur.x; p.y = cur.y; S.live = {a:{x:a.x,y:a.y}, b:{x:b.x,y:b.y}, src:'touch'}; return; }
   if (p.shift){ S.live = {a:p.start, b:cur, src:'touch'}; }
   else { sweep({x:p.x, y:p.y}, cur, dt, now, 'p' + e.pointerId); if (dt > 0) contact(cur, D(p, cur)/dt, now); faceSwipe({x:p.x, y:p.y}, cur, dt, now); }
@@ -1183,12 +1262,26 @@ cv.addEventListener('pointermove', e => {
 });
 function ptrEnd(e){
   if (!ptrs.has(e.pointerId)) return;
+  clearTimeout(ptrs.get(e.pointerId).hold);
+  if (S.grab && S.grab.src === 'touch' && S.grab.id === e.pointerId) grabEnd(performance.now());
   if (S.live && S.live.src === 'touch') commitLive();
   ptrs.delete(e.pointerId);
   if (ptrs.size === 1){ const p = [...ptrs.values()][0]; p.t = performance.now(); }
 }
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
 window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo(); });
+document.addEventListener('pointerdown', () => { if (S.mode === 'cam' || S.mode === 'touch' || S.mode === 'demo') audioInit(); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pageAway(); else pageBack(); });
+window.addEventListener('pagehide', pageAway);
+function pageAway(){
+  if (R.rec) recStop(); R.cd = 0; if (DEMO.on) demoEnd(); grabCancel();
+  releaseAudio(true);
+  if (video.srcObject){ video.srcObject.getTracks().forEach(t => t.stop()); video.srcObject = null; S.camAway = true; }
+}
+async function pageBack(){
+  if (S.camAway && S.mode === 'cam'){ S.camAway = false; try { await openCam(S.facing); } catch(e){} }
+  if (S.mode === 'cam' || S.mode === 'touch') hintOnce('화면을 한 번 누르면 소리가 다시 나요');
+}
 
 /* ---------- drawing ---------- */
 function resize(){
@@ -1344,7 +1437,8 @@ function frame(now){
   for (const s of S.strings) drawString(s, now);
   drawSong(now); drawLive(now); drawSparks(dt); drawFlash(now); drawHands(now); drawWheel(now);
   if (R.rec){ compose(); const s = (now - R.t0)/1000, left = Math.max(0, Math.ceil(RP.len - s)); $('#rec span').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; if (s >= RP.len) recStop(); }
-  drawCountdown(now);
+  drawCountdown(now); drawGrab(now);
+  if (A.ctx && A.ctx.state === 'running' && !BK.on && !R.rec && !R.cd && now - (A.lastSound || now) > 60000 && !S.strings.some(s => s.bowV)) releaseAudio(false);
   if (now - hintAt > 300){ hintAt = now; hint(now); }
   requestAnimationFrame(frame);
 }
@@ -1355,6 +1449,7 @@ function hint(now){
   if (DEMO.on) t = DEMO.cap;
   else if (now < hintUntil) t = hintMsg;
   else if (S.wheel) t = `악기 바퀴: ${INST[S.wheel.cur].ko} · 손을 돌려 고르고 주먹을 쥐면 확정`;
+  else if (S.grab) t = '끌어서 옮겨요 · 위쪽 휴지통에 놓으면 지워져요';
   else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
   else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = '손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요';
   else if (masky(F.mode) && S.mode === 'cam' && !F.det && !F.failed) t = '얼굴 인식 모델을 불러오는 중…';
@@ -1538,7 +1633,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, A, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>
