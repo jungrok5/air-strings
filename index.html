@@ -53,7 +53,10 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 #menu{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(12px,env(safe-area-inset-left,0px))}
 #camMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(260px,calc(100% - 24px))}
 #faceList{display:grid;gap:2px}
-#songMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 24px))}
+#songMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 24px));max-height:calc(100% - env(safe-area-inset-bottom,0px) - 150px - env(safe-area-inset-top,0px));overflow-y:auto}
+#songMenu button.add{color:var(--gold)}
+textarea{width:100%;min-height:120px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;resize:vertical}
+#songMsg{min-height:1.4em;color:var(--gold)}
 .foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
 #hint{max-width:100%;padding:9px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.45;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -61,6 +64,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .card{width:min(560px,100%);padding:28px clamp(18px,4vw,32px);border-radius:28px;background:rgba(12,13,22,.92);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 h1{margin:0;font:400 clamp(40px,9vw,56px)/1.02 "Black Han Sans",sans-serif;letter-spacing:-.01em}
 h1 span{display:block;font:600 17px/1.4 "IBM Plex Sans KR",sans-serif;color:var(--dim);margin-top:8px;letter-spacing:0}
+.fine b{color:var(--ink);font-weight:600}
 h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 .how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:22px 0 18px;padding:0;list-style:none}
 .how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;line-height:1.45;color:var(--dim)}
@@ -154,6 +158,20 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
     </div>
   </div>
 
+  <div id="songSheet" class="sheet" hidden>
+    <div class="card">
+      <h2>악보로 곡 넣기</h2>
+      <form id="songForm">
+        <div class="row" style="margin-bottom:10px"><input id="songTitle" maxlength="40" aria-label="곡 이름" autocomplete="off"></div>
+        <textarea id="songText" aria-label="악보" placeholder="미레도레 미미미 레레레 미솔솔&#10;MML@t120l8edcdeee4ddd4eg4&#10;A S D F G H J (원신 건반)"></textarea>
+        <p class="fine" id="songMsg"></p>
+        <p class="fine">계이름으로 적거나, 흔히 공유되는 악보 텍스트를 그대로 붙여넣으면 형식을 알아서 읽어요. <b>계이름</b> 도 레 미 (가운데 도 기준, 위는 도', 아래는 솔,, 반음은 파# 시♭) · <b>음이름</b> C4 D#4 · <b>MML</b> 마비노기·메이플2 (MML@…, 첫 트랙을 멜로디로) · <b>원신 건반</b> QWERTYU / ASDFGHJ / ZXCVBNM · <b>Sky 악보</b> JSON · <b>ABC</b> · <b>RTTTL</b> 벨소리. 음 순서만 쓰고 박자는 읽지 않아요. 두 옥타브를 넘으면 옥타브를 옮겨 맞춰요. 입력한 곡은 이 기기에만 저장돼요.</p>
+        <div class="go"><button class="btn p" type="submit">만들고 치기</button><button class="btn" type="button" id="songClose">닫기</button></div>
+      </form>
+      <ul class="list" id="mySongList"></ul>
+    </div>
+  </div>
+
   <div id="recSheet" class="sheet" hidden>
     <div class="card">
       <h2>연주 영상</h2>
@@ -186,15 +204,152 @@ const SCALES = {penta:[0,2,4,7,9], pyeong:[0,2,5,7,9], gyemyeon:[0,3,5,7,10], ma
 const SOL = ['도','레♭','레','미♭','미','파','솔♭','솔','라♭','라','시♭','시'];
 const LET = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const DRUMS = ['킥','탐','스네어','클랩','하이햇'];
-const ROOT = 48, TOP = .07, BOT = .94;
+const ROOT = 48;
+let TOP = .07, BOT = .94; // the note lanes live between the top bar and the bottom buttons (set in layoutLanes)
 const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const nm = s => s.split(/\s+/).map(t => 12*(+t.slice(1)+1) + NOTE[t[0]]);
+const nm = s => s.split(/\s+/).map(t => { const [, l, acc, o] = t.match(/^([A-G])([#b]?)(\d)$/); return 12*(+o+1) + NOTE[l] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0); });
 const SONGS = [
   {ko:'반짝반짝 작은 별', notes:nm('C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4')},
   {ko:'떴다 떴다 비행기', notes:nm('E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 E4 E4 E4 D4 C4 D4 E4 E4 E4 D4 D4 E4 D4 C4')},
   {ko:'나비야', notes:nm('G4 E4 E4 F4 D4 D4 C4 D4 E4 F4 G4 G4 G4 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 E4 E4 E4 D4 D4 D4 D4 D4 E4 F4 E4 E4 E4 E4 E4 F4 G4 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 C4')},
   {ko:'환희의 송가', notes:nm('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4')},
+  {ko:'생일 축하합니다', notes:nm('G3 G3 A3 G3 C4 B3 G3 G3 A3 G3 D4 C4 G3 G3 G4 E4 C4 B3 A3 F4 F4 E4 C4 D4 C4')},
+  {ko:'징글벨', notes:nm('E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4 E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4')},
+  {ko:'고요한 밤', notes:nm('G3 A3 G3 E3 G3 A3 G3 E3 D4 D4 B3 C4 C4 G3 A3 A3 C4 B3 A3 G3 A3 G3 E3 A3 A3 C4 B3 A3 G3 A3 G3 E3 D4 D4 F4 D4 B3 C4 E4 C4 G3 E3 G3 F3 D3 C3')},
+  {ko:'넓고 넓은 바닷가에', notes:nm('C4 C4 C4 G3 E4 E4 E4 C4 C4 E4 G4 G4 F4 E4 D4 D4 E4 F4 F4 E4 D4 E4 C4 C4 E4 D4 G3 B3 D4 C4')},
+  {ko:'런던 다리', notes:nm('G4 A4 G4 F4 E4 F4 G4 D4 E4 F4 E4 F4 G4 G4 A4 G4 F4 E4 F4 G4 D4 G4 E4 C4')},
+  {ko:'노를 저어라 (Row Your Boat)', notes:nm('C4 C4 C4 D4 E4 E4 D4 E4 F4 G4 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4 F4 E4 D4 C4')},
+  {ko:'어메이징 그레이스', notes:nm('G3 C4 E4 C4 E4 D4 C4 A3 G3 G3 C4 E4 C4 E4 D4 G4 E4 G4 E4 G4 E4 C4 G3 A3 C4 A3 G3 G3 C4 E4 C4 E4 D4 C4')},
+  {ko:'성자들의 행진', notes:nm('C4 E4 F4 G4 C4 E4 F4 G4 C4 E4 F4 G4 E4 C4 E4 D4 E4 E4 D4 C4 C4 E4 G4 G4 F4 E4 F4 G4 E4 C4 D4 C4')},
+  {ko:'엘리제를 위하여 (베토벤)', notes:nm('E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 G#3 B3 C4 E3 E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 C4 B3 A3')},
+  {ko:'운명 교향곡 (베토벤)', notes:nm('G3 G3 G3 Eb3 F3 F3 F3 D3 G3 G3 G3 Eb3 Ab3 Ab3 Ab3 G3 Eb4 Eb4 Eb4 C4')},
 ];
+// songs the player typed in, kept on this device; index k runs on past the built-in list
+const KEY_SONGS = 'airstrings.songs';
+let MYSONGS = [];
+const SG = k => k < SONGS.length ? SONGS[k] : MYSONGS[k - SONGS.length];
+// Song text: typed 계이름, or the sheet formats people already share, recognised on paste.
+// Only the order of pitches matters here (song mode is step by step), so lengths, rests and tempo are read past.
+const SOLF = {'도':0,'레':2,'미':4,'파':5,'솔':7,'라':9,'시':11};
+const PC = {c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+// 도 레 미 (도 = C4), # / ♭ after, ' up an octave, , down; C4 / D#4 note names too
+function parseSolfege(text){
+  const out = [], bad = [], re = /(도|레|미|파|솔|라|시)([#♯b♭]?)(['’,]*)|([A-Ga-g])([#♯b♭]?)(\d)/g; let m;
+  for (const word of text.split(/\s+/).filter(Boolean)){
+    re.lastIndex = 0; let used = 0, any = false;
+    while ((m = re.exec(word))){
+      any = true; used += m[0].length;
+      const acc = (m[2] || m[5] || ''), sh = /[#♯]/.test(acc) ? 1 : /[b♭]/.test(acc) ? -1 : 0;
+      out.push(m[1] ? 60 + SOLF[m[1]] + sh + 12*((m[3].match(/['’]/g) || []).length - (m[3].match(/,/g) || []).length)
+                    : 12*(+m[6] + 1) + NOTE[m[4].toUpperCase()] + sh);
+    }
+    if (!any || used < word.replace(/[|\-·.]/g, '').length) bad.push(word);
+  }
+  return {notes: out, bad};
+}
+// MML (마비노기·메이플2 style): MML@track1,track2,...; the first track with notes is the melody
+function parseMML(text){
+  const body = text.replace(/^\s*MML@/i, '').split(';')[0], track = body.split(',').find(x => /[a-g]/i.test(x)) || '';
+  const re = /([a-g])([+#-]?)(\d*)(\.*)|r\d*\.*|o(\d)|(<)|(>)|t\d+|l\d+\.*|v\d+|n(\d+)|(&)|\s+/gi;
+  const notes = [], bad = []; let m, pos = 0, oct = 4, tie = false;
+  while ((m = re.exec(track))){
+    if (m.index > pos) bad.push(track.slice(pos, m.index)); pos = re.lastIndex;
+    if (m[1]){ const n = 12*(oct+1) + PC[m[1].toLowerCase()] + (m[2] === '-' ? -1 : m[2] ? 1 : 0); if (!(tie && notes[notes.length-1] === n)) notes.push(n); tie = false; }
+    else if (m[5]) oct = +m[5]; else if (m[6]) oct--; else if (m[7]) oct++;
+    else if (m[8]){ notes.push(+m[8] + 12); tie = false; }
+    else if (m[9]) tie = true;
+  }
+  if (pos < track.length) bad.push(track.slice(pos));
+  return {notes, bad};
+}
+// RTTTL (Nokia ringtones, Arduino): name:d=4,o=5,b=100:8e6,8d#6,p,...
+function parseRTTTL(text){
+  const parts = text.trim().split(':'), set = parts[1] || '', o = +(set.match(/o\s*=\s*(\d)/i) || [0, 6])[1];
+  const notes = [], bad = [];
+  for (const tok of parts.slice(2).join(':').split(',')){
+    const x = tok.trim().toLowerCase(); if (!x) continue;
+    const m = x.match(/^(\d*)\s*(p|[a-g])(#?)(\.?)(\d?)(\.?)$/); if (!m){ bad.push(tok.trim()); continue; }
+    if (m[2] !== 'p') notes.push(12*((m[5] ? +m[5] : o) + 1) + PC[m[2]] + (m[3] ? 1 : 0));
+  }
+  return {notes, bad, title: parts[0].trim()};
+}
+// ABC notation: header lines (X: T: K: ...), C = middle C, c an octave up, ^ sharp, _ flat, = natural, key signatures
+function parseABC(text){
+  const MAJ = {C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
+  const MIN = {A:'C',E:'G',B:'D','F#':'A','C#':'E','G#':'B','D#':'F#',D:'F',G:'Bb',C:'Eb',F:'Ab',Bb:'Db',Eb:'Gb'};
+  let title = '', key = {}, body = [];
+  for (const line of text.split(/\r?\n/)){
+    const h = line.match(/^\s*([A-Za-z]):\s*(.*)$/);
+    if (h){ if (h[1] === 'T' && !title) title = h[2].trim();
+      if (h[1] === 'K'){ const k = h[2].trim().match(/^([A-G][#b]?)\s*(m(?!aj)|min)?/i); key = {};
+        if (k){ const r = k[1][0].toUpperCase() + (k[1][1] || ''), maj = k[2] ? MIN[r] : r, n = MAJ[maj] || 0;
+          const ord = n > 0 ? 'FCGDAEB' : 'BEADGCF'; for (let i=0;i<Math.abs(n);i++) key[ord[i]] = n > 0 ? 1 : -1; } }
+      continue; }
+    body.push(line.replace(/%.*$/, ''));
+  }
+  const src = body.join(' ').replace(/"[^"]*"/g, ' ').replace(/![^!]*!/g, ' ').replace(/\{[^}]*\}/g, ' ');
+  const re = /(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)(\d*\/*\d*)|[zx]\d*\/*\d*|(\|)|(\[)|(\])|(-)|[\s:\d\/().<>~]+/g;
+  const notes = [], bad = []; let m, pos = 0, barAcc = {}, chord = null, tie = false;
+  while ((m = re.exec(src))){
+    if (m.index > pos) bad.push(src.slice(pos, m.index).trim()); pos = re.lastIndex;
+    if (m[2]){
+      const L = m[2].toUpperCase(), oc = (m[2] === L ? 4 : 5) + (m[3].match(/'/g) || []).length - (m[3].match(/,/g) || []).length, id = L + oc;
+      if (m[1]) barAcc[id] = m[1][0] === '^' ? m[1].length : m[1][0] === '_' ? -m[1].length : 0;
+      const n = 12*(oc+1) + NOTE[L] + (id in barAcc ? barAcc[id] : (key[L] || 0));
+      if (chord) chord.push(n); else { if (!(tie && notes[notes.length-1] === n)) notes.push(n); tie = false; }
+    }
+    else if (m[5]) barAcc = {};
+    else if (m[6]) chord = [];
+    else if (m[7] && chord){ if (chord.length) notes.push(Math.max(...chord)); chord = null; }
+    else if (m[8]) tie = true;
+  }
+  if (pos < src.length && src.slice(pos).trim()) bad.push(src.slice(pos).trim());
+  return {notes, bad: bad.filter(Boolean), title};
+}
+// 원신 (Windsong Lyre) / keyboard sheets: Q-row high, A-row middle, Z-row low; [QE] chords take the top note
+function parseKeys(text){
+  const KB = 'zxcvbnmasdfghjqwertyu', notes = [], bad = new Set(); let chord = null;
+  for (const ch of text){
+    const c = ch.toLowerCase(), i = KB.indexOf(c);
+    if (c === '[' || c === '('){ chord = []; continue; }
+    if ((c === ']' || c === ')') && chord){ if (chord.length) notes.push(Math.max(...chord)); chord = null; continue; }
+    if (i >= 0){ const n = 48 + 12*Math.floor(i/7) + [0,2,4,5,7,9,11][i%7]; if (chord) chord.push(n); else notes.push(n); continue; }
+    if (!/[\s\/\-|.,·_]/.test(c)) bad.add(ch);
+  }
+  return {notes, bad:[...bad]};
+}
+// Sky: Children of the Light sheets (JSON with songNotes, keys 0-14 on a C-major 15-key layout)
+function parseSky(text){
+  let j; try { j = JSON.parse(text); } catch(e){ return {notes:[], bad:['JSON']}; }
+  const o = Array.isArray(j) ? j[0] : j; if (!o || !Array.isArray(o.songNotes)) return {notes:[], bad:['songNotes']};
+  const DIA = [0,2,4,5,7,9,11,12,14,16,17,19,21,23,24], at = new Map();
+  for (const n of o.songNotes){ const k = String(n.key).match(/Key(\d+)/); if (!k || +k[1] > 14) continue; const v = 60 + DIA[+k[1]]; at.set(n.time, Math.max(at.get(n.time) ?? 0, v)); }
+  return {notes:[...at.entries()].sort((a,b) => a[0]-b[0]).map(e => e[1]), bad:[], title: typeof o.name === 'string' ? o.name : ''};
+}
+function detectFormat(t){
+  if (/^[\[{]/.test(t) && /songNotes/.test(t)) return ['sky', 'Sky 악보'];
+  if (/^MML@/i.test(t)) return ['mml', 'MML'];
+  if (/^[^:\n]{0,60}:\s*(?:[dob]\s*=\s*\d+\s*,?\s*)+:/i.test(t)) return ['rtttl', 'RTTTL'];
+  if (/^\s*[XTKLMQ]:/m.test(t)) return ['abc', 'ABC'];
+  if (/[도레미파솔라시]/.test(t)) return ['solfege', '계이름'];
+  if (!/\d/.test(t) && /[hjkqwrtyuszxvnm]/i.test(t)) return ['keys', '원신·건반 악보'];
+  if (/(^|\s)[A-G][#b]?\d(\s|$)/.test(t) && !/[a-g]/.test(t.replace(/[A-G]b/g, ''))) return ['solfege', '음이름'];
+  if (/[a-g]/.test(t) && (/\d/.test(t) || /[olt<>r&]/i.test(t))) return ['mml', 'MML'];
+  return ['abc', 'ABC'];
+}
+// move the whole tune by octaves to sit in the two playable octaves; anything still outside is folded in
+function fitRange(notes){
+  let best = 0, bestOut = 1e9;
+  for (let k=-4;k<=4;k++){ const out = notes.filter(n => n + 12*k < ROOT || n + 12*k > ROOT + 24).length; if (out < bestOut || (out === bestOut && Math.abs(k) < Math.abs(best))){ best = k; bestOut = out; } }
+  return {notes: notes.map(n => { n += 12*best; while (n < ROOT) n += 12; while (n > ROOT + 24) n -= 12; return n; }), shift: best, folded: bestOut};
+}
+function parseSong(text){
+  const t = text.trim(); if (!t) return {notes:[], bad:[]};
+  const [fmt, label] = detectFormat(t);
+  const r = {sky:parseSky, mml:parseMML, rtttl:parseRTTTL, abc:parseABC, keys:parseKeys, solfege:parseSolfege}[fmt](t);
+  const f = fitRange(r.notes.slice(0, 600));
+  return {notes: f.notes, bad: r.bad.slice(0, 8), fmt: label, title: r.title || '', shift: f.shift, folded: f.folded};
+}
 
 const S = {strings:[], inst:0, scale:'penta', mirror:true, hands:[], live:null, liveLostAt:0, wheel:null, song:null,
   sparks:[], laneFlash:{}, contacts:[], mode:'off', facing:'user', fake:null, fakeMode:false, sid:0, hid:0, lastVideoTime:-1, handsAt:0};
@@ -383,25 +538,26 @@ function bowTick(now, dt){
 
 /* ---------- songs: steps of fixed-note strings, the next one lights up ---------- */
 function songStart(k){
-  const song = SONGS[k], now = performance.now();
+  const song = SG(k), now = performance.now(); if (!song) return;
   S.strings.forEach(s => bowStop(s)); S.strings = []; LP.state = 'off'; LP.ev = []; loopUI();
   S.scale = 'major'; $('#scale').value = 'major';
   if (INST[S.inst].gen === 'drum') setInst(0);
-  const L = laneCount(), uniq = [...new Set(song.notes)].sort((a,b) => a-b), n = uniq.length;
-  const x0 = W*.08 + padL, span = W - x0 - W*.06, slot = span/n;
+  const L = laneCount(), lh = (BOT-TOP)*H/L, uniq = [...new Set(song.notes)].sort((a,b) => a-b), n = uniq.length;
+  const x0 = padL + Math.max(64, W*.06), span = W - x0 - Math.max(16, W*.05), slot = span/n, half = Math.min(Math.max(slot*.4, 28), slot*.9, 70);
+  // a note off the scale (엘리제's 레#) hangs between its neighbours' lanes
+  const noteY = m => { let lo = 0; for (let l=0;l<L;l++) if (baseMidi(l) <= m) lo = l; const a = baseMidi(lo), b = lo + 1 < L ? baseMidi(lo+1) : a + 2; return laneY(lo) - (m - a)/(b - a)*lh; };
   uniq.forEach((m, i) => {
-    let lane = 0; for (let l=0;l<L;l++) if (baseMidi(l) === m) lane = l;
-    const y = laneY(lane);
-    addString({x:x0 + slot*i + slot*.1, y}, {x:x0 + slot*(i+1) - slot*.1, y}, S.inst, {note:m, born:now + i*70, quiet:true});
+    const y = noteY(m), cx = x0 + slot*(i + .5);
+    addString({x:cx - half, y}, {x:cx + half, y}, S.inst, {note:m, born:now + i*70, quiet:true});
   });
   S.song = {k, i:0, done:false, at:now};
   $('#songBtn').classList.add('on'); autosave();
 }
-function songTarget(){ const sg = S.song; if (!sg || sg.done) return null; const m = SONGS[sg.k].notes[sg.i]; return S.strings.find(s => !s.dying && s.note === m) || null; }
+function songTarget(){ const sg = S.song; if (!sg || sg.done || !SG(sg.k)) return null; const m = SG(sg.k).notes[sg.i]; return S.strings.find(s => !s.dying && s.note === m) || null; }
 function songHit(s, now){
   const tg = songTarget(); if (!tg || tg !== s) return;
   const sg = S.song; sg.i++; sg.at = now;
-  if (sg.i >= SONGS[sg.k].notes.length){
+  if (sg.i >= SG(sg.k).notes.length){
     sg.done = true;
     for (const x of S.strings){ const a = px(x.a), b = px(x.b); spark({x:(a.x+b.x)/2, y:(a.y+b.y)/2}, x, 1); excite(x, .5, 1, now); }
   }
@@ -458,7 +614,7 @@ function restore(st, withLoop){
   const ids = st.strings.map((s, i) => INST[s.inst] ? addString(px(s.a), px(s.b), s.inst, {note:s.note, born:now + i*40, quiet:true}).id : null);
   LP.state = 'off'; LP.ev = [];
   if (withLoop && st.loop && st.loop.ev?.length){ LP.len = st.loop.len; LP.ev = st.loop.ev.map(({si, ...e}) => ({...e, sid:ids[si]})); LP.state = 'play'; LP.t0 = now/1000; LP.last = 0; }
-  if (st.song != null && SONGS[st.song]){ S.song = {k:st.song, i:0, done:false, at:now}; $('#songBtn').classList.add('on'); }
+  if (st.song != null && SG(st.song)){ S.song = {k:st.song, i:0, done:false, at:now}; $('#songBtn').classList.add('on'); }
   loopUI(); return true;
 }
 let saveTimer = 0;
@@ -881,6 +1037,12 @@ function resize(){
   DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   cv.width = W*DPR|0; cv.height = H*DPR|0; g.setTransform(DPR,0,0,DPR,0,0);
   padL = parseFloat(getComputedStyle($('#bar')).paddingLeft) || 12;
+  layoutLanes();
+}
+function layoutLanes(){
+  const bar = $('#bar').getBoundingClientRect(), acts = document.querySelector('.acts').getBoundingClientRect();
+  if (!H || !bar.height || !acts.height){ TOP = .07; BOT = .94; return; }
+  TOP = Math.min(.3, (bar.bottom + 2)/H); BOT = Math.max(TOP + .4, (acts.top - 50)/H); // leave a one-line hint clear above the buttons
 }
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; };
 function drawLanes(now){
@@ -929,7 +1091,7 @@ function drawString(s, now){
 }
 function drawSong(now){
   const sg = S.song; if (!sg) return;
-  const notes = SONGS[sg.k].notes;
+  if (!SG(sg.k)) return; const notes = SG(sg.k).notes;
   if (sg.done){
     const f = Math.min(1, (now - sg.at)/500);
     g.font = `400 ${Math.min(64, W*.14)}px "Black Han Sans",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1033,8 +1195,8 @@ function hint(now){
   else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
   else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = '손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요';
   else if (masky(F.mode) && S.mode === 'cam' && !F.det && !F.failed) t = '얼굴 인식 모델을 불러오는 중…';
-  else if (sg && sg.done) t = `${SONGS[sg.k].ko} 완주! 곡 버튼에서 다시 하거나 다른 곡을 골라요`;
-  else if (sg){ const m = SONGS[sg.k].notes[sg.i]; t = `${SONGS[sg.k].ko} ${sg.i + 1}/${SONGS[sg.k].notes.length} · 다음 음: ${midiName(m)[0]}`; }
+  else if (sg && SG(sg.k) && sg.done) t = `${SG(sg.k).ko} 완주! 곡 버튼에서 다시 하거나 다른 곡을 골라요`;
+  else if (sg && SG(sg.k)){ const so = SG(sg.k), m = so.notes[sg.i]; t = `${so.ko} ${sg.i + 1}/${so.notes.length} · 다음 음: ${midiName(m)[0]}`; }
   else if (INST[S.inst].bow) t = '첼로: 줄을 손끝으로 문지르면 길게 울려요. 빠를수록 크게';
   else if (S.mode === 'touch') t = '두 손가락으로 짚으면 줄 · 한 손가락으로 쓸면 튕기기';
   else if (!landmarker) t = '손 추적 모델을 불러오는 중…';
@@ -1053,9 +1215,57 @@ function setInst(i){
 $('#menu').innerHTML = INST.map((x, i) => `<button style="--c:${x.color}" data-i="${i}"><i></i>${x.ko}</button>`).join('');
 $('#menu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setInst(+b.dataset.i); previewInst(); closePops(); });
 $('#instBtn').addEventListener('click', () => { const m = $('#menu'), open = m.hidden; closePops(); m.hidden = !open; $('#instBtn').setAttribute('aria-expanded', String(open)); });
-$('#songMenu').innerHTML = '<small>줄이 계단처럼 걸리고 다음 음이 빛나요. 지금 걸린 줄은 바뀌니 먼저 저장함에 저장하세요.</small>'
-  + SONGS.map((s, i) => `<button data-i="${i}">${s.ko}</button>`).join('') + '<button data-i="-1">곡 끄기</button>';
-$('#songMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; closePops(); if (i < 0) { songStop(); autosave(); } else songStart(i); });
+function songMenuUI(){
+  const m = $('#songMenu'); m.textContent = '';
+  const small = t => { const e = document.createElement('small'); e.textContent = t; m.append(e); };
+  const btn = (t, i, cls) => { const b = document.createElement('button'); b.textContent = t; b.dataset.i = i; if (cls) b.className = cls; m.append(b); };
+  small('줄이 계단처럼 걸리고 다음 음이 빛나요. 지금 걸린 줄은 바뀌니 먼저 저장함에 저장하세요.');
+  SONGS.forEach((s, i) => btn(s.ko, i));
+  if (MYSONGS.length){ small('내가 입력한 곡'); MYSONGS.forEach((s, i) => btn(s.ko, SONGS.length + i)); }
+  btn('+ 계이름·악보 붙여넣기', 'new', 'add'); btn('곡 끄기', -1);
+}
+$('#songMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closePops();
+  if (b.dataset.i === 'new'){ openSongSheet(); return; }
+  const i = +b.dataset.i; if (i < 0) { songStop(); autosave(); } else songStart(i); });
+function openSongSheet(){ songTitleAuto = true; $('#songText').value = ''; $('#songTitle').value = `내 곡 ${MYSONGS.length + 1}`; $('#songMsg').textContent = ''; renderMySongs(); $('#songSheet').hidden = false; }
+function renderMySongs(){
+  const ul = $('#mySongList'); ul.textContent = ''; ul.hidden = !MYSONGS.length;
+  MYSONGS.forEach((so, i) => {
+    const li = document.createElement('li'), info = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+    b.textContent = so.ko; sp.textContent = `${so.notes.length}음 · ` + so.notes.slice(0, 8).map(n => midiName(n)[0]).join(' ') + (so.notes.length > 8 ? ' …' : '');
+    info.append(b, sp);
+    const go = document.createElement('button'); go.textContent = '치기'; go.onclick = () => { $('#songSheet').hidden = true; songStart(SONGS.length + i); };
+    const del = document.createElement('button'); del.textContent = '삭제'; del.className = 'del';
+    del.onclick = () => { if (!del.classList.contains('sure')){ del.classList.add('sure'); del.textContent = '정말 삭제'; return; }
+      if (S.song && S.song.k >= SONGS.length) songStop();
+      MYSONGS.splice(i, 1); store.set(KEY_SONGS, MYSONGS); renderMySongs(); songMenuUI(); };
+    li.append(info, go, del); ul.append(li);
+  });
+}
+function songReport(r){
+  if (!r.notes.length) return r.bad.length ? `읽을 수 있는 음이 없어요 (${r.fmt} 형식으로 읽어 봤어요)` : '';
+  let t = `${r.fmt} 형식으로 읽었어요 · ${r.notes.length}음 · 줄 ${new Set(r.notes).size}개`;
+  if (r.shift) t += ` · ${Math.abs(r.shift)}옥타브 ${r.shift > 0 ? '올려서' : '내려서'} 맞췄어요`;
+  if (r.folded) t += ` · 범위 밖 ${r.folded}음은 옥타브를 옮겼어요`;
+  if (r.bad.length) t += ` · 건너뛴 부분: ${r.bad.slice(0, 4).join(' ')}`;
+  return t;
+}
+let songTitleAuto = true;
+$('#songTitle').addEventListener('input', () => { songTitleAuto = false; });
+$('#songText').addEventListener('input', () => {
+  const r = parseSong($('#songText').value); $('#songMsg').textContent = songReport(r);
+  if (r.title && songTitleAuto) $('#songTitle').value = r.title.slice(0, 40);
+});
+$('#songForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const r = parseSong($('#songText').value), name = $('#songTitle').value.trim().slice(0, 40) || `내 곡 ${MYSONGS.length + 1}`;
+  if (!r.notes.length){ $('#songMsg').textContent = '읽을 수 있는 음이 없어요. 예: 미레도레 미미미 레레레 또는 MML@t120l8edcdeee'; return; }
+  MYSONGS.push({ko:name, notes:r.notes}); store.set(KEY_SONGS, MYSONGS); songMenuUI();
+  $('#songSheet').hidden = true; songStart(SONGS.length + MYSONGS.length - 1);
+});
+$('#songClose').addEventListener('click', () => { $('#songSheet').hidden = true; });
+MYSONGS = (store.get(KEY_SONGS) || []).filter(x => x && typeof x.ko === 'string' && Array.isArray(x.notes) && x.notes.length && x.notes.every(n => Number.isInteger(n) && n >= ROOT && n <= ROOT + 24));
+songMenuUI();
 $('#songBtn').addEventListener('click', () => { const m = $('#songMenu'), open = m.hidden; closePops(); m.hidden = !open; });
 $('#savesBtn').addEventListener('click', () => { closePops(); renderSaves(); $('#saveNote').textContent = '줄 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.'; $('#saveSheet').hidden = false; });
 $('#saveClose').addEventListener('click', () => { $('#saveSheet').hidden = true; });
@@ -1085,7 +1295,7 @@ async function start(withCam){
     }
   } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
   if (S.mode === 'cam'){ const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; setFace(fp.mode); } else setFace(fp || 'none'); }
-  $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false;
+  $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false; layoutLanes();
   if (!S.strings.length){
     const cur = store.get(KEY_CUR);
     if (cur && cur.strings?.length && restore(cur, false)) hintOnce('지난번에 걸어 둔 줄을 불러왔어요'); else seedStrings();
@@ -1100,7 +1310,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, MASKS, INST, SONGS, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, MASKS, INST, SONGS, SG, parseSong, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>
