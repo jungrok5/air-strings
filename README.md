@@ -1,7 +1,11 @@
 # Air Strings
 
+**한국어** · [English](README.en.md)
+
 휴대폰 카메라 앞 허공에 빛의 줄을 걸고, 손가락으로 튕겨 연주하는 웹 악기입니다.
 앱 설치 없이 모바일 브라우저(iPhone Safari, Android Chrome)에서 돌아가고, 손 추적은 기기 안에서만 처리됩니다.
+
+바로 해보기: **https://jungrok5.github.io/air-strings/**
 
 ## 연주법
 
@@ -46,12 +50,31 @@
 - 소리: Web Audio로 직접 합성(카플러스-스트롱 현, 가산 합성, FM 벨, 신스, 활 소리, 드럼). 음원 파일이 없습니다
 - 녹화: 캔버스 `captureStream` + Web Audio `MediaStreamDestination` → `MediaRecorder` (H.264 MP4 우선, 안 되면 WebM)
 - 그림: Canvas 2D, 빌드 도구 없이 `index.html` 한 파일
+- 성능: 멈춰 있는 줄과 음 칸은 별도 층에 한 번만 그리고 바뀔 때만 다시 그립니다. 가면도 자기 층에 그립니다. 캔버스 해상도는 프레임 속도에 맞춰 자동으로 오르내리고, 불꽃은 색깔별로 묶어 그립니다. 동시 발음은 24개로 제한하고 같은 줄을 다시 튕기면 앞소리를 줄입니다. 손 인식과 얼굴 인식은 같은 프레임에 겹치지 않게 번갈아 돌립니다.
 
 ## 실행
 
 GitHub Pages(Settings → Pages → Deploy from a branch → `main` / root)로 열면 됩니다.
 로컬에서는 `python3 -m http.server` 후 `http://localhost:8000` (localhost는 카메라가 허용됩니다).
 
-## 영감
+## 참고
 
-윤희성 님의 영상 https://www.facebook.com/share/v/1CJgfM5XYg/ 에서 아이디어를 얻었고, 코드는 새로 작성했습니다.
+아래 자료를 참고했고, 코드와 그림·소리는 모두 새로 작성했습니다.
+
+- 출발점: 윤희성 님의 페이스북 영상 — https://www.facebook.com/share/v/1CJgfM5XYg/ (웹캠 앞에서 양손으로 빛의 줄을 걸고 튕기는 데모)
+
+만들면서 살펴본 비슷한 프로젝트:
+
+| 프로젝트 | 무엇 | 우리와 다른 점 |
+|---|---|---|
+| [Air Harp (playthenote)](https://playthenote.com/instruments/air-harp) | 웹캠 위의 빛나는 줄을 손가락으로 튕기는 웹 하프 | 줄이 세로로 고정되어 있고 개수만 고름 |
+| [Hand Tracking Instrument (Jasper Bernaers)](https://jasperbernaers.com/hand-tracking-instrument/) | 연주 모드 7가지, 음색 25종, 루프·영상·MIDI 녹화가 있는 웹 악기 | 줄 고정, 가면 없음 (MIDI 저장은 여기서 아이디어를 얻음) |
+| [Handel](https://contra.com/p/Pe7bv77r-handel-play-music-in-the-air-with-your-webcam-my-own-product) | 테레민·코드 패드·에어 드럼·지휘 모드의 웹 악기 | 줄이 아니라 손 위치로 연주 (데모 모드는 여기서 아이디어를 얻음) |
+| [gesture.live](https://bedroomproducersblog.com/2026/08/13/gesture-live-browser/) | 왼손은 코드, 오른손은 멜로디를 연주하는 웹 악기 (소개 기사) | 코드 연주 중심 |
+| [Google Body Synth](https://experiments.withgoogle.com/body-synth) | 몸의 부위마다 다른 소리를 내는 구글 실험 (2018) | 손이 아니라 몸 전체 |
+| [Google Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) | 웹캠으로 오케스트라를 지휘하는 구글 실험 (2018, 현재 종료) | 지휘 |
+| [AirHarp](https://en.wikipedia.org/wiki/AirHarp) | Leap Motion 센서로 연주하는 에어 하프 (2012) | 전용 센서 필요 |
+| [BeamZ 레이저 하프](https://www.gadgetguy.com.au/beamz-music-laser-harp-make-a-little-light-music/) | 레이저 빔을 손으로 끊어 연주하는 기기 | 전용 장비 |
+| [AirBending: MIDI Controller](https://apps.apple.com/app/airbending-midi-controller/id6748079429) | 카메라로 손동작을 MIDI로 바꾸는 맥 앱 | 유료 맥 앱 |
+
+이 저장소만의 것: 양손으로 집어 줄을 직접 거는 방식(튕기는 높이가 곧 음), 손을 돌려 고르는 악기 바퀴, 첼로 활, 가야금·평조·계면조, 곡 따라치기와 MML·원신·Sky 악보 붙여넣기, 얼굴 가면과 손으로 쓸어 바꾸는 변검, 쇼츠용 9:16 녹화.
