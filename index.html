@@ -598,7 +598,7 @@ function seedStrings(){
     : [[.08,.24,.92,.2],[.06,.4,.94,.38],[.08,.56,.92,.6],[.1,.74,.9,.78],[.7,.14,.3,.9]];
   pts.forEach(([ax,ay,bx,by], i) => addString({x:ax*W, y:ay*H}, {x:bx*W, y:by*H}, i === 4 ? 2 : 0, {born:performance.now() - 2000, quiet:true}));
 }
-function excite(s, t, vel, now){ s.vib.push({t0:now, pos:Math.min(.92, Math.max(.08, t)), amp:(8 + 22*vel), f:9 + 9*Math.random()}); if (s.vib.length > 4) s.vib.shift(); }
+function excite(s, t, vel, now){ s.vib.push({t0:now, pos:Math.min(.92, Math.max(.08, t)), amp:(3.5 + 8*vel), f:8 + 6*Math.random()}); if (s.vib.length > 4) s.vib.shift(); }
 function pluck(s, t, pt, vel, now, fromLoop){
   const nt = noteFor(s, pt.y/H);
   play(s.inst, nt, vel, pt.x/W, s); excite(s, t, vel, now);
@@ -1399,8 +1399,9 @@ function drawString(s, now){
   for (let i=0;i<=N;i++){
     const u = i/N*grow; let off = 0;
     for (const v of s.vib){ const t = (now - v.t0)/1000, shape = u < v.pos ? u/v.pos : (1-u)/(1-v.pos);
-      off += v.amp*Math.exp(-t/.42)*Math.sin(TAU*v.f*t)*shape*Math.sin(Math.PI*u)*1.4; }
-    if (s.bowE > .01) off += s.bowE*7*Math.sin(TAU*23*bt + u*3)*Math.sin(Math.PI*u);
+      off += v.amp*Math.exp(-t/.32)*Math.sin(TAU*v.f*t)*shape*Math.sin(Math.PI*u)*1.4; }
+    if (s.bowE > .01) off += s.bowE*2.8*Math.sin(TAU*23*bt + u*3)*Math.sin(Math.PI*u);
+    off = Math.max(-12, Math.min(12, off)); // repeated plucks never pile up into a wide swing
     pts.push({x:a.x + dx*u + nx*off, y:a.y + dy*u + ny*off});
   }
   const path = () => { g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (let i=1;i<pts.length;i++) g.lineTo(pts[i].x, pts[i].y); };
