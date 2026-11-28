@@ -1028,7 +1028,7 @@ const F = {at:0, size:'m', mode:'none', mask:0, det:null, loading:null, failed:f
 const masky = m => m !== 'none' && m !== 'hide';
 const fc = document.createElement('canvas'), fg = fc.getContext('2d');
 async function loadFace(){
-  if (F.det) return F.det; if (F.loading) return F.loading;
+  if (F.det || TW.on) return F.det; if (F.loading) return F.loading;
   F.loading = (async () => {
     const {mod:{FaceDetector}, files} = await vision();
     const o = d => ({baseOptions:{modelAssetPath:FACE_URL, delegate:d}, runningMode:'VIDEO', minDetectionConfidence:.4});
@@ -1041,8 +1041,8 @@ async function loadFace(){
 const HN = {n:2, want:2, since:0};
 function handsWanted(faces, now){
   const w = faces >= 2 ? 4 : 2; if (w !== HN.want){ HN.want = w; HN.since = now; }
-  if (HN.want !== HN.n && landmarker && now - HN.since > (HN.want === 4 ? 800 : 3000)){
-    HN.n = HN.want; try { landmarker.setOptions({numHands:HN.n}); } catch(e){}
+  if (HN.want !== HN.n && tracking() && now - HN.since > (HN.want === 4 ? 800 : 3000)){
+    HN.n = HN.want; if (landmarker) try { landmarker.setOptions({numHands:HN.n}); } catch(e){}
     hintOnce(HN.n === 4 ? '두 사람이 보여서 손을 4개까지 찾아요' : '한 사람이라 손을 2개만 찾아요');
   }
 }
@@ -1250,6 +1250,70 @@ let landmarker = null, visionP = null;
 const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 function vision(){
   return visionP ||= (async () => { const mod = await import(V + '/vision_bundle.mjs'); return {mod, files: await mod.FilesetResolver.forVisionTasks(V + '/wasm')}; })().catch(e => { visionP = null; throw e; });
+}
+/* ---------- tracking off the main thread ----------
+   Hand and face models read their results back from the GPU, which stalls whatever thread they run on. They run in a
+   worker: the page sends a downscaled camera frame (an ImageBitmap, transferred, not copied) and keeps drawing and
+   playing while the worker works; results come back as messages. Where a worker cannot run the models, the page falls
+   back to running them itself. */
+const HAND_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const WORKER_SRC = `
+let hands = null, faces = null, nh = 2;
+async function boot(V, HAND, FACE){
+  const { FilesetResolver, HandLandmarker, FaceDetector } = await import(V + '/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(V + '/wasm');
+  const make = async (T, o) => { try { return await T.createFromOptions(files, {...o, baseOptions:{...o.baseOptions, delegate:'GPU'}}); }
+    catch(e){ return await T.createFromOptions(files, {...o, baseOptions:{...o.baseOptions, delegate:'CPU'}}); } };
+  hands = await make(HandLandmarker, {baseOptions:{modelAssetPath:HAND}, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
+  self.postMessage({type:'hands'});
+  faces = await make(FaceDetector, {baseOptions:{modelAssetPath:FACE}, runningMode:'VIDEO', minDetectionConfidence:.4});
+  self.postMessage({type:'faces'});
+}
+self.onmessage = async ({data:m}) => {
+  if (m.type === 'init'){ try { await boot(m.V, m.HAND, m.FACE); } catch(e){ self.postMessage({type:'error', msg:String(e && e.message || e)}); } return; }
+  if (m.type !== 'frame') return;
+  const out = {type:'res', w:m.bmp.width, h:m.bmp.height, hands:null, faces:null};
+  try {
+    if (hands){ if (m.nh !== nh){ nh = m.nh; await hands.setOptions({numHands:nh}); } out.hands = hands.detectForVideo(m.bmp, m.t).landmarks; }
+    if (m.face && faces) out.faces = faces.detectForVideo(m.bmp, m.t).detections.map(d => ({b:d.boundingBox, k:d.keypoints}));
+  } catch(e){ out.err = String(e && e.message || e); }
+  m.bmp.close(); self.postMessage(out);
+};`;
+const TW = {w:null, on:false, ready:false, faceReady:false, failed:false, busy:false, sentAt:0, resize:true};
+function trackerStart(){
+  try { TW.w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:'text/javascript'}))); } catch(e){ return false; }
+  TW.on = true;
+  TW.w.onmessage = ({data:m}) => {
+    if (m.type === 'hands') TW.ready = true;
+    else if (m.type === 'faces'){ TW.faceReady = true; if (!F.det) F.det = {worker:true}; }
+    else if (m.type === 'error') TW.failed = true;
+    else if (m.type === 'res') onTrack(m);
+  };
+  TW.w.onerror = () => { TW.failed = true; };
+  TW.w.postMessage({type:'init', V, HAND:HAND_URL, FACE:FACE_URL});
+  return true;
+}
+const tracking = () => !!(TW.ready || landmarker);
+async function sendFrame(now){
+  TW.busy = true; TW.sentAt = now; S.lastVideoTime = video.currentTime;
+  const vw = video.videoWidth, vh = video.videoHeight, k = Math.min(1, 640/Math.max(vw, vh));
+  const face = TW.faceReady && now - F.at > (masky(F.mode) ? 80 : 500); if (face) F.at = now;
+  try {
+    let bmp;
+    if (TW.resize && k < 1){ try { bmp = await createImageBitmap(video, {resizeWidth:Math.round(vw*k), resizeHeight:Math.round(vh*k), resizeQuality:'low'}); } catch(e){ TW.resize = false; } }
+    if (!bmp) bmp = await createImageBitmap(video);
+    TW.w.postMessage({type:'frame', bmp, t:now, nh:HN.n, face}, [bmp]);
+  } catch(e){ TW.busy = false; }
+}
+function onTrack(m){
+  TW.busy = false;
+  const now = performance.now(); if (S.mode !== 'cam') return;
+  if (m.hands && !S.fakeMode) updateHands(m.hands.map(mapLm), now);   // test hands replace tracked ones; faces still count
+  if (m.faces){
+    const sc = (video.videoWidth || m.w)/m.w;   // boxes come in the downscaled frame's pixels
+    const dets = m.faces.map(d => ({boundingBox:{originX:d.b.originX*sc, originY:d.b.originY*sc, width:d.b.width*sc, height:d.b.height*sc}, keypoints:d.k}));
+    if (masky(F.mode)) faceUpdate(dets, now); handsWanted(dets.length, now);
+  }
 }
 async function loadHands(){
   const {mod:{HandLandmarker}, files} = await vision();
@@ -1664,16 +1728,20 @@ function frame(now){
   // each detector reads its result back from the GPU, which stalls the frame: never both in one frame (they take turns),
   // hands on every new camera frame, faces about 12 times a second
   const live = !DEMO.on && video.readyState >= 2 && S.mode === 'cam';
-  const handDue = live && !S.fakeMode && landmarker && video.currentTime !== S.lastVideoTime;
+  if (TW.on){
+    if (TW.busy && now - TW.sentAt > 2000) TW.busy = false;   // a lost reply never stalls tracking
+    if (live && TW.ready && !TW.busy && video.currentTime !== S.lastVideoTime) sendFrame(now);
+  }
+  const handDue = !TW.on && live && !S.fakeMode && landmarker && video.currentTime !== S.lastVideoTime;
   // faces are also counted (twice a second when no cover is on) to know how many hands to look for
-  const faceDue = live && F.det && now - F.at > (masky(F.mode) ? 80 : 500);
+  const faceDue = !TW.on && live && F.det && now - F.at > (masky(F.mode) ? 80 : 500);
   const doFace = faceDue && (!handDue || F.turn === 'face');
   if (doFace){ F.at = now; F.turn = 'hand'; try { const dets = F.det.detectForVideo(video, now).detections || []; if (masky(F.mode)) faceUpdate(dets, now); handsWanted(dets.length, now); } catch(e){} }
   else if (handDue){
     S.lastVideoTime = video.currentTime; F.turn = 'face';
     try { const r = landmarker.detectForVideo(video, now); updateHands((r.landmarks || []).map(mapLm), now); } catch(e){}
   }
-  if (!handDue && S.mode === 'cam' && !S.fakeMode && now - S.handsAt > 300 && S.hands.length) updateHands([], now);
+  if (!handDue && S.mode === 'cam' && !S.fakeMode && now - S.handsAt > (TW.on ? 600 : 300) && S.hands.length) updateHands([], now);
   if (F.fake) faceUpdate(F.fake, now);
   loopTick(now); bowTick(now, dt);
   S.strings = S.strings.filter(s => !s.dying || now - s.dying < 400);
@@ -1710,7 +1778,7 @@ function hint(now){
   else if (sg && SG(sg.k)){ const so = SG(sg.k), m = so.notes[sg.i]; t = `${so.ko} ${sg.i + 1}/${so.notes.length} · 다음 음: ${midiName(m)[0]}`; }
   else if (INST[S.inst].bow) t = '첼로: 줄을 손끝으로 문지르면 길게 울려요. 빠를수록 크게';
   else if (S.mode === 'touch') t = '한 손가락으로 쓸면 튕기기 · 줄을 걸거나 옮기려면 연필 버튼';
-  else if (!landmarker) t = '손 추적 모델을 불러오는 중…';
+  else if (!tracking()) t = '손 추적 모델을 불러오는 중…';
   else if (!S.hands.length) t = '양손을 화면에 보여 주세요';
   else t = S.padsOn ? '검지로 줄을 튕기고 가장자리 패드를 쳐요 · 배치를 바꾸려면 연필 버튼' : '검지로 줄을 그어 튕겨요 · 줄을 걸거나 옮기려면 연필 버튼';
   if (el.textContent !== t) el.textContent = t;
@@ -1860,14 +1928,16 @@ async function start(withCam){
   if (withCam){
     try {
       st.textContent = '카메라를 여는 중…'; await openCam('user');
-      st.textContent = '손 추적 모델을 불러오는 중… (약 8MB)'; await loadHands();
+      st.textContent = '손 추적 모델을 불러오는 중… (약 8MB)';
+      if (trackerStart()){ const t0 = performance.now(); while (!TW.ready && !TW.failed && performance.now() - t0 < 30000) await new Promise(r => setTimeout(r, 100)); }
+      if (!TW.ready){ if (TW.w) TW.w.terminate(); TW.on = false; await loadHands(); }
       S.mode = 'cam';
     } catch(e){
       st.textContent = '카메라를 쓸 수 없어서 터치 모드로 시작해요. (' + (e && e.name || '오류') + ')';
       await new Promise(r => setTimeout(r, 1600)); S.mode = 'touch'; $('#camBtn').hidden = true;
     }
   } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
-  if (S.mode === 'cam'){ loadFace(); const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; F.size = MASK_SIZE[fp.size] ? fp.size : 'm'; setFace(fp.mode); } else setFace(fp || 'none'); }
+  if (S.mode === 'cam'){ if (!TW.on) loadFace(); const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; F.size = MASK_SIZE[fp.size] ? fp.size : 'm'; setFace(fp.mode); } else setFace(fp || 'none'); }
   $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false; layoutLanes();
   if (SHARED){
     history.replaceState(null, '', location.pathname + location.search);
@@ -1889,8 +1959,10 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, HN, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, HN, TW, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
+<!-- Cloudflare Web Analytics: no cookies, counts visits only; loaded on the public address alone, so local runs and tests are not counted (the site token is public by design) -->
+<script>if (location.hostname === 'strings.num2323.com'){ const b = document.createElement('script'); b.defer = true; b.src = 'https://static.cloudflareinsights.com/beacon.min.js'; b.dataset.cfBeacon = JSON.stringify({token:'ec1e6e0ecedf46e29ceb843b44513556'}); document.body.append(b); }</script>
 </body>
 </html>

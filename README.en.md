@@ -5,7 +5,7 @@
 A web instrument you play in the air in front of your phone's camera: hang strings of light between your hands, then pluck them with a fingertip.
 It runs in a mobile browser (iPhone Safari, Android Chrome) with nothing to install, and hand tracking stays on the device.
 
-Try it: **https://jungrok5.github.io/air-strings/**
+Try it: **https://strings.num2323.com/**
 
 ## How to play
 

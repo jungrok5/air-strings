@@ -5,7 +5,7 @@
 휴대폰 카메라 앞 허공에 빛의 줄을 걸고, 손가락으로 튕겨 연주하는 웹 악기입니다.
 앱 설치 없이 모바일 브라우저(iPhone Safari, Android Chrome)에서 돌아가고, 손 추적은 기기 안에서만 처리됩니다.
 
-바로 해보기: **https://jungrok5.github.io/air-strings/**
+바로 해보기: **https://strings.num2323.com/**
 
 ## 연주법
 

@@ -96,7 +96,7 @@ async function open(b, cam, dev = 'iPhone 13'){
   // 8b) two faces in view: four hands, back to two needs a fresh camera, so only the rise is checked here
   const b2 = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + DIR + 'cam2.y4m'] });
   const q = await open(b2);
-  await q.waitForFunction(() => __airStrings.F.det, null, { timeout: 60000 }); await q.waitForTimeout(2500);
+  await q.waitForFunction(() => __airStrings.F.det, null, { timeout: 60000 }); await q.waitForFunction(() => __airStrings.HN.n === 4, null, { timeout: 15000 }).catch(() => {});
   console.log('8b) two faces → hands', await q.evaluate(() => __airStrings.HN.n), '| hint', await q.textContent('#hint'));
   console.log('errors2', q.errs);
   await b2.close();
