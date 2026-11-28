@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",syst
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
 #dim{position:absolute;inset:0;background:rgba(7,8,13,.5);opacity:0;pointer-events:none;transition:opacity .6s}
 #cam.on~#dim{opacity:1}
-#bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bg,#face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cam.on{opacity:1}
 #cam.mirror{transform:scaleX(-1)}
 #fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -113,6 +113,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
   <div id="dim"></div>
+  <canvas id="face"></canvas>
   <canvas id="bg"></canvas>
   <canvas id="fx"></canvas>
 
@@ -216,7 +217,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 <script type="module">
 {
 const $ = s => document.querySelector(s);
-const video = $('#cam'), cv = $('#fx'), bgc = $('#bg'), fctx = cv.getContext('2d'), bctx = bgc.getContext('2d');
+const video = $('#cam'), cv = $('#fx'), bgc = $('#bg'), fcv = $('#face'), fctx = cv.getContext('2d'), bctx = bgc.getContext('2d'), mctx = fcv.getContext('2d');
 let g = fctx; // drawing goes to the live layer; the still layer swaps it in while it redraws
 // canvas resolution follows the frame rate: down a step when frames run long, back up when there is room
 const Q = {max:Math.min(2, window.devicePixelRatio || 1), dpr:Math.min(1.5, window.devicePixelRatio || 1), ema:16.7, slow:0, fast:0};
@@ -411,6 +412,8 @@ function audioInit(){
   const conv = A.ctx.createConvolver(), sr = A.ctx.sampleRate, n = sr*2.4|0, ir = A.ctx.createBuffer(2, n, sr);
   for (let c=0;c<2;c++){ const d = ir.getChannelData(c); for (let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, 3.2); }
   conv.buffer = ir; A.wet = A.ctx.createGain(); A.wet.gain.value = .3; A.wet.connect(conv); conv.connect(A.comp);
+  // five fixed stereo positions shared by every voice, instead of a new panner per note
+  A.pans = [-.7, -.35, 0, .35, .7].map(v => { const n = A.ctx.createStereoPanner ? A.ctx.createStereoPanner() : A.ctx.createGain(); if (n.pan) n.pan.value = v; n.connect(A.master); n.connect(A.wet); return n; });
   A.ctx.resume(); warm(S.inst);
 }
 const TAU = Math.PI*2, mtof = m => 440*Math.pow(2,(m-69)/12);
@@ -474,10 +477,9 @@ function pump(){
   if (warming || !WQ.length) return; warming = true;
   (window.requestIdleCallback || (f => setTimeout(f, 30)))(() => { warming = false; for (let n=0;n<2 && WQ.length;n++){ const job = WQ.shift(); if (A.ctx) job(); } pump(); }, {timeout:500});
 }
-function out(node, xf){
-  let o = node; if (A.ctx.createStereoPanner){ const p = A.ctx.createStereoPanner(); p.pan.value = (xf*2-1)*.7; node.connect(p); o = p; }
-  o.connect(A.master); o.connect(A.wet);
-}
+function out(node, xf){ node.connect(A.pans[Math.max(0, Math.min(4, Math.round((xf || .5)*4)))]); }
+const MAXV = 24;
+function voiceStop(v, t){ try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .012); v.src.stop(t + .08); } catch(e){} }
 function wake(){ // a sound is about to play: bring a resting context back
   if (!A.ctx){ hintOnce('화면을 한 번 누르면 소리가 다시 나요'); return false; }
   A.lastSound = performance.now(); if (A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); return true;
@@ -492,14 +494,17 @@ function releaseAudio(close){
   else A.ctx.suspend().catch(() => {});
   try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch(e){}
 }
-function play(inst, nt, vel, xf){
+function play(inst, nt, vel, xf, str){
   if (!wake()) return;
   const now = A.ctx.currentTime, src = A.ctx.createBufferSource(); src.buffer = bufferFor(inst, nt);
   const gn = A.ctx.createGain(); gn.gain.value = .18 + .82*vel; src.connect(gn); out(gn, xf);
   if (INST[inst].vib){ const c = new Float32Array(64); for (let i=0;i<64;i++){ const t = i/63*1.8; c[i] = 1 + (t < .06 ? .012*(1-t/.06) : 0) + (t > .3 ? .007*Math.sin(TAU*5.5*(t-.3))*Math.min(1,(t-.3)/.35) : 0); }
     try { src.playbackRate.setValueCurveAtTime(c, now, 1.8); } catch(e){} }
-  src.start(now); A.voices.push(src); src.onended = () => { const i = A.voices.indexOf(src); if (i >= 0) A.voices.splice(i,1); };
-  if (A.voices.length > 28) { try { A.voices[0].stop(); } catch(e){} }
+  // a string plucked again damps its last note, as a real one does; past MAXV the oldest notes are let go
+  const v = {src, g:gn}; src.start(now);
+  if (str){ if (str.voice) voiceStop(str.voice, now); str.voice = v; }
+  A.voices.push(v); src.onended = () => { const i = A.voices.indexOf(v); if (i >= 0) A.voices.splice(i, 1); };
+  while (A.voices.length > MAXV) voiceStop(A.voices.shift(), now);
   midiLog(INST[inst].gen === 'drum' ? {kit:true, drum:drumOf(nt.lane), vel} : {inst, midi:nt.base + (INST[inst].oct||0), vel});
 }
 /* ---------- MIDI: every note played while recording, written out as a Standard MIDI File ---------- */
@@ -596,13 +601,14 @@ function seedStrings(){
 function excite(s, t, vel, now){ s.vib.push({t0:now, pos:Math.min(.92, Math.max(.08, t)), amp:(8 + 22*vel), f:9 + 9*Math.random()}); if (s.vib.length > 4) s.vib.shift(); }
 function pluck(s, t, pt, vel, now, fromLoop){
   const nt = noteFor(s, pt.y/H);
-  play(s.inst, nt, vel, pt.x/W); excite(s, t, vel, now);
+  play(s.inst, nt, vel, pt.x/W, s); excite(s, t, vel, now);
   S.laneFlash[nt.lane] = now; spark(pt, s, vel);
   if (!fromLoop){ loopRecord({sid:s.id, inst:s.inst, lane:nt.lane, base:nt.base, vel, t, x:pt.x/W, y:pt.y/H}); songHit(s, now); }
 }
 function spark(pt, s, vel, color){
   const a = px(s.a), b = px(s.b), nx = -(b.y-a.y), ny = b.x-a.x, nl = Math.hypot(nx,ny) || 1;
-  for (let i=0;i<10+vel*16;i++){ const side = Math.random() < .5 ? -1 : 1, sp = 60 + Math.random()*260*vel + 40, j = (Math.random()-.5)*1.4;
+  const many = S.sparks.length > 300 ? .35 : 1; // already a shower: add fewer
+  for (let i=0;i<(10+vel*16)*many;i++){ const side = Math.random() < .5 ? -1 : 1, sp = 60 + Math.random()*260*vel + 40, j = (Math.random()-.5)*1.4;
     const dx = nx/nl*side, dy = ny/nl*side, c = Math.cos(j), sn = Math.sin(j);
     S.sparks.push({x:pt.x, y:pt.y, vx:(dx*c - dy*sn)*sp, vy:(dx*sn + dy*c)*sp, life:1, color:color || INST[s.inst].color}); }
 }
@@ -617,7 +623,7 @@ function sweep(p1, p2, dt, now, key){
   const vel = Math.max(.2, Math.min(1, (len/Math.max(dt,.008)) / (Math.min(W,H)*2.2)));
   let hits = 0, hx = 0, hy = 0, col = null;
   for (const s of S.strings){ if (s.dying || s.held || INST[s.inst].bow) continue; const h = segHit(p1, p2, px(s.a), px(s.b));
-    if (h && now - (s.cool?.[key] || 0) > 110){ (s.cool ||= {})[key] = now; pluck(s, h.t, h, vel, now); hits++; hx += h.x; hy += h.y; col ||= INST[s.inst].color; } }
+    if (h && now - (s.cool?.[key] || 0) > 110 && now - (s.last || 0) > 45){ (s.cool ||= {})[key] = now; s.last = now; pluck(s, h.t, h, vel, now); hits++; hx += h.x; hy += h.y; col ||= INST[s.inst].color; } }
   // a hard strum through two or more strings lights the whole stage for a moment
   if (hits >= 2 && vel >= .7) S.flash = {t0:now, x:hx/hits, y:hy/hits, c:col, k:Math.min(1, hits/4)};
 }
@@ -706,7 +712,7 @@ function loopTick(now){
     const hit = pos >= last ? (e.at > last && e.at <= pos) : (e.at > last || e.at <= pos);
     if (!hit) continue; if (e.skip){ e.skip = 0; continue; }
     const s = S.strings.find(x => x.id === e.sid && !x.dying);
-    play(e.inst, {lane:e.lane, base:e.base}, e.vel*.9, e.x); S.laneFlash[e.lane] = now;
+    play(e.inst, {lane:e.lane, base:e.base}, e.vel*.9, e.x, s); S.laneFlash[e.lane] = now;
     if (s){ excite(s, e.t, e.vel, now); spark({x:e.x*W, y:e.y*H}, s, e.vel*.7); }
   }
   LP.last = pos;
@@ -873,7 +879,7 @@ function compose(){
     c.drawImage(video, (W-dw)/2, (H-dh)/2, dw, dh); c.restore();
     c.fillStyle = 'rgba(7,8,13,.5)'; c.fillRect(0, 0, W, H);
   } else { const gr = c.createRadialGradient(W/2, H*.1, 0, W/2, H*.1, Math.max(W,H)*.9); gr.addColorStop(0, '#1a1830'); gr.addColorStop(1, '#07080d'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
-  c.drawImage(bgc, 0, 0, W, H); c.drawImage(cv, 0, 0, W, H);
+  c.drawImage(fcv, 0, 0, W, H); c.drawImage(bgc, 0, 0, W, H); c.drawImage(cv, 0, 0, W, H);
   c.setTransform(1, 0, 0, 1, 0, 0);
   // wordmark: the repository name, small, bottom centre
   const fs = Math.max(12, Math.round(Math.min(w, h)*.028));
@@ -905,7 +911,7 @@ const MASKS = [['fox','여우'],['opRed','변검 · 홍'],['opBlue','변검 · �
 const MASK_COLOR = {fox:'#ff9f45', opRed:'#e0283c', opBlue:'#3d7bff', opGold:'#ffc83d', opMono:'#ffffff', robot:'#c9ced8', moon:'#ffe9a0'};
 const FACE_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
 const KEY_FACE = 'airstrings.face';
-const F = {mode:'none', mask:0, det:null, loading:null, failed:false, faces:[], seenAt:0, tick:0, fake:null, swap:null, swapAt:0, trail:null};
+const F = {at:0, mode:'none', mask:0, det:null, loading:null, failed:false, faces:[], seenAt:0, tick:0, fake:null, swap:null, swapAt:0, trail:null};
 const masky = m => m !== 'none' && m !== 'hide';
 const fc = document.createElement('canvas'), fg = fc.getContext('2d');
 async function loadFace(){
@@ -964,21 +970,21 @@ function faceUpdate(dets, now){
   });
   if (!list.length){ if (now - F.seenAt > 700) F.faces = []; return; }
   F.seenAt = now;
+  // detections set targets; the drawn box glides toward them every frame (see easeFaces)
   F.faces = list.map(f => {
     let best = null, bd = 1e9; for (const o of F.faces){ const d = D(o, f); if (d < bd){ bd = d; best = o; } }
-    if (!best || bd > Math.max(f.w, 60)) return f;
-    const k = .55, lr = (a, b) => a + (b - a)*k;
-    return {x:lr(best.x, f.x), y:lr(best.y, f.y), w:lr(best.w, f.w), h:lr(best.h, f.h), roll:lr(best.roll, f.roll), src:f.src};
+    const t = {tx:f.x, ty:f.y, tw:f.w, th:f.h, troll:f.roll, src:f.src};
+    return !best || bd > Math.max(f.w, 60) ? {...f, ...t} : {...best, ...t};
   });
 }
 function drawCrop(f, blur){
   const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
-  const k = f.w / f.src.w, sw = f.src.w*1.6, sh = f.src.h*1.95, scx = f.src.x + f.src.w/2, scy = f.src.y + f.src.h*.38;
+  const k = f.w / f.src.w, sw = f.src.w*1.1, sh = f.src.h*1.35, scx = f.src.x + f.src.w/2, scy = f.src.y + f.src.h*.42;
   const ax = Math.max(0, scx - sw/2), ay = Math.max(0, scy - sh/2), bx = Math.min(vw, scx + sw/2), by = Math.min(vh, scy + sh/2);
   if (bx - ax < 2 || by - ay < 2) return;
   const n = blur ? 10 : 12; fc.width = n; fc.height = Math.max(2, Math.round(n*(by-ay)/(bx-ax)));
   fg.drawImage(video, ax, ay, bx-ax, by-ay, 0, 0, fc.width, fc.height);
-  const cx = f.x, cy = f.y - f.h*.12, w = sw*k, h = sh*k;
+  const cx = f.x, cy = f.y - f.h*.08, w = sw*k, h = sh*k;
   g.save(); g.beginPath(); g.ellipse(cx, cy, w/2, h/2, f.roll, 0, TAU); g.clip();
   g.translate(cx, cy); if (S.mirror) g.scale(-1, 1);
   g.imageSmoothingEnabled = blur; g.drawImage(fc, (ax - scx)*k, (ay - scy)*k, (bx-ax)*k, (by-ay)*k);
@@ -986,8 +992,8 @@ function drawCrop(f, blur){
   g.restore(); g.imageSmoothingEnabled = true;
 }
 function drawMask(kind, f, now){
-  const u = Math.max(f.w*.82, f.h*.78);
-  g.save(); g.translate(f.x, f.y - f.h*.1); g.rotate(f.roll); g.lineJoin = 'round'; g.lineCap = 'round';
+  const u = Math.max(f.w*.5, f.h*.55); // the face itself, forehead to chin; ears and hair stay visible
+  g.save(); g.translate(f.x, f.y - f.h*.08); g.rotate(f.roll); g.lineJoin = 'round'; g.lineCap = 'round';
   if (kind === 'fox'){
     for (const sx of [-1, 1]){
       g.fillStyle = '#ef7a2e'; g.beginPath(); g.moveTo(sx*.35*u, -.7*u); g.lineTo(sx*.92*u, -1.32*u); g.lineTo(sx*.95*u, -.3*u); g.closePath(); g.fill();
@@ -1022,8 +1028,8 @@ function drawMask(kind, f, now){
   } else if (kind.startsWith('op')){ drawOpera(kind, u);
   } else if (kind === 'moon'){
     g.globalCompositeOperation = 'lighter';
-    const hl = g.createRadialGradient(0, 0, u*.9, 0, 0, u*1.5); hl.addColorStop(0, 'rgba(255,230,150,.35)'); hl.addColorStop(1, 'rgba(255,230,150,0)');
-    g.fillStyle = hl; g.beginPath(); g.arc(0, 0, u*1.5, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    const hl = g.createRadialGradient(0, 0, u*.95, 0, 0, u*1.3); hl.addColorStop(0, 'rgba(255,230,150,.35)'); hl.addColorStop(1, 'rgba(255,230,150,0)');
+    g.fillStyle = hl; g.beginPath(); g.arc(0, 0, u*1.3, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
     const gr = g.createRadialGradient(-.3*u, -.35*u, .1*u, 0, 0, 1.1*u); gr.addColorStop(0, '#fffbe2'); gr.addColorStop(1, '#f2d277');
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1.08*u, 0, TAU); g.fill();
     g.fillStyle = 'rgba(205,165,70,.32)'; for (const [x,y,r] of [[-.55,-.55,.16],[.6,-.45,.11],[.45,.62,.14],[-.7,.35,.08],[.15,-.8,.07]]){ g.beginPath(); g.arc(x*u, y*u, r*u, 0, TAU); g.fill(); }
@@ -1082,8 +1088,19 @@ function drawOpera(kind, u){
   }
   faceShape(u); g.strokeStyle = kind === 'opMono' ? 'rgba(20,20,20,.55)' : 'rgba(255,214,110,.75)'; g.lineWidth = .035*u; g.stroke();
 }
+// masks live on their own layer under the strings, so strings at rest stay on the still layer
+let faceDrawn = false;
+function easeFaces(now){
+  const dt = Math.min(.1, (now - (F.easeAt || now))/1000); F.easeAt = now; const k = 1 - Math.exp(-dt*22);
+  for (const f of F.faces) if (f.tx != null){ f.x += (f.tx - f.x)*k; f.y += (f.ty - f.y)*k; f.w += (f.tw - f.w)*k; f.h += (f.th - f.h)*k; f.roll += (f.troll - f.roll)*k; }
+}
 function drawFaces(now){
-  if (!masky(F.mode) || (S.mode !== 'cam' && S.mode !== 'demo')) return;
+  easeFaces(now);
+  const on = masky(F.mode) && (S.mode === 'cam' || S.mode === 'demo') && (F.faces.length > 0 || (F.trail && now - F.trail.t0 < 360));
+  if (!on && !faceDrawn) return;
+  g = mctx; g.clearRect(0, 0, W, H); if (on) drawFaceLayer(now); g = fctx; faceDrawn = on;
+}
+function drawFaceLayer(now){
   const sw = F.swap && now - F.swap.t0 < 280 ? F.swap : null;
   for (const f of F.faces){
     if (F.mode === 'pixel' || F.mode === 'blur'){ drawCrop(f, F.mode === 'blur'); continue; }
@@ -1307,7 +1324,7 @@ async function pageBack(){
 /* ---------- drawing ---------- */
 function resize(){
   DPR = Q.dpr; W = innerWidth; H = innerHeight;
-  for (const [c, x] of [[cv, fctx], [bgc, bctx]]){ c.width = W*DPR|0; c.height = H*DPR|0; x.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  for (const [c, x] of [[cv, fctx], [bgc, bctx], [fcv, mctx]]){ c.width = W*DPR|0; c.height = H*DPR|0; x.setTransform(DPR, 0, 0, DPR, 0, 0); }
   bgSig = '';
   padL = parseFloat(getComputedStyle($('#bar')).paddingLeft) || 12;
   layoutLanes();
@@ -1320,7 +1337,7 @@ function layoutLanes(){
 }
 let barPadTop = 10, bgSig = '';
 function qualityTick(raw){
-  if (raw > 200) return; // a paused or hidden page is not a slow one
+  if (raw > 1000) return; // a paused or hidden page is not a slow one
   Q.ema += (raw - Q.ema)*.06;
   if (Q.ema > 23){ Q.slow += raw; Q.fast = 0; } else if (Q.ema < 17.6){ Q.fast += raw; Q.slow = 0; } else { Q.slow = Q.fast = 0; }
   if (Q.slow > 1500 && Q.dpr > 1){ Q.dpr = Math.max(1, Q.dpr - .25); Q.slow = 0; Q.ema = 17; resize(); }
@@ -1355,7 +1372,7 @@ function restingOf(s, now){
   return !s.dying && !s.held && !s.vib.length && s.bowE < .01 && now - s.born >= 260;
 }
 function drawStill(now, rest){
-  let sig = `${W}x${H}@${DPR}|${S.mode}|${S.scale}|${S.inst}|${TOP}|${BOT}|${padL}|`;
+  let sig = `${W}x${H}@${DPR}|${S.mode}|${S.scale}|${S.inst}|${TOP}|${BOT}|${padL}|${maskBed()}|`;
   for (const s of rest) sig += `${s.id}:${s.a.x},${s.a.y},${s.b.x},${s.b.y},${s.inst};`;
   if (sig === bgSig) return; bgSig = sig;
   g = bctx; g.clearRect(0, 0, W, H);
@@ -1364,6 +1381,7 @@ function drawStill(now, rest){
   g = fctx;
 }
 if (document.fonts) document.fonts.ready.then(() => { bgSig = ''; });
+const maskBed = () => masky(F.mode) && F.mode !== 'blur' && F.mode !== 'pixel' && (S.mode === 'cam' || S.mode === 'demo');
 function strokeGlow(path, color, energy, w){
   g.globalCompositeOperation = 'lighter';
   g.strokeStyle = rgba(color, .07 + .2*energy); g.lineWidth = w*7; path(); g.stroke();
@@ -1386,12 +1404,15 @@ function drawString(s, now){
     pts.push({x:a.x + dx*u + nx*off, y:a.y + dy*u + ny*off});
   }
   const path = () => { g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (let i=1;i<pts.length;i++) g.lineTo(pts[i].x, pts[i].y); };
-  g.globalAlpha = fade; strokeGlow(path, INST[s.inst].color, Math.min(1, energy), INST[s.inst].bow ? 2 : 1.6);
+  const lw = INST[s.inst].bow ? 2 : 1.6; g.globalAlpha = fade;
+  if (maskBed()){ g.strokeStyle = 'rgba(7,8,13,.62)'; g.lineWidth = lw*3.6; g.lineCap = 'round'; path(); g.stroke(); g.lineCap = 'butt'; }
+  strokeGlow(path, INST[s.inst].color, Math.min(1, energy), lw);
   g.fillStyle = INST[s.inst].color;
   for (const p of [a, pts[pts.length-1]]){ g.beginPath(); g.arc(p.x, p.y, 3.5, 0, TAU); g.fill(); }
   if (s.note != null){ // song steps carry their note name
     const [n1] = midiName(s.note), m = MID(a, b);
     g.font = '600 13px "IBM Plex Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    if (maskBed()){ g.strokeStyle = 'rgba(7,8,13,.7)'; g.lineWidth = 3; g.strokeText(n1, m.x, m.y + 22); }
     g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(n1, m.x, m.y + 22); g.textAlign = 'left';
   }
   g.globalAlpha = 1;
@@ -1482,18 +1503,23 @@ function frame(now){
   const raw = now - lastT, dt = Math.min(.05, raw/1000); lastT = now; qualityTick(raw);
   if (DEMO.on) demoTick(now);
   else if (S.fake){ updateHands(S.fake.map(mapLm), now); S.fake = null; }
-  else if (S.fakeMode){}
-  else if (landmarker && video.readyState >= 2 && video.currentTime !== S.lastVideoTime){
-    S.lastVideoTime = video.currentTime;
+  // each detector reads its result back from the GPU, which stalls the frame: never both in one frame (they take turns),
+  // hands on every new camera frame, faces about 12 times a second
+  const live = !DEMO.on && video.readyState >= 2 && S.mode === 'cam';
+  const handDue = live && !S.fakeMode && landmarker && video.currentTime !== S.lastVideoTime;
+  const faceDue = live && masky(F.mode) && F.det && now - F.at > 80;
+  const doFace = faceDue && (!handDue || F.turn === 'face');
+  if (doFace){ F.at = now; F.turn = 'hand'; try { faceUpdate(F.det.detectForVideo(video, now).detections || [], now); } catch(e){} }
+  else if (handDue){
+    S.lastVideoTime = video.currentTime; F.turn = 'face';
     try { const r = landmarker.detectForVideo(video, now); updateHands((r.landmarks || []).map(mapLm), now); } catch(e){}
-  } else if (S.mode === 'cam' && now - S.handsAt > 300 && S.hands.length){ updateHands([], now); }
-  if (masky(F.mode) && F.det && S.mode === 'cam' && video.readyState >= 2 && (F.tick++ & 1) === 0){
-    try { faceUpdate(F.det.detectForVideo(video, now).detections || [], now); } catch(e){}
-  } else if (F.fake){ faceUpdate(F.fake, now); }
+  }
+  if (!handDue && S.mode === 'cam' && !S.fakeMode && now - S.handsAt > 300 && S.hands.length) updateHands([], now);
+  if (F.fake) faceUpdate(F.fake, now);
   loopTick(now); bowTick(now, dt);
   S.strings = S.strings.filter(s => !s.dying || now - s.dying < 400);
   // masks sit under the strings, so with a mask on every string stays on the live layer
-  const rest = masky(F.mode) && F.faces.length ? [] : S.strings.filter(x => restingOf(x, now));
+  const rest = S.strings.filter(x => restingOf(x, now));
   drawStill(now, rest);
   g.clearRect(0, 0, W, H);
   if (S.mode !== 'off') drawLanesFx(now);
