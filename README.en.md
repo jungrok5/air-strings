@@ -38,7 +38,7 @@ There are two states, **playing** and **editing**. While playing, however wildly
 - Challenge links: "make a challenge link" in Saves packs the current layout (and song) into one link; whoever opens it starts with the same layout. Everything lives in the URL, no server.
 - Demo: "watch the demo first" on the start screen lets virtual hands show stringing, plucking, the instrument wheel, deleting and face-changing in 20 seconds.
 - Face cover: from the face button at the top right, choose a mask, mosaic, blur or hide camera, and how big the cover is (small, medium, large). The live view and the recording get the same cover. Masks and mosaic follow face detection (MediaPipe Face Detector); if no frame may ever show the face, use hide camera (strings and hand skeleton only, no camera picture). The choice is remembered.
-- Face-changing: wearing a mask, sweep a hand across your face and the next mask wipes in the way your hand moved, with a whoosh and a woodblock clack. Seven masks: fox, four painted opera faces (red, blue, gold, black and white), robot and moon. By touch, swipe a finger fast across the face or tap the mask row in the menu.
+- Face-changing: wearing a mask, sweep a hand across your face and the next mask wipes in the way your hand moved, with a whoosh and a woodblock clack. Sixteen masks: fox, capybara, shiba, baby hippo, crying cat, pixel shades, potato, a paper bag with googly eyes (they swing as your head moves), skull, alien, four painted opera faces (red, blue, gold, black and white), robot and moon. Every mask bounces on plucks, pad hits and the backing kick, and can be picked straight from the face menu. All are original drawings made in code. By touch, swipe a finger fast across the face or tap the mask row in the menu.
 - Saves: name and save the layout, instrument, scale and loop in this browser (localStorage), then load them back. The last state is kept automatically and returns next time.
 
 ## Sound and other apps
@@ -53,6 +53,7 @@ When you switch apps or turn the screen off, the page lets go of sound and the c
 - Sound: synthesised with Web Audio (Karplus–Strong strings, additive synthesis, FM bell, synth, bowed voice, drums); there are no sample files
 - Recording: canvas `captureStream` + Web Audio `MediaStreamDestination` → `MediaRecorder` (H.264 MP4 first, WebM otherwise)
 - Drawing: Canvas 2D, a single `index.html` with no build step
+- Hand and face tracking run in a Web Worker: each camera frame goes over as a 640 px ImageBitmap (transferred, not copied), and the main thread keeps drawing and playing instead of waiting for the models. Where a worker cannot run them, they run on the main thread.
 - Performance: strings at rest and the note lanes are drawn once on a still layer and redrawn only when they change; masks have their own layer. Canvas resolution follows the frame rate, and sparks are drawn in batches by colour. Voices are capped at 24 and a string plucked again damps its last note. Hand and face detection take turns rather than running in the same frame.
 
 ## Tests

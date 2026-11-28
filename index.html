@@ -64,7 +64,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 #padMenu .seg button i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 #editBar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
 #editBar .pill.p{background:var(--gold);color:#1a1405;border-color:var(--gold)}
-#camMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(260px,calc(100% - 24px))}
+#camMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(300px,calc(100% - 24px));max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 80px);overflow-y:auto}
+#maskGrid button{font-size:13px;min-height:38px}
 #faceList{display:grid;gap:2px}
 #recMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 24px))}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 4px 6px}
@@ -162,6 +163,8 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
   <div id="camMenu" class="pop" hidden>
     <small>얼굴 가리기 · 화면과 녹화 영상에 함께 적용돼요</small>
     <div id="faceList"></div>
+    <small>가면 고르기 · 손바닥으로 얼굴 앞을 쓸면 다음 가면</small>
+    <div class="seg" id="maskGrid" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
     <small>가리는 크기</small>
     <div class="seg" id="maskSize" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-z="s">작게</button><button data-z="m">보통</button><button data-z="l">크게</button></div>
     <button id="flipCam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg>앞·뒤 카메라 전환</button>
@@ -233,6 +236,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
   </div>
 </div>
 
+<script>if (location.protocol === 'http:' && location.hostname === 'strings.num2323.com') location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
 <script type="module">
 {
 const $ = s => document.querySelector(s);
@@ -621,7 +625,7 @@ function seedStrings(){
 function excite(s, t, vel, now){ s.vib.push({t0:now, pos:Math.min(.92, Math.max(.08, t)), amp:(3.5 + 8*vel), f:8 + 6*Math.random()}); if (s.vib.length > 4) s.vib.shift(); }
 function pluck(s, t, pt, vel, now, fromLoop){
   const nt = noteFor(s, pt.y/H);
-  play(s.inst, nt, vel, pt.x/W, s); excite(s, t, vel, now);
+  play(s.inst, nt, vel, pt.x/W, s); excite(s, t, vel, now); bop();
   S.laneFlash[nt.lane] = now; spark(pt, s, vel);
   if (!fromLoop){ loopRecord({sid:s.id, inst:s.inst, lane:nt.lane, base:nt.base, vel, t, x:pt.x/W, y:pt.y/H}); songHit(s, now); }
 }
@@ -713,7 +717,7 @@ function fitPads(){
 function inPad(pt, p){ const r = padRect(p); return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h; }
 function padAt(pt){ for (let i = S.pads.length - 1; i >= 0; i--) if (inPad(pt, S.pads[i])) return S.pads[i]; return null; }
 function hitPad(p, vel, now, fromLoop){
-  if (now - (p.hitAt || 0) < 90) return; p.hitAt = now; p.vel = vel;
+  if (now - (p.hitAt || 0) < 90) return; p.hitAt = now; p.vel = vel; bop();
   const r = padRect(p), cx = r.x + r.w/2, cy = r.y + r.h/2, xf = cx/W, c = padColor(p);
   if (p.s[0] === 'd'){ if (wake()){ const k = +p.s.slice(1), src = A.ctx.createBufferSource(), gn = A.ctx.createGain();
       src.buffer = drumBuf(k); gn.gain.value = .25 + .75*vel; src.connect(gn); out(gn, xf); src.start(); midiLog({kit:true, drum:k, vel}); } }
@@ -1019,8 +1023,9 @@ $('#recSave').addEventListener('click', () => { if (R.blob) saveFile(R.blob, `${
 /* ---------- face cover: masks, mosaic, blur, or no camera at all ---------- */
 const FACE_MODES = [['none','그대로'],['mask','가면'],['pixel','모자이크'],['blur','흐림'],['hide','카메라 숨기기 (가장 확실)']];
 // swiping a hand across the face turns to the next one, like face-changing opera
-const MASKS = [['fox','여우'],['opRed','변검 · 홍'],['opBlue','변검 · 청'],['opGold','변검 · 금'],['opMono','변검 · 흑백'],['robot','로봇'],['moon','달님']];
-const MASK_COLOR = {fox:'#ff9f45', opRed:'#e0283c', opBlue:'#3d7bff', opGold:'#ffc83d', opMono:'#ffffff', robot:'#c9ced8', moon:'#ffe9a0'};
+const MASKS = [['fox','여우'],['capy','카피바라'],['shiba','시바'],['hippo','아기 하마'],['cryCat','우는 고양이'],['shades','선글라스'],['potato','감자'],['bag','종이봉투'],['skull','해골'],['alien','외계인'],['opRed','변검 · 홍'],['opBlue','변검 · 청'],['opGold','변검 · 금'],['opMono','변검 · 흑백'],['robot','로봇'],['moon','달님']];
+const OLD_MASKS = ['fox','opRed','opBlue','opGold','opMono','robot','moon']; // saved choices from before the list grew
+const MASK_COLOR = {capy:'#c08a57', shiba:'#e39a4a', hippo:'#b9adc4', cryCat:'#7cc7ff', shades:'#ffcc33', potato:'#c9a063', bag:'#c9a26b', skull:'#f3efe6', alien:'#8fdc6a', fox:'#ff9f45', opRed:'#e0283c', opBlue:'#3d7bff', opGold:'#ffc83d', opMono:'#ffffff', robot:'#c9ced8', moon:'#ffe9a0'};
 const FACE_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
 const KEY_FACE = 'airstrings.face';
 const MASK_SIZE = {s:.82, m:1, l:1.22};
@@ -1054,8 +1059,11 @@ function setFace(m){
   faceMenuUI();
   if (masky(m)) loadFace();
 }
-function saveFacePref(){ store.set(KEY_FACE, {mode:F.mode, mask:F.mask, size:F.size}); }
-function faceSizeUI(){ [...$('#maskSize').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === F.size))); }
+function saveFacePref(){ store.set(KEY_FACE, {mode:F.mode, mask:MASKS[F.mask][0], size:F.size}); }
+function maskGridUI(){ const g0 = $('#maskGrid'); if (!g0.children.length) g0.innerHTML = MASKS.map(([id, ko], i) => `<button data-i="${i}">${ko.replace('변검 · ', '변검 ')}</button>`).join('');
+  [...g0.children].forEach((b, i) => b.setAttribute('aria-pressed', String(F.mode === 'mask' && i === F.mask))); }
+$('#maskGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.mask = +b.dataset.i; setFace('mask'); });
+function faceSizeUI(){ maskGridUI(); [...$('#maskSize').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === F.size))); }
 $('#maskSize').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.size = b.dataset.z; saveFacePref(); faceSizeUI(); });
 function faceMenuUI(){ faceSizeUI();
   [...$('#faceList').children].forEach(b => { b.setAttribute('aria-current', b.dataset.m === F.mode);
@@ -1115,9 +1123,19 @@ function drawCrop(f, blur){
   g.fillStyle = 'rgba(7,8,13,.5)'; g.fillRect(-w/2, -h/2, w, h); // match the dimmed camera
   g.restore(); g.imageSmoothingEnabled = true;
 }
+// every pluck, pad hit and backing kick gives the mask a little bounce
+function bopK(now){
+  let k = Math.exp(-(now - (F.bopAt || -1e9))/130);
+  if (BK.on && A.ctx){ const ago = (A.ctx.currentTime - BK.pulse)*1000; if (ago >= 0) k = Math.max(k, .7*Math.exp(-ago/130)); }
+  return k;
+}
+function bop(){ F.bopAt = performance.now(); if (F.gg){ F.gg.vx += (Math.random() - .5)*6; F.gg.vy -= 3; } }
+const MK = {}; // the newer masks, each drawn around the face centre in units of u
 function drawMask(kind, f, now){
   const u = Math.max(f.w*.43, f.h*.47)*MASK_SIZE[F.size]; // the face itself, forehead to chin; ears and hair stay visible
-  g.save(); g.translate(f.x, f.y - f.h*.08); g.rotate(f.roll); g.lineJoin = 'round'; g.lineCap = 'round';
+  const k = bopK(now);
+  g.save(); g.translate(f.x, f.y - f.h*.08 - k*u*.05); g.rotate(f.roll); g.scale(1 + .07*k, 1 + .07*k); g.lineJoin = 'round'; g.lineCap = 'round';
+  if (MK[kind]){ MK[kind](u, now, f); g.restore(); return; }
   if (kind === 'fox'){
     for (const sx of [-1, 1]){
       g.fillStyle = '#ef7a2e'; g.beginPath(); g.moveTo(sx*.35*u, -.7*u); g.lineTo(sx*.92*u, -1.32*u); g.lineTo(sx*.95*u, -.3*u); g.closePath(); g.fill();
@@ -1223,6 +1241,89 @@ function drawFaces(now){
   const on = masky(F.mode) && (S.mode === 'cam' || S.mode === 'demo') && (F.faces.length > 0 || (F.trail && now - F.trail.t0 < 360));
   if (!on && !faceDrawn) return;
   g = mctx; g.clearRect(0, 0, W, H); if (on) drawFaceLayer(now); g = fctx; faceDrawn = on;
+}
+{
+  const E = (x, y, rx, ry, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, TAU); g.fill(); };
+  const C = (x, y, r, c) => E(x, y, r, r, c);
+  const L = (c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); };
+  const RR = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+  const both = fn => { fn(-1); fn(1); };
+  MK.capy = u => { // a calm capybara with a yuzu on its head
+    both(sx => { C(sx*.66*u, -.86*u, .17*u, '#7a5230'); });
+    RR(-1.0*u, -1.0*u, 2*u, 2.15*u, .75*u, '#a87444');
+    E(0, .5*u, .8*u, .6*u, '#c08a57');
+    both(sx => { E(sx*.2*u, .3*u, .07*u, .12*u, '#3a2414', sx*.3); E(sx*.42*u, -.25*u, .12*u, .055*u, '#2a1a0e'); });
+    L('#3a2414', .05*u); g.moveTo(-.13*u, .8*u); g.quadraticCurveTo(0, .86*u, .13*u, .8*u); g.stroke();
+    C(0, -1.1*u, .27*u, '#ffa62b'); C(-.09*u, -1.19*u, .07*u, 'rgba(255,255,255,.5)'); E(.14*u, -1.38*u, .13*u, .05*u, '#3f9b3f', -.6);
+  };
+  MK.hippo = u => { // a round baby hippo with tiny teeth
+    both(sx => { E(sx*.62*u, -.9*u, .17*u, .13*u, '#8c7f99'); E(sx*.62*u, -.9*u, .08*u, .06*u, '#e8a3b8'); });
+    E(0, -.08*u, 1.02*u, .98*u, '#a497b0'); E(0, .46*u, .96*u, .64*u, '#b9adc4');
+    both(sx => { E(sx*.32*u, .22*u, .09*u, .14*u, '#5d5068'); C(sx*.4*u, -.42*u, .12*u, '#1d1824'); C(sx*.4*u - .04*u, -.46*u, .04*u, '#fff'); E(sx*.68*u, .06*u, .16*u, .09*u, 'rgba(255,120,150,.45)'); });
+    L('#5d5068', .045*u); g.arc(0, .52*u, .42*u, Math.PI*.18, Math.PI*.82); g.stroke();
+    both(sx => RR(sx*.14*u - .06*u, .86*u, .12*u, .13*u, .03*u, '#fff'));
+    E(-.46*u, -.66*u, .22*u, .08*u, 'rgba(255,255,255,.25)', -.5);
+  };
+  MK.shiba = u => { // a smug shiba, side-eye included
+    both(sx => { g.fillStyle = '#d98c3c'; g.beginPath(); g.moveTo(sx*.3*u, -.75*u); g.lineTo(sx*.86*u, -1.25*u); g.lineTo(sx*.95*u, -.35*u); g.closePath(); g.fill();
+      g.fillStyle = '#fbe9d3'; g.beginPath(); g.moveTo(sx*.48*u, -.72*u); g.lineTo(sx*.82*u, -1.06*u); g.lineTo(sx*.84*u, -.5*u); g.closePath(); g.fill(); });
+    E(0, 0, 1.03*u, 1.05*u, '#e39a4a'); E(0, .44*u, .82*u, .62*u, '#fbe9d3');
+    both(sx => { E(sx*.42*u, -.56*u, .12*u, .07*u, '#fbe9d3'); E(sx*.4*u, -.27*u, .13*u, .1*u, '#1c140e'); C(sx*.4*u - .07*u, -.3*u, .035*u, '#fff'); E(sx*.64*u, .18*u, .13*u, .07*u, 'rgba(255,110,90,.35)'); });
+    E(0, .24*u, .15*u, .1*u, '#1c140e');
+    L('#1c140e', .045*u); g.moveTo(-.24*u, .42*u); g.quadraticCurveTo(-.12*u, .56*u, 0, .4*u); g.quadraticCurveTo(.12*u, .56*u, .24*u, .42*u); g.stroke();
+  };
+  MK.cryCat = (u, now) => { // big wet eyes, tears that keep running
+    both(sx => { g.fillStyle = '#9fa0ad'; g.beginPath(); g.moveTo(sx*.35*u, -.75*u); g.lineTo(sx*.8*u, -1.2*u); g.lineTo(sx*.92*u, -.4*u); g.closePath(); g.fill();
+      g.fillStyle = '#f0b6c4'; g.beginPath(); g.moveTo(sx*.5*u, -.72*u); g.lineTo(sx*.78*u, -1.02*u); g.lineTo(sx*.84*u, -.52*u); g.closePath(); g.fill(); });
+    E(0, 0, 1.03*u, 1.0*u, '#b8b9c6');
+    both(sx => { g.fillStyle = 'rgba(124,199,255,.55)'; g.beginPath(); g.moveTo(sx*.32*u, .02*u); g.quadraticCurveTo(sx*.5*u, .5*u, sx*.44*u, .95*u); g.lineTo(sx*.6*u, .95*u); g.quadraticCurveTo(sx*.64*u, .45*u, sx*.52*u, .02*u); g.closePath(); g.fill();
+      for (let i=0;i<3;i++){ const y = ((now/700 + i/3) % 1); C(sx*(.5 + .04*Math.sin(y*6))*u, (.05 + y*.95)*u, .055*u, '#7cc7ff'); }
+      E(sx*.4*u, -.2*u, .28*u, .31*u, '#1d1d28'); E(sx*.4*u, -.2*u, .28*u, .31*u, 'rgba(120,190,255,.18)');
+      C(sx*.4*u - .1*u, -.31*u, .1*u, '#fff'); C(sx*.4*u + .09*u, -.08*u, .045*u, '#fff'); });
+    g.fillStyle = '#e88aa0'; g.beginPath(); g.moveTo(-.07*u, .2*u); g.lineTo(.07*u, .2*u); g.lineTo(0, .28*u); g.closePath(); g.fill();
+    L('#4a4a58', .045*u); for (let i=0;i<=8;i++){ const x = (-.22 + i*.055)*u, y = (.44 + .035*Math.sin(i*1.6 + now/90))*u; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
+  };
+  MK.shades = u => { // a yellow face in pixel sunglasses
+    C(0, 0, 1.06*u, '#ffcc33'); E(0, .35*u, .95*u, .6*u, 'rgba(230,150,0,.18)');
+    const p = .13*u, rows = ['XXXXXXXXXXXXXXX', '.XXXX.....XXXX.', '.XXXX.....XXXX.', '..XX.......XX..'];
+    rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'X'){ g.fillStyle = '#111'; g.fillRect((i - 7.5)*p, -.55*u + j*p, p + .5, p + .5); } }));
+    g.fillStyle = '#fff'; both(sx => { g.fillRect((sx < 0 ? -6.5 : 3.5)*p, -.55*u + p, p, p); g.fillRect((sx < 0 ? -5.5 : 4.5)*p, -.55*u + 2*p, p, p); });
+    L('#7a4a00', .07*u); g.moveTo(-.36*u, .45*u); g.quadraticCurveTo(.06*u, .7*u, .44*u, .3*u); g.stroke();
+  };
+  MK.potato = u => { // a lumpy potato with a sprout
+    g.fillStyle = '#c9a063'; g.beginPath(); g.moveTo(0, -1.08*u); g.bezierCurveTo(.72*u, -1.12*u, 1.12*u, -.52*u, 1.04*u, .1*u); g.bezierCurveTo(.98*u, .76*u, .5*u, 1.16*u, -.05*u, 1.12*u);
+    g.bezierCurveTo(-.66*u, 1.06*u, -1.12*u, .6*u, -1.06*u, 0); g.bezierCurveTo(-1.02*u, -.62*u, -.6*u, -1.04*u, 0, -1.08*u); g.fill();
+    for (const [x, y, r] of [[-.6, -.55, .07], [.55, -.6, .05], [.7, .5, .08], [-.5, .65, .06], [.1, .85, .05], [-.8, .1, .045]]) E(x*u, y*u, r*u, r*.7*u, 'rgba(140,100,50,.55)');
+    E(-.1*u, -1.18*u, .13*u, .05*u, '#5fae4a', -.6); E(.1*u, -1.2*u, .13*u, .05*u, '#5fae4a', .6);
+    both(sx => { C(sx*.3*u, -.15*u, .075*u, '#2b1d0e'); E(sx*.56*u, .16*u, .14*u, .08*u, 'rgba(255,120,120,.4)'); });
+    E(0, .32*u, .07*u, .08*u, '#2b1d0e');
+  };
+  MK.bag = (u, now, f) => { // a paper bag with googly eyes that swing as the head moves
+    RR(-1.05*u, -1.1*u, 2.1*u, 2.3*u, .06*u, '#c9a26b');
+    g.fillStyle = '#b58f58'; g.beginPath(); g.moveTo(-1.05*u, -1.1*u); for (let i=0;i<=14;i++) g.lineTo((-1.05 + i*.15)*u, (i % 2 ? -1.2 : -1.1)*u); g.lineTo(1.05*u, -.98*u); g.lineTo(-1.05*u, -.98*u); g.closePath(); g.fill();
+    L('rgba(90,60,25,.35)', .03*u); g.moveTo(-.85*u, -.9*u); g.lineTo(-.85*u, 1.15*u); g.moveTo(.85*u, -.9*u); g.lineTo(.85*u, 1.15*u); g.stroke();
+    const gg = F.gg || (F.gg = {x:0, y:.6, vx:0, vy:0, px:f.x, py:f.y, t:now}), dt = Math.min(.05, (now - gg.t)/1000); gg.t = now;
+    if (dt > 0){ const mx = (f.x - gg.px)/Math.max(1, f.w), my = (f.y - gg.py)/Math.max(1, f.h);
+      gg.vx += -mx*40 + (-gg.x*30 - gg.vx*2.5)*dt; gg.vy += -my*40 + ((.6 - gg.y)*30 - gg.vy*2.5)*dt;
+      gg.x += gg.vx*dt; gg.y += gg.vy*dt; const l = Math.hypot(gg.x, gg.y); if (l > 1){ gg.x /= l; gg.y /= l; gg.vx *= -.5; gg.vy *= -.5; } }
+    gg.px = f.x; gg.py = f.y;
+    both(sx => { C(sx*.4*u, -.3*u, .27*u, '#fff'); L('#3a2a14', .035*u); g.arc(sx*.4*u, -.3*u, .27*u, 0, TAU); g.stroke(); C(sx*.4*u + gg.x*.13*u, -.3*u + gg.y*.13*u, .13*u, '#111'); });
+    L('#3a2a14', .06*u); g.arc(0, .25*u, .45*u, Math.PI*.15, Math.PI*.85); g.stroke();
+  };
+  MK.skull = u => { // the skull everyone types when something is too funny
+    E(0, -.18*u, 1.0*u, .92*u, '#f3efe6'); E(0, .3*u, .86*u, .42*u, '#f3efe6'); RR(-.6*u, .35*u, 1.2*u, .78*u, .26*u, '#f3efe6');
+    both(sx => { E(sx*.38*u, -.12*u, .27*u, .25*u, '#16141a'); C(sx*.38*u, -.1*u, .05*u, '#ff4d5e'); });
+    g.fillStyle = '#16141a'; g.beginPath(); g.moveTo(0, .2*u); g.lineTo(.1*u, .4*u); g.lineTo(-.1*u, .4*u); g.closePath(); g.fill();
+    L('#16141a', .035*u); g.moveTo(-.45*u, .74*u); g.lineTo(.45*u, .74*u); for (let i=-2;i<=2;i++){ g.moveTo(i*.18*u, .56*u); g.lineTo(i*.18*u, .92*u); } g.stroke();
+    L('rgba(22,20,26,.5)', .025*u); g.moveTo(.3*u, -.95*u); g.lineTo(.42*u, -.75*u); g.lineTo(.34*u, -.62*u); g.stroke();
+  };
+  MK.alien = u => { // a green visitor with huge glossy eyes
+    g.fillStyle = '#8fdc6a'; g.beginPath(); g.moveTo(0, -1.12*u); g.bezierCurveTo(.98*u, -1.12*u, 1.12*u, -.1*u, .56*u, .6*u); g.bezierCurveTo(.32*u, .96*u, .14*u, 1.1*u, 0, 1.1*u);
+    g.bezierCurveTo(-.14*u, 1.1*u, -.32*u, .96*u, -.56*u, .6*u); g.bezierCurveTo(-1.12*u, -.1*u, -.98*u, -1.12*u, 0, -1.12*u); g.fill();
+    E(-.3*u, -.7*u, .3*u, .14*u, 'rgba(255,255,255,.18)', -.4);
+    both(sx => { E(sx*.42*u, -.12*u, .38*u, .2*u, '#101418', sx*.5); E(sx*.5*u, -.2*u, .1*u, .05*u, 'rgba(255,255,255,.75)', sx*.5); C(sx*.06*u, .38*u, .025*u, '#2d5a22'); });
+    L('#2d5a22', .04*u); g.moveTo(-.1*u, .62*u); g.lineTo(.1*u, .62*u); g.stroke();
+  };
 }
 function drawFaceLayer(now){
   const sw = F.swap && now - F.swap.t0 < 280 ? F.swap : null;
@@ -1937,7 +2038,7 @@ async function start(withCam){
       await new Promise(r => setTimeout(r, 1600)); S.mode = 'touch'; $('#camBtn').hidden = true;
     }
   } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
-  if (S.mode === 'cam'){ if (!TW.on) loadFace(); const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; F.size = MASK_SIZE[fp.size] ? fp.size : 'm'; setFace(fp.mode); } else setFace(fp || 'none'); }
+  if (S.mode === 'cam'){ if (!TW.on) loadFace(); const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ const mid = typeof fp.mask === 'number' ? OLD_MASKS[fp.mask] : fp.mask; F.mask = Math.max(0, MASKS.findIndex(x => x[0] === mid)); F.size = MASK_SIZE[fp.size] ? fp.size : 'm'; setFace(fp.mode); } else setFace(fp || 'none'); }
   $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false; layoutLanes();
   if (SHARED){
     history.replaceState(null, '', location.pathname + location.search);
