@@ -36,7 +36,9 @@ select{padding:0 14px;appearance:none;-webkit-appearance:none;flex:none}
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ib:active,.chip:active,.pill:active{transform:scale(.95)}
 .sp{flex:1}
-.pill{display:flex;gap:7px;align-items:center;padding:0 14px;font-size:14px;white-space:nowrap;flex:none}
+.pill{display:flex;gap:6px;align-items:center;padding:0 12px;font-size:14px;white-space:nowrap;flex:none}
+#beatBtn.on{border-color:var(--gold);color:var(--gold)}
+#beatBtn.on svg{animation:pulse .625s infinite}
 .pill b{width:10px;height:10px;border-radius:50%;background:var(--red);display:block;flex:none}
 #loop.rec,#rec.on{border-color:var(--red);color:#ffb3ba}
 #loop.rec b,#rec.on b{animation:pulse .8s infinite}
@@ -53,12 +55,25 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 #menu{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(12px,env(safe-area-inset-left,0px))}
 #camMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(260px,calc(100% - 24px))}
 #faceList{display:grid;gap:2px}
+#recMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 24px))}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 4px 6px}
+.pop .seg button{justify-content:center;padding:0;border:1px solid var(--line);border-radius:12px;min-height:40px}
+.pop .seg button[aria-pressed=true]{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--gold)}
+#recGo{justify-content:center;margin-top:4px;min-height:48px}
+#demoStop{pointer-events:auto}
+.demo{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;min-height:44px;padding:0 16px 0 10px;border-radius:22px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.1);color:var(--gold);font:600 15px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.demo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.demo svg path{fill:currentColor;stroke:none}
+@media(max-width:420px){#songBtn svg,#beatBtn svg,#savesBtn svg{display:none}}
+@media(max-width:385px){.pill{padding:0 10px;font-size:13px}.acts{gap:4px}}
 #songMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 24px));max-height:calc(100% - env(safe-area-inset-bottom,0px) - 150px - env(safe-area-inset-top,0px));overflow-y:auto}
 #songMenu button.add{color:var(--gold)}
 textarea{width:100%;min-height:120px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;resize:vertical}
 #songMsg{min-height:1.4em;color:var(--gold)}
 .foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
-.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
 #hint{max-width:100%;padding:9px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.45;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .sheet{position:absolute;inset:0;display:grid;place-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));background:rgba(7,8,13,.6);-webkit-user-select:text;user-select:text}
 .card{width:min(560px,100%);padding:28px clamp(18px,4vw,32px);border-radius:28px;background:rgba(12,13,22,.92);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -112,6 +127,13 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
   </div>
   <div id="menu" class="pop" hidden></div>
   <div id="songMenu" class="pop" hidden></div>
+  <div id="recMenu" class="pop" hidden>
+    <small>녹화 설정 · 쇼츠·릴스용</small>
+    <div class="seg" id="recLen"><button data-l="15">15초</button><button data-l="30">30초</button><button data-l="60">60초</button><button data-l="90">90초</button></div>
+    <label class="tg"><input type="checkbox" id="recCount"> 3초 카운트다운</label>
+    <label class="tg"><input type="checkbox" id="recShort"> 쇼츠 비율 9:16으로 자르기</label>
+    <button class="btn p" id="recGo">녹화 시작</button>
+  </div>
   <div id="camMenu" class="pop" hidden>
     <small>얼굴 가리기 · 화면과 녹화 영상에 함께 적용돼요</small>
     <div id="faceList"></div>
@@ -124,13 +146,16 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
       <button class="pill" id="loop" aria-label="루프 녹음"><b></b><span>루프</span></button>
       <button class="pill" id="rec" aria-label="연주 영상 녹화"><b></b><span>녹화</span></button>
       <button class="pill" id="songBtn" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>곡</span></button>
-      <button class="pill" id="savesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>저장함</span></button>
+      <button class="pill" id="beatBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 3l3 5M17 3l-3 5"/></svg><span>반주</span></button>
+      <button class="pill" id="savesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>저장</span></button>
     </div>
+    <button class="pill" id="demoStop" hidden>데모 끝내기</button>
   </div>
 
   <div id="sheet" class="sheet">
     <div class="card">
       <h1>Air Strings<span>허공에 빛의 줄을 걸고 손가락으로 튕기는 악기</span></h1>
+      <button class="demo" id="startDemo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>데모 먼저 보기 · 20초</button>
       <ul class="how">
         <li><svg viewBox="0 0 44 44"><circle cx="8" cy="26" r="5" stroke="#f4f1ea" stroke-width="2"/><circle cx="36" cy="16" r="5" stroke="#f4f1ea" stroke-width="2"/><path d="M8 26 36 16" stroke="#ffd166" stroke-width="3"/></svg><div><b>줄 걸기</b>양손 엄지·검지를 집은 채 벌렸다가 놓아요</div></li>
         <li><svg viewBox="0 0 44 44"><path d="M4 30 40 30" stroke="#ffd166" stroke-width="3"/><path d="M22 6v34" stroke="#f4f1ea" stroke-width="2" stroke-dasharray="3 4"/><path d="M17 35l5 6 5-6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>튕기기</b>검지로 줄을 긋고 지나가요. 빠를수록 크게</div></li>
@@ -153,6 +178,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
       <h2>저장함</h2>
       <form class="row" id="saveForm"><input id="saveName" maxlength="40" aria-label="이름" autocomplete="off"><button class="btn p" type="submit">지금 저장</button></form>
       <p class="fine" id="saveNote">줄 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.</p>
+      <button class="btn close" id="shareBtn" type="button">도전 링크 만들기 (지금 줄 배치)</button>
       <ul class="list" id="saveList"></ul>
       <button class="btn close" id="saveClose">닫기</button>
     </div>
@@ -176,7 +202,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
     <div class="card">
       <h2>연주 영상</h2>
       <video id="recVideo" playsinline controls loop></video>
-      <div class="go"><button class="btn p" id="recSave">저장하기</button><button class="btn" id="recClose">닫기</button></div>
+      <div class="go"><button class="btn p" id="recSave">영상 저장</button><button class="btn" id="recMidi">MIDI 저장</button><button class="btn" id="recClose">닫기</button></div>
       <p class="fine" id="recNote"></p>
     </div>
   </div>
@@ -443,6 +469,59 @@ function play(inst, nt, vel, xf){
     try { src.playbackRate.setValueCurveAtTime(c, now, 1.8); } catch(e){} }
   src.start(now); A.voices.push(src); src.onended = () => { const i = A.voices.indexOf(src); if (i >= 0) A.voices.splice(i,1); };
   if (A.voices.length > 28) { try { A.voices[0].stop(); } catch(e){} }
+  midiLog(INST[inst].gen === 'drum' ? {kit:true, drum:drumOf(nt.lane), vel} : {inst, midi:nt.base + (INST[inst].oct||0), vel});
+}
+/* ---------- MIDI: every note played while recording, written out as a Standard MIDI File ---------- */
+const MI = {on:false, t0:0, ev:[]};
+function midiLog(e, at){ if (!MI.on || !A.ctx) return; MI.ev.push({...e, t:(at ?? A.ctx.currentTime) - MI.t0}); }
+function bowSegEnd(s){ const g0 = s.bowSeg; s.bowSeg = null; if (!g0 || !MI.on) return; MI.ev.push({inst:s.inst, midi:g0.midi, vel:g0.vel, t:g0.t0 - MI.t0, dur:Math.max(.05, A.ctx.currentTime - g0.t0)}); }
+const GM = [46, 107, 108, 12, 8, 81, 42], GM_DRUM = [36, 45, 38, 39, 42];
+function midiBytes(evs){
+  const TPS = 960, tracks = new Map(); // 480 ticks a beat at 120 bpm
+  const add = (ch, prog, note, vel, t, dur) => { if (!tracks.has(ch)) tracks.set(ch, {prog, notes:[]});
+    tracks.get(ch).notes.push([Math.max(0, Math.round(t*TPS)), Math.max(1, Math.round(dur*TPS)), note & 127, Math.max(1, Math.min(127, Math.round(vel*127)))]); };
+  for (const e of evs){
+    if (e.kit) add(9, null, GM_DRUM[e.drum], e.vel, e.t, .1);
+    else if (e.bass) add(7, 33, e.midi, e.vel, e.t, e.dur);
+    else add(e.inst, GM[e.inst], e.midi, e.vel, e.t, e.dur ?? .6);
+  }
+  const vlq = n => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
+  const str = x => [...x].map(c => c.charCodeAt(0)), u32 = n => [n>>>24&255, n>>>16&255, n>>>8&255, n&255], u16 = n => [n>>8&255, n&255];
+  const chunk = (id, d) => [...str(id), ...u32(d.length), ...d];
+  const name = [...new TextEncoder().encode('Air Strings')];
+  const out = [chunk('MTrk', [0, 0xFF, 0x03, name.length, ...name, 0, 0xFF, 0x51, 3, 0x07, 0xA1, 0x20, 0, 0xFF, 0x58, 4, 4, 2, 24, 8, 0, 0xFF, 0x2F, 0])];
+  for (const [ch, tr] of [...tracks.entries()].sort((a, b) => a[0] - b[0])){
+    const ev = []; if (tr.prog != null) ev.push([0, 0, [0xC0 | ch, tr.prog]]);
+    for (const [t, d, n, v] of tr.notes){ ev.push([t, 2, [0x90 | ch, n, v]]); ev.push([t + d, 1, [0x80 | ch, n, 0]]); }
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const data = []; let last = 0; for (const [t, , b] of ev){ data.push(...vlq(t - last), ...b); last = t; }
+    data.push(0, 0xFF, 0x2F, 0); out.push(chunk('MTrk', data));
+  }
+  return new Uint8Array([...chunk('MThd', [...u16(1), ...u16(out.length), ...u16(480)]), ...out.flat()]);
+}
+/* ---------- backing: drums and a bass under whatever is played (96 bpm, four bars) ---------- */
+const BK = {on:false, bpm:96, step:0, next:0, timer:0, kq:[], pulse:-9};
+function drumBuf(k){ let b = A.cache.get(`d${k}`); if (b) return b; const d = genDrum(k, A.ctx.sampleRate); let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x)); for (let i=0;i<d.length;i++) d[i] *= .9/(pk || 1);
+  b = A.ctx.createBuffer(1, d.length, A.ctx.sampleRate); b.getChannelData(0).set(d); A.cache.set(`d${k}`, b); return b; }
+function bassBuf(m){ let b = A.cache.get(`bass${m}`); if (b) return b; const d = genSynth(mtof(m), A.ctx.sampleRate); let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x)); for (let i=0;i<d.length;i++) d[i] *= .9/(pk || 1);
+  b = A.ctx.createBuffer(1, d.length, A.ctx.sampleRate); b.getChannelData(0).set(d); A.cache.set(`bass${m}`, b); return b; }
+function bkHit(k, t, vel){ const src = A.ctx.createBufferSource(), gn = A.ctx.createGain(); src.buffer = drumBuf(k); gn.gain.value = vel*.55; src.connect(gn); gn.connect(A.master); src.start(t); midiLog({kit:true, drum:k, vel}, t); if (k === 0) BK.kq.push(t); }
+function bkBass(m, t, vel){ const src = A.ctx.createBufferSource(), gn = A.ctx.createGain(); src.buffer = bassBuf(m); gn.gain.setValueAtTime(vel*.5, t); gn.gain.setTargetAtTime(0, t + .3, .05);
+  src.connect(gn); gn.connect(A.master); src.start(t); src.stop(t + .9); midiLog({bass:true, midi:m, vel, dur:.35}, t); }
+function bkStep(i, t){
+  const st = i % 16, bar = (i >> 4) % 4, minor = S.scale === 'gyemyeon' || S.scale === 'blues', roots = minor ? [0, 8, 10, 7] : [0, 7, 9, 5];
+  if (st === 0 || st === 8 || (st === 10 && bar % 2)) bkHit(0, t, .9);
+  if (st === 4 || st === 12) bkHit(2, t, .6);
+  if (st % 2 === 0) bkHit(4, t, st % 4 === 0 ? .3 : .18);
+  if (st === 0 || st === 6 || st === 8 || st === 14) bkBass(36 + roots[bar], t, st === 0 ? .85 : .6);
+}
+function bkSched(){ if (!A.ctx) return; const spb = 60/BK.bpm/4; while (BK.next < A.ctx.currentTime + .12){ bkStep(BK.step, BK.next); BK.next += spb; BK.step = (BK.step + 1) % 64; } }
+function bkToggle(){
+  audioInit(); if (!A.ctx) return;
+  BK.on = !BK.on; clearInterval(BK.timer);
+  if (BK.on){ BK.step = 0; BK.next = A.ctx.currentTime + .08; BK.timer = setInterval(bkSched, 25); bkSched(); }
+  $('#beatBtn').classList.toggle('on', BK.on); $('#beatBtn').setAttribute('aria-pressed', String(BK.on));
+  hintOnce(BK.on ? '반주를 켰어요. 아무 줄이나 튕겨도 곡이 돼요' : '반주를 껐어요');
 }
 // bowed voice: two detuned saws, a lowpass and a slow vibrato, held while a fingertip rubs the string
 function bowVoice(xf){
@@ -452,7 +531,7 @@ function bowVoice(xf){
   lfo.connect(lg); lg.connect(o1.detune); lg.connect(o2.detune); o1.connect(f); o2.connect(f); f.connect(gn); out(gn, xf);
   [o1, o2, lfo].forEach(o => o.start()); return {o1, o2, lfo, gn, f, idle:0};
 }
-function bowStop(s){ const v = s.bowV; if (!v) return; s.bowV = null; try { [v.o1, v.o2, v.lfo].forEach(o => o.stop()); v.gn.disconnect(); } catch(e){} }
+function bowStop(s){ bowSegEnd(s); const v = s.bowV; if (!v) return; s.bowV = null; try { [v.o1, v.o2, v.lfo].forEach(o => o.stop()); v.gn.disconnect(); } catch(e){} }
 
 // face-change sound: a rising and falling breath of noise and a woodblock clack as the new face lands
 function whoosh(xf){
@@ -504,8 +583,19 @@ function segHit(p1, p2, q1, q2){
 function sweep(p1, p2, dt, now, key){
   const len = Math.hypot(p2.x-p1.x, p2.y-p1.y); if (len < 2) return;
   const vel = Math.max(.2, Math.min(1, (len/Math.max(dt,.008)) / (Math.min(W,H)*2.2)));
+  let hits = 0, hx = 0, hy = 0, col = null;
   for (const s of S.strings){ if (s.dying || INST[s.inst].bow) continue; const h = segHit(p1, p2, px(s.a), px(s.b));
-    if (h && now - (s.cool?.[key] || 0) > 110){ (s.cool ||= {})[key] = now; pluck(s, h.t, h, vel, now); } }
+    if (h && now - (s.cool?.[key] || 0) > 110){ (s.cool ||= {})[key] = now; pluck(s, h.t, h, vel, now); hits++; hx += h.x; hy += h.y; col ||= INST[s.inst].color; } }
+  // a hard strum through two or more strings lights the whole stage for a moment
+  if (hits >= 2 && vel >= .7) S.flash = {t0:now, x:hx/hits, y:hy/hits, c:col, k:Math.min(1, hits/4)};
+}
+function drawFlash(now){
+  const f = S.flash; if (!f) return; const p = (now - f.t0)/340; if (p >= 1){ S.flash = null; return; }
+  const r = Math.max(W, H)*(.35 + .55*p), gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+  gr.addColorStop(0, rgba(f.c, .42*(1-p)*(.6 + .4*f.k))); gr.addColorStop(1, rgba(f.c, 0));
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = rgba(f.c, .75*(1-p)); g.lineWidth = 1 + 7*(1-p); g.beginPath(); g.arc(f.x, f.y, r*.45, 0, TAU); g.stroke();
+  g.globalCompositeOperation = 'source-over';
 }
 function distSeg(p, a, b){ const vx = b.x-a.x, vy = b.y-a.y, l = vx*vx + vy*vy; let t = l ? ((p.x-a.x)*vx + (p.y-a.y)*vy)/l : 0; t = Math.max(0, Math.min(1, t)); return {d:Math.hypot(p.x - a.x - vx*t, p.y - a.y - vy*t), t, x:a.x + vx*t, y:a.y + vy*t}; }
 function removeString(s, now){
@@ -529,9 +619,10 @@ function bowTick(now, dt){
       s.bowV.o1.frequency.setTargetAtTime(f, t, .03); s.bowV.o2.frequency.setTargetAtTime(f, t, .03);
       s.bowV.f.frequency.setTargetAtTime(900 + 2600*best, t, .05); s.bowV.gn.gain.setTargetAtTime(.08 + .3*best, t, .05);
       s.bowV.idle = 0; s.bowAt = at.t;
+      const bm = nt.base + INST[s.inst].oct; if (!s.bowSeg || s.bowSeg.midi !== bm){ bowSegEnd(s); s.bowSeg = {midi:bm, t0:t, vel:best}; } else s.bowSeg.vel = Math.max(s.bowSeg.vel, best);
       if (now - (s.bowLane?.t || 0) > 160 || s.bowLane?.lane !== nt.lane){ S.laneFlash[nt.lane] = now; s.bowLane = {lane:nt.lane, t:now}; songHit(s, now); }
     } else if (s.bowV){
-      s.bowV.gn.gain.setTargetAtTime(0, A.ctx.currentTime, .08); s.bowV.idle += dt; if (s.bowV.idle > 1.5) bowStop(s);
+      bowSegEnd(s); s.bowV.gn.gain.setTargetAtTime(0, A.ctx.currentTime, .08); s.bowV.idle += dt; if (s.bowV.idle > 1.5) bowStop(s);
     }
   }
 }
@@ -585,7 +676,7 @@ function loopTick(now){
 }
 function loopUI(){
   const b = $('#loop'); b.className = 'pill ' + (LP.state === 'off' ? '' : LP.state);
-  b.querySelector('span').textContent = LP.state === 'rec' ? '녹음 중' : LP.state === 'play' ? `루프 ${LP.len.toFixed(1)}초` : '루프';
+  b.querySelector('span').textContent = LP.state === 'rec' ? '녹음 중' : LP.state === 'play' ? `${LP.len.toFixed(1)}초` : '루프';
 }
 function loopBtn(){
   const now = performance.now()/1000;
@@ -618,7 +709,7 @@ function restore(st, withLoop){
   loopUI(); return true;
 }
 let saveTimer = 0;
-function autosave(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (S.mode !== 'off') store.set(KEY_CUR, snapshot()); }, 600); }
+function autosave(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (S.mode === 'cam' || S.mode === 'touch') store.set(KEY_CUR, snapshot()); }, 600); }
 function renderSaves(){
   const list = store.get(KEY_SAVES) || [], ul = $('#saveList');
   $('#saveName').value = `나의 연주 ${list.length + 1}`;
@@ -646,13 +737,69 @@ $('#saveForm').addEventListener('submit', e => {
   renderSaves();
 });
 
+/* ---------- challenge links: the string layout (and song) packed into the URL ---------- */
+const b64e = x => { const u = new TextEncoder().encode(x); let s0 = ''; for (const c of u) s0 += String.fromCharCode(c); return btoa(s0).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = x => new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+function shareCode(){
+  const st = snapshot(), r3 = v => Math.round(v*1000)/1000;
+  const o = {v:1, sc:st.scale, in:st.inst, st:st.strings.slice(0, 60).map(x => [r3(x.a.x), r3(x.a.y), r3(x.b.x), r3(x.b.y), x.inst, x.note ?? -1])};
+  if (S.song && SG(S.song.k)) o.so = S.song.k < SONGS.length ? S.song.k : {ko:SG(S.song.k).ko, n:SG(S.song.k).notes};
+  return b64e(JSON.stringify(o));
+}
+function decodeShare(code){
+  try {
+    const o = JSON.parse(b64d(code)); if (!o || o.v !== 1 || !Array.isArray(o.st)) return null;
+    const num = v => typeof v === 'number' && isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
+    const strings = o.st.slice(0, 60).filter(Array.isArray).map(a => ({a:{x:num(a[0]), y:num(a[1])}, b:{x:num(a[2]), y:num(a[3])}, inst:INST[a[4]] ? a[4] : 0,
+      ...(Number.isInteger(a[5]) && a[5] >= ROOT && a[5] <= ROOT + 24 ? {note:a[5]} : {})}));
+    let song = null;
+    if (Number.isInteger(o.so) && SONGS[o.so]) song = o.so;
+    else if (o.so && typeof o.so.ko === 'string' && Array.isArray(o.so.n)){
+      const notes = o.so.n.filter(n => Number.isInteger(n) && n >= ROOT && n <= ROOT + 24).slice(0, 600), ko = o.so.ko.slice(0, 40);
+      if (notes.length){ let i = MYSONGS.findIndex(x => x.ko === ko && x.notes.join() === notes.join());
+        if (i < 0){ MYSONGS.push({ko, notes}); store.set(KEY_SONGS, MYSONGS); songMenuUI(); i = MYSONGS.length - 1; } song = SONGS.length + i; }
+    }
+    return {v:1, scale:SCALES[o.sc] ? o.sc : 'penta', inst:INST[o.in] ? o.in : 0, strings, song, loop:null};
+  } catch(e){ return null; }
+}
+const SHARED = location.hash.startsWith('#s=') ? location.hash.slice(3) : null;
+$('#shareBtn').addEventListener('click', async () => {
+  const live = S.strings.filter(x => !x.dying).length; if (!live){ $('#saveNote').textContent = '걸린 줄이 없어요. 줄을 걸고 다시 눌러 주세요.'; return; }
+  const url = location.origin + location.pathname + '#s=' + shareCode();
+  if (navigator.share){ try { await navigator.share({title:'Air Strings 도전', text:'이 줄 배치로 쳐 봐요', url}); $('#saveNote').textContent = '링크를 보냈어요. 받은 사람이 열면 같은 줄 배치로 시작해요.'; return; } catch(e){ if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); $('#saveNote').textContent = '링크를 복사했어요. 받은 사람이 열면 같은 줄 배치로 시작해요.'; }
+  catch(e){ $('#saveNote').textContent = url; }
+});
+
 /* ---------- recording the performance (camera + strings + sound, small wordmark) ---------- */
-const R = {rec:null, cv:null, g:null, chunks:[], t0:0, blob:null, url:'', ext:'webm'};
+const R = {rec:null, cv:null, g:null, chunks:[], t0:0, blob:null, url:'', ext:'webm', crop:null, cd:0, cdLast:0, midi:[]};
+const KEY_REC = 'airstrings.rec', RP = Object.assign({len:30, count:true, short:true}, store.get(KEY_REC) || {});
+function recMenuUI(){
+  [...$('#recLen').children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === RP.len)));
+  $('#recCount').checked = RP.count; $('#recShort').checked = RP.short;
+}
+$('#recLen').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; RP.len = +b.dataset.l; store.set(KEY_REC, RP); recMenuUI(); });
+$('#recCount').addEventListener('change', e => { RP.count = e.target.checked; store.set(KEY_REC, RP); });
+$('#recShort').addEventListener('change', e => { RP.short = e.target.checked; store.set(KEY_REC, RP); });
+function beep(f, d){ if (!A.ctx) return; const o = A.ctx.createOscillator(), gn = A.ctx.createGain(), t = A.ctx.currentTime; o.frequency.value = f; gn.gain.setValueAtTime(.25, t); gn.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(gn); gn.connect(A.master); o.start(t); o.stop(t + d); }
+function drawCountdown(now){
+  if (!R.cd) return; const left = 3 - (now - R.cd)/1000;
+  if (left <= 0){ R.cd = 0; beep(1320, .25); recStart(); return; }
+  const n = Math.ceil(left); if (n !== R.cdLast){ R.cdLast = n; beep(880, .12); $('#rec span').textContent = String(n); }
+  const r = Math.min(W, H)*.16, fr = left - Math.floor(left);
+  g.fillStyle = 'rgba(7,8,13,.55)'; g.beginPath(); g.arc(W/2, H/2, r*1.25, 0, TAU); g.fill();
+  g.strokeStyle = '#ffd166'; g.lineWidth = 6; g.beginPath(); g.arc(W/2, H/2, r*1.12, -Math.PI/2, -Math.PI/2 + TAU*fr); g.stroke();
+  g.fillStyle = '#fff'; g.font = `400 ${r*1.3}px "Black Han Sans",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), W/2, H/2 + r*.06); g.textAlign = 'left';
+}
 function recSupported(){ return !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream); }
 function recStart(){
   audioInit(); if (!A.ctx) return;
   if (!A.dest){ A.dest = A.ctx.createMediaStreamDestination(); A.comp.connect(A.dest); }
-  const k = Math.min(1280/Math.max(W,H), 2), w = Math.round(W*k/2)*2, h = Math.round(H*k/2)*2;
+  // 9:16 for Shorts/Reels: keep the middle of the screen at that shape
+  let cr = {x:0, y:0, w:W, h:H};
+  if (RP.short){ if (W/H > 9/16){ const cw = H*9/16; cr = {x:(W - cw)/2, y:0, w:cw, h:H}; } else { const ch = W*16/9; cr = {x:0, y:(H - ch)/2, w:W, h:ch}; } }
+  R.crop = cr;
+  const k = Math.min(1280/Math.max(cr.w, cr.h), 2), w = Math.round(cr.w*k/2)*2, h = Math.round(cr.h*k/2)*2;
   R.cv = document.createElement('canvas'); R.cv.width = w; R.cv.height = h; R.g = R.cv.getContext('2d');
   compose();
   const stream = R.cv.captureStream(30); A.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
@@ -667,26 +814,30 @@ function recStart(){
   catch(e){ R.rec = null; hintOnce('이 브라우저는 녹화를 지원하지 않아요.'); return; }
   R.rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
   R.rec.onstop = recDone; R.rec.start(250); R.t0 = performance.now();
+  MI.on = true; MI.t0 = A.ctx.currentTime; MI.ev = [];
   $('#rec').classList.add('on');
 }
-function recStop(){ if (R.rec && R.rec.state !== 'inactive') R.rec.stop(); }
+function recStop(){ if (!R.rec || R.rec.state === 'inactive') return; S.strings.forEach(bowSegEnd); R.midi = MI.ev.slice(); MI.on = false; R.rec.stop(); }
 function recDone(){
   $('#rec').classList.remove('on'); $('#rec span').textContent = '녹화';
   R.blob = new Blob(R.chunks, {type:R.rec.mimeType || `video/${R.ext}`}); R.rec = null;
   if (R.url) URL.revokeObjectURL(R.url); R.url = URL.createObjectURL(R.blob);
-  $('#recVideo').src = R.url; $('#recNote').textContent = `${(R.blob.size/1048576).toFixed(1)}MB · ${R.ext.toUpperCase()}. 휴대폰에서는 저장하기를 누르면 공유 창에서 사진 앱에 저장할 수 있어요.`;
+  $('#recVideo').src = R.url; $('#recMidi').hidden = !R.midi.length;
+  $('#recNote').textContent = `${R.cv.width}×${R.cv.height} · ${(R.blob.size/1048576).toFixed(1)}MB · ${R.ext.toUpperCase()}${R.midi.length ? ` · MIDI 음 ${R.midi.length}개` : ''}. 휴대폰에서는 영상 저장을 누르면 공유 창에서 사진 앱에 저장할 수 있어요. MIDI는 GarageBand 같은 음악 앱에서 열려요.`;
   $('#recSheet').hidden = false;
 }
 function compose(){
-  const c = R.g, w = R.cv.width, h = R.cv.height;
-  c.fillStyle = '#07080d'; c.fillRect(0, 0, w, h);
+  const c = R.g, w = R.cv.width, h = R.cv.height, cr = R.crop || {x:0, y:0, w:W, h:H}, k = w/cr.w;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#07080d'; c.fillRect(0, 0, w, h);
+  c.setTransform(k, 0, 0, k, -cr.x*k, -cr.y*k); // draw the screen as it is, then keep the crop
   if (video.classList.contains('on') && video.videoWidth){
-    const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(w/vw, h/vh), dw = vw*sc, dh = vh*sc;
-    c.save(); if (S.mirror){ c.translate(w, 0); c.scale(-1, 1); }
-    c.drawImage(video, (w-dw)/2, (h-dh)/2, dw, dh); c.restore();
-    c.fillStyle = 'rgba(7,8,13,.5)'; c.fillRect(0, 0, w, h);
-  } else { const gr = c.createRadialGradient(w/2, h*.1, 0, w/2, h*.1, Math.max(w,h)*.9); gr.addColorStop(0, '#1a1830'); gr.addColorStop(1, '#07080d'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }
-  c.drawImage(cv, 0, 0, w, h);
+    const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(W/vw, H/vh), dw = vw*sc, dh = vh*sc;
+    c.save(); if (S.mirror){ c.translate(W, 0); c.scale(-1, 1); }
+    c.drawImage(video, (W-dw)/2, (H-dh)/2, dw, dh); c.restore();
+    c.fillStyle = 'rgba(7,8,13,.5)'; c.fillRect(0, 0, W, H);
+  } else { const gr = c.createRadialGradient(W/2, H*.1, 0, W/2, H*.1, Math.max(W,H)*.9); gr.addColorStop(0, '#1a1830'); gr.addColorStop(1, '#07080d'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
+  c.drawImage(cv, 0, 0, W, H);
+  c.setTransform(1, 0, 0, 1, 0, 0);
   // wordmark: the repository name, small, bottom centre
   const fs = Math.max(12, Math.round(Math.min(w, h)*.028));
   c.font = `600 ${fs}px "IBM Plex Sans KR",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
@@ -694,15 +845,21 @@ function compose(){
   const tw = c.measureText(REPO).width; c.fillStyle = 'rgba(255,209,102,.7)'; c.fillRect(w/2 - tw/2, h - fs*1.4 + fs*.35, tw, Math.max(1, fs*.08));
   c.textAlign = 'left';
 }
-$('#rec').addEventListener('click', () => { if (R.rec) recStop(); else recStart(); });
-$('#recClose').addEventListener('click', () => { $('#recSheet').hidden = true; $('#recVideo').pause(); });
-$('#recSave').addEventListener('click', async () => {
-  if (!R.blob) return;
-  const d = new Date(), name = `${REPO}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.${R.ext}`;
-  const file = new File([R.blob], name, {type:R.blob.type});
-  if (navigator.canShare?.({files:[file]})){ try { await navigator.share({files:[file], title:'Air Strings'}); return; } catch(e){ if (e.name === 'AbortError') return; } }
-  const a = document.createElement('a'); a.href = R.url; a.download = name; document.body.append(a); a.click(); a.remove();
+$('#rec').addEventListener('click', () => {
+  if (R.rec){ recStop(); return; }
+  if (R.cd){ R.cd = 0; $('#rec span').textContent = '녹화'; return; }
+  const m = $('#recMenu'), open = m.hidden; closePops(); recMenuUI(); m.hidden = !open;
 });
+$('#recGo').addEventListener('click', () => { closePops(); audioInit(); if (RP.count){ R.cd = performance.now(); R.cdLast = 0; } else recStart(); });
+function stamp(){ const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+async function saveFile(blob, name){
+  const file = new File([blob], name, {type:blob.type});
+  if (navigator.canShare?.({files:[file]})){ try { await navigator.share({files:[file], title:'Air Strings'}); return; } catch(e){ if (e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+$('#recMidi').addEventListener('click', () => { if (R.midi.length) saveFile(new Blob([midiBytes(R.midi)], {type:'audio/midi'}), `${REPO}-${stamp()}.mid`); });
+$('#recClose').addEventListener('click', () => { $('#recSheet').hidden = true; $('#recVideo').pause(); });
+$('#recSave').addEventListener('click', () => { if (R.blob) saveFile(R.blob, `${REPO}-${stamp()}.${R.ext}`); });
 
 /* ---------- face cover: masks, mosaic, blur, or no camera at all ---------- */
 const FACE_MODES = [['none','그대로'],['mask','가면'],['pixel','모자이크'],['blur','흐림'],['hide','카메라 숨기기 (가장 확실)']];
@@ -889,7 +1046,7 @@ function drawOpera(kind, u){
   faceShape(u); g.strokeStyle = kind === 'opMono' ? 'rgba(20,20,20,.55)' : 'rgba(255,214,110,.75)'; g.lineWidth = .035*u; g.stroke();
 }
 function drawFaces(now){
-  if (!masky(F.mode) || S.mode !== 'cam') return;
+  if (!masky(F.mode) || (S.mode !== 'cam' && S.mode !== 'demo')) return;
   const sw = F.swap && now - F.swap.t0 < 280 ? F.swap : null;
   for (const f of F.faces){
     if (F.mode === 'pixel' || F.mode === 'blur'){ drawCrop(f, F.mode === 'blur'); continue; }
@@ -977,7 +1134,8 @@ function gestures(dt, now){
   // 3. open palm held still opens the instrument wheel; turning the hand turns it; a fist closes it
   if (!S.wheel){
     for (const h of hs){
-      h.stillT = (h.open && !pinchers.length && h.speed < h.size*.9 && h.palm.y < H*.8) ? h.stillT + dt : 0; // a hand resting low in frame never opens it
+      // one open hand held still opens it; two raised hands (getting ready to string) or a hand resting low never do
+      h.stillT = (hs.length === 1 && h.open && !pinchers.length && h.speed < h.size*.9 && h.palm.y < H*.8) ? h.stillT + dt : 0;
       if (h.stillT > .6){ S.wheel = {hid:h.id, a0:h.angle, i0:S.inst, cur:S.inst, lost:0, at:now}; h.stillT = 0; previewInst(); break; }
     }
   } else {
@@ -1010,7 +1168,7 @@ function previewInst(){ const lane = Math.floor(laneCount()*.45); play(S.inst, {
 
 /* ---------- touch / mouse: two fingers = string, one finger = pluck (or bow) ---------- */
 const ptrs = new Map();
-function closePops(){ $('#menu').hidden = true; $('#songMenu').hidden = true; $('#camMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
+function closePops(){ $('#menu').hidden = true; $('#songMenu').hidden = true; $('#camMenu').hidden = true; $('#recMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
 cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch(err){} closePops();
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, t:performance.now(), shift:e.shiftKey, start:{x:e.clientX, y:e.clientY}});
@@ -1047,6 +1205,8 @@ function layoutLanes(){
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; };
 function drawLanes(now){
   const L = laneCount(), top = TOP*H, h = (BOT-TOP)*H/L, fs = Math.max(11, Math.min(15, h*.42));
+  if (BK.on && A.ctx){ const ct = A.ctx.currentTime; while (BK.kq.length && BK.kq[0] <= ct) BK.pulse = BK.kq.shift(); const pu = Math.max(0, 1 - (ct - BK.pulse)/.22);
+    if (pu > 0){ g.fillStyle = rgba(INST[S.inst].color, .05*pu); g.fillRect(0, top, W, h*L); } }
   g.textBaseline = 'middle';
   for (let i=0;i<L;i++){
     const y = top + h*(L-1-i), f = Math.max(0, 1 - (now - (S.laneFlash[i]||-1e9))/600);
@@ -1166,7 +1326,8 @@ function drawSparks(dt){
 let lastT = performance.now(), hintAt = 0, hintMsg = '', hintUntil = 0;
 function frame(now){
   const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
-  if (S.fake){ updateHands(S.fake.map(mapLm), now); S.fake = null; }
+  if (DEMO.on) demoTick(now);
+  else if (S.fake){ updateHands(S.fake.map(mapLm), now); S.fake = null; }
   else if (S.fakeMode){}
   else if (landmarker && video.readyState >= 2 && video.currentTime !== S.lastVideoTime){
     S.lastVideoTime = video.currentTime;
@@ -1181,8 +1342,9 @@ function frame(now){
   if (S.mode !== 'off') drawLanes(now);
   drawFaces(now);
   for (const s of S.strings) drawString(s, now);
-  drawSong(now); drawLive(now); drawSparks(dt); drawHands(now); drawWheel(now);
-  if (R.rec){ compose(); const s = Math.floor((now - R.t0)/1000); $('#rec span').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; if (s >= 90) recStop(); }
+  drawSong(now); drawLive(now); drawSparks(dt); drawFlash(now); drawHands(now); drawWheel(now);
+  if (R.rec){ compose(); const s = (now - R.t0)/1000, left = Math.max(0, Math.ceil(RP.len - s)); $('#rec span').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; if (s >= RP.len) recStop(); }
+  drawCountdown(now);
   if (now - hintAt > 300){ hintAt = now; hint(now); }
   requestAnimationFrame(frame);
 }
@@ -1190,7 +1352,8 @@ function hintOnce(t){ hintMsg = t; hintUntil = performance.now() + 2500; }
 function hint(now){
   const el = $('#hint'); if (S.mode === 'off') return; let t;
   const sg = S.song;
-  if (now < hintUntil) t = hintMsg;
+  if (DEMO.on) t = DEMO.cap;
+  else if (now < hintUntil) t = hintMsg;
   else if (S.wheel) t = `악기 바퀴: ${INST[S.wheel.cur].ko} · 손을 돌려 고르고 주먹을 쥐면 확정`;
   else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
   else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = '손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요';
@@ -1205,6 +1368,64 @@ function hint(now){
   else t = '양손 엄지·검지를 집고 벌리면 새 줄 · 줄 위에서 주먹을 쥐면 지우기';
   if (el.textContent !== t) el.textContent = t;
 }
+
+/* ---------- demo: virtual hands show every gesture before the camera is on ---------- */
+const DEMO = {on:false, t0:0, cap:'', prev:null}, DEMO_LEN = 21.6;
+const HAND = [[0,1],[-.35,.75],[-.6,.5],[-.75,.25],[-.85,.05],[-.3,0],[-.33,-.4],[-.35,-.65],[-.36,-.9],[-.05,0],[-.05,-.45],[-.05,-.75],[-.05,-1],[.18,0],[.19,-.4],[.2,-.65],[.21,-.9],[.4,.05],[.42,-.25],[.44,-.5],[.45,-.7]];
+function mkHand(cx, cy, s, pose, rot = 0, flip = 1){
+  const P = HAND.map(p => p.slice());
+  if (pose === 'pinch'){ P[4] = [-.45,-.35]; P[8] = [-.45,-.35]; P[7] = [-.42,-.5]; P[6] = [-.36,-.35]; P[3] = [-.6,-.1]; }
+  if (pose === 'fist' || pose === 'point'){ for (const [t, x] of [[12,-.05],[16,.2],[20,.42]]) P[t] = [x, .3]; for (const [t, x] of [[11,-.05],[15,.2],[19,.43]]) P[t] = [x, .15]; P[4] = [-.1, .25]; }
+  if (pose === 'fist'){ P[8] = [-.3, .3]; P[7] = [-.32, .15]; }
+  const c = Math.cos(rot), sn = Math.sin(rot);
+  return P.map(([x, y]) => { x *= flip; return {x: cx + (x*c - (y-1)*sn)*s, y: cy + s + (x*sn + (y-1)*c)*s}; });
+}
+function demoPose(t){
+  const s = Math.min(W, H)*.17, hs = [], E = u => u <= 0 ? 0 : u >= 1 ? 1 : u*u*(3 - 2*u), L = (a, b, u) => a + (b - a)*E(u);
+  const hand = (x, y, pose, rot = 0, flip = 1) => hs.push(mkHand(x*W, y*H, s, pose, rot, flip));
+  const point = (tx, ty) => hs.push(mkHand(tx*W + .36*s, ty*H + .9*s, s, 'point'));       // index tip at (tx, ty)
+  const palmAt = (x, y, pose) => hs.push(mkHand(x*W - .05*s, y*H - .21*s, s, pose));       // palm centre at (x, y)
+  const strum = (u, n, x0) => { const ph = (u*n) % 1, x = x0 + .12*(Math.floor(u*n) % 3);
+    if (ph < .4) point(x, L(.12, .86, ph/.4)); else point(L(x, .97, (ph - .4)/.15), L(.86, .12, (ph - .4)/.6)); };
+  let cap = '', face = null;
+  if (t < 1.2){ cap = '데모예요. 가상의 손이 연주법을 보여 드려요'; hand(.32, .6, 'open', 0, -1); hand(.68, .6, 'open'); }
+  else if (t < 3){ const u = (t - 1.2)/1.6; cap = '양손 엄지·검지를 집고 벌리면'; hand(L(.42, .12, u), L(.58, .64, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.58, .5, u), 'pinch'); }
+  else if (t < 3.6){ cap = '손을 놓으면 줄이 걸려요'; hand(.12, .64, 'pinch', 0, -1); hand(.88, .5, 'open'); }
+  else if (t < 5.4){ const u = (t - 3.6)/1.6; cap = '높이가 곧 음이에요. 위쪽일수록 높은 음'; hand(L(.42, .12, u), L(.34, .3, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.34, .38, u), 'pinch'); }
+  else if (t < 6){ cap = '줄 하나 더'; hand(.12, .3, 'pinch', 0, -1); hand(.88, .38, 'open'); }
+  else if (t < 8.6){ cap = '검지로 그으면 튕겨요. 세게 쓸면 번쩍'; strum((t - 6)/2.6, 3, .3); }
+  else if (t < 12){ const r = t < 9.6 ? 0 : t < 10.8 ? L(0, .95, (t - 9.6)/1.2) : .95;
+    cap = t < 9.6 ? '손바닥을 펴고 잠깐 멈추면 악기 바퀴' : t < 11.3 ? '손을 돌려 악기를 고르고' : '주먹을 쥐면 확정'; hand(.3, .42, t < 11.3 ? 'open' : 'fist', r, -1); }
+  else if (t < 14.4){ cap = `${INST[S.inst].ko}로 바뀌었어요`; strum((t - 12)/2.4, 3, .35); }
+  else if (t < 15.6){ cap = '줄 위에서 주먹을 쥐면 지워져요'; palmAt(.5, .57, t < 14.8 ? 'open' : 'fist'); }
+  else { const fy = .2; face = {x:.5*W, y:fy*H, w:Math.min(W, H)*.3, h:Math.min(W, H)*.32};
+    cap = '얼굴은 가면으로 가릴 수 있어요. 손으로 얼굴 앞을 스윽 쓸면 변검';
+    const sw = [[16.4, 1], [18.2, -1], [20, 1]].find(([a]) => t >= a - .5 && t < a + .7);
+    if (sw){ const [a, d] = sw, u = (t - a)/.28; palmAt(d > 0 ? L(.06, .94, u) : L(.94, .06, u), fy + .02, 'open'); } }
+  return {hands:hs, cap, face};
+}
+function demoTick(now){
+  const t = (now - DEMO.t0)/1000; if (t > DEMO_LEN){ demoEnd(); return; }
+  const p = demoPose(t); DEMO.cap = p.cap;
+  if (p.face){ F.mode = 'mask'; F.faces = [{...p.face, roll:0, src:{x:0, y:0, w:1, h:1}}]; F.seenAt = now; } else { F.mode = 'none'; F.faces = []; }
+  updateHands(p.hands, now);
+}
+function demoStart(){
+  audioInit(); closePops();
+  DEMO.prev = {inst:S.inst, scale:S.scale, fmode:F.mode, mask:F.mask, strings:S.strings, song:S.song};
+  S.mode = 'demo'; S.strings = []; S.song = null; S.hands = []; S.live = null; S.wheel = null; S.scale = 'penta'; setInst(0);
+  DEMO.on = true; DEMO.t0 = performance.now();
+  $('#sheet').hidden = true; $('#bar').hidden = true; $('#foot').hidden = false; document.querySelector('.acts').hidden = true; $('#demoStop').hidden = false; layoutLanes();
+}
+function demoEnd(){
+  if (!DEMO.on) return; DEMO.on = false;
+  S.hands = []; S.live = null; S.wheel = null; S.flash = null; F.faces = []; F.swap = null; F.trail = null;
+  S.mode = 'off'; const p = DEMO.prev; S.strings = p.strings; S.song = p.song; S.scale = p.scale; F.mode = p.fmode; F.mask = p.mask; setInst(p.inst);
+  document.querySelector('.acts').hidden = false; $('#demoStop').hidden = true; $('#foot').hidden = true; $('#sheet').hidden = false;
+  $('#startDemo').textContent = '데모 다시 보기';
+}
+$('#startDemo').addEventListener('click', demoStart);
+$('#demoStop').addEventListener('click', demoEnd);
 
 /* ---------- UI ---------- */
 function setInst(i){
@@ -1271,6 +1492,7 @@ $('#savesBtn').addEventListener('click', () => { closePops(); renderSaves(); $('
 $('#saveClose').addEventListener('click', () => { $('#saveSheet').hidden = true; });
 $('#scale').addEventListener('change', e => { S.scale = e.target.value; S.laneFlash = {}; previewInst(); autosave(); });
 $('#loop').addEventListener('click', loopBtn);
+$('#beatBtn').addEventListener('click', bkToggle);
 function undo(){ const s = [...S.strings].reverse().find(x => !x.dying); if (s) removeString(s, performance.now()); }
 $('#undo').addEventListener('click', undo);
 $('#clear').addEventListener('click', () => { const now = performance.now(); S.strings.forEach(s => removeString(s, now)); songStop(); });
@@ -1296,6 +1518,11 @@ async function start(withCam){
   } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
   if (S.mode === 'cam'){ const fp = store.get(KEY_FACE); if (fp && typeof fp === 'object'){ F.mask = MASKS[fp.mask] ? fp.mask : 0; setFace(fp.mode); } else setFace(fp || 'none'); }
   $('#sheet').hidden = true; $('#bar').hidden = false; $('#foot').hidden = false; layoutLanes();
+  if (SHARED){
+    history.replaceState(null, '', location.pathname + location.search);
+    const st = decodeShare(SHARED);
+    if (st && st.strings.length && restore(st, false)){ hintOnce('공유받은 줄 배치예요. 같은 배치로 쳐 보세요'); autosave(); }
+  }
   if (!S.strings.length){
     const cur = store.get(KEY_CUR);
     if (cur && cur.strings?.length && restore(cur, false)) hintOnce('지난번에 걸어 둔 줄을 불러왔어요'); else seedStrings();
@@ -1304,13 +1531,14 @@ async function start(withCam){
 }
 $('#startCam').addEventListener('click', () => start(true));
 $('#startTouch').addEventListener('click', () => start(false));
+if (SHARED) $('#status').textContent = '공유받은 줄 배치가 있어요. 시작하면 그 배치로 열려요.';
 if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext){ $('#startCam').disabled = true; $('#status').textContent = '이 브라우저(또는 http 주소)에서는 카메라를 쓸 수 없어요. https 주소로 열어 주세요.'; }
 
 addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, MASKS, INST, SONGS, SG, parseSong, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>
