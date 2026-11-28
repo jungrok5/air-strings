@@ -1359,36 +1359,40 @@ function vision(){
    back to running them itself. */
 const HAND_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const WORKER_SRC = `
-let hands = null, faces = null, nh = 2;
+let hands = null, faces = null, nh = 2, gpu = false;
 async function boot(V, HAND, FACE){
   const { FilesetResolver, HandLandmarker, FaceDetector } = await import(V + '/vision_bundle.mjs');
   const files = await FilesetResolver.forVisionTasks(V + '/wasm');
-  const make = async (T, o) => { try { return await T.createFromOptions(files, {...o, baseOptions:{...o.baseOptions, delegate:'GPU'}}); }
-    catch(e){ return await T.createFromOptions(files, {...o, baseOptions:{...o.baseOptions, delegate:'CPU'}}); } };
-  hands = await make(HandLandmarker, {baseOptions:{modelAssetPath:HAND}, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
-  self.postMessage({type:'hands'});
-  faces = await make(FaceDetector, {baseOptions:{modelAssetPath:FACE}, runningMode:'VIDEO', minDetectionConfidence:.4});
+  const make = async (T, o) => { try { return [await T.createFromOptions(files, {...o, baseOptions:{...o.baseOptions, delegate:'GPU'}}), true]; }
+    catch(e){ return [await T.createFromOptions(files, {...o, baseOptions:{...o.baseOptions, delegate:'CPU'}}), false]; } };
+  [hands, gpu] = await make(HandLandmarker, {baseOptions:{modelAssetPath:HAND}, runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
+  self.postMessage({type:'hands', gpu});
+  [faces] = await make(FaceDetector, {baseOptions:{modelAssetPath:FACE}, runningMode:'VIDEO', minDetectionConfidence:.4});
   self.postMessage({type:'faces'});
 }
 self.onmessage = async ({data:m}) => {
   if (m.type === 'init'){ try { await boot(m.V, m.HAND, m.FACE); } catch(e){ self.postMessage({type:'error', msg:String(e && e.message || e)}); } return; }
   if (m.type !== 'frame') return;
-  const out = {type:'res', w:m.bmp.width, h:m.bmp.height, hands:null, faces:null};
-  try {
-    if (hands){ if (m.nh !== nh){ nh = m.nh; await hands.setOptions({numHands:nh}); } out.hands = hands.detectForVideo(m.bmp, m.t).landmarks; }
-    if (m.face && faces) out.faces = faces.detectForVideo(m.bmp, m.t).detections.map(d => ({b:d.boundingBox, k:d.keypoints}));
-  } catch(e){ out.err = String(e && e.message || e); }
-  m.bmp.close(); self.postMessage(out);
+  // hands go back the moment they are ready; the face pass (when asked for) follows in its own message
+  const w = m.bmp.width, h = m.bmp.height, more = !!(m.face && faces), t0 = performance.now(); let lm = null, err = '';
+  try { if (hands){ if (m.nh !== nh){ nh = m.nh; await hands.setOptions({numHands:nh}); } lm = hands.detectForVideo(m.bmp, m.t).landmarks; } } catch(e){ err = String(e && e.message || e); }
+  self.postMessage({type:'hres', w, h, hands:lm, ms:performance.now() - t0, more, err});
+  if (more){ let fl = null; try { fl = faces.detectForVideo(m.bmp, m.t).detections.map(d => ({b:d.boundingBox, k:d.keypoints})); } catch(e){} self.postMessage({type:'fres', w, h, faces:fl}); }
+  m.bmp.close();
 };`;
-const TW = {w:null, on:false, ready:false, faceReady:false, failed:false, busy:false, sentAt:0, resize:true};
+const TW = {w:null, on:false, ready:false, faceReady:false, failed:false, busy:false, sentAt:0, resize:true, gpu:false, ms:0, rt:0, n:0, bmp:0};
+// ?track=main or ?track=worker pins the choice; otherwise the worker is tried and dropped if it is slow here
+const TRACK = new URLSearchParams(location.search).get('track'), DEBUG = /[?&]debug\b/.test(location.search);
+const MAIN = {gpu:false, ms:0};
 function trackerStart(){
   try { TW.w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:'text/javascript'}))); } catch(e){ return false; }
   TW.on = true;
   TW.w.onmessage = ({data:m}) => {
-    if (m.type === 'hands') TW.ready = true;
+    if (m.type === 'hands'){ TW.ready = true; TW.gpu = !!m.gpu; }
     else if (m.type === 'faces'){ TW.faceReady = true; if (!F.det) F.det = {worker:true}; }
     else if (m.type === 'error') TW.failed = true;
-    else if (m.type === 'res') onTrack(m);
+    else if (m.type === 'hres') onHands(m);
+    else if (m.type === 'fres') onFaces(m);
   };
   TW.w.onerror = () => { TW.failed = true; };
   TW.w.postMessage({type:'init', V, HAND:HAND_URL, FACE:FACE_URL});
@@ -1396,20 +1400,32 @@ function trackerStart(){
 }
 const tracking = () => !!(TW.ready || landmarker);
 async function sendFrame(now){
-  TW.busy = true; TW.sentAt = now; S.lastVideoTime = video.currentTime;
+  TW.busy = true; TW.sentAt = now; S.lastVideoTime = video.currentTime; const b0 = performance.now();
   const vw = video.videoWidth, vh = video.videoHeight, k = Math.min(1, 640/Math.max(vw, vh));
   const face = TW.faceReady && now - F.at > (masky(F.mode) ? 80 : 500); if (face) F.at = now;
   try {
     let bmp;
     if (TW.resize && k < 1){ try { bmp = await createImageBitmap(video, {resizeWidth:Math.round(vw*k), resizeHeight:Math.round(vh*k), resizeQuality:'low'}); } catch(e){ TW.resize = false; } }
     if (!bmp) bmp = await createImageBitmap(video);
+    TW.bmp += (performance.now() - b0 - TW.bmp)*.1;
     TW.w.postMessage({type:'frame', bmp, t:now, nh:HN.n, face}, [bmp]);
   } catch(e){ TW.busy = false; }
 }
-function onTrack(m){
+function onHands(m){
+  const now = performance.now(); TW.busy = m.more; TW.n++;
+  TW.ms += (m.ms - TW.ms)*.1; TW.rt += (now - TW.sentAt - TW.rt)*.1;
+  // the worker had to fall back to the CPU, or answers slowly on this machine: run the models on the page instead
+  if (!TRACK && TW.n === 25 && (!TW.gpu || TW.rt > 70)) { trackOnPage(); return; }
+  if (S.mode === 'cam' && m.hands && !S.fakeMode) updateHands(m.hands.map(mapLm), now);   // test hands replace tracked ones; faces still count
+}
+async function trackOnPage(){
+  if (!TW.on) return;
+  TW.w.terminate(); TW.on = false; TW.ready = TW.faceReady = TW.busy = false; if (F.det && F.det.worker) F.det = null;
+  try { await loadHands(); loadFace(); } catch(e){}
+}
+function onFaces(m){
   TW.busy = false;
   const now = performance.now(); if (S.mode !== 'cam') return;
-  if (m.hands && !S.fakeMode) updateHands(m.hands.map(mapLm), now);   // test hands replace tracked ones; faces still count
   if (m.faces){
     const sc = (video.videoWidth || m.w)/m.w;   // boxes come in the downscaled frame's pixels
     const dets = m.faces.map(d => ({boundingBox:{originX:d.b.originX*sc, originY:d.b.originY*sc, width:d.b.width*sc, height:d.b.height*sc}, keypoints:d.k}));
@@ -1420,8 +1436,8 @@ async function loadHands(){
   const {mod:{HandLandmarker}, files} = await vision();
   const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d},
     runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
-  try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
-  catch(e){ landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
+  try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); MAIN.gpu = true; }
+  catch(e){ landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); MAIN.gpu = false; }
 }
 async function openCam(facing){
   if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
@@ -1840,7 +1856,7 @@ function frame(now){
   if (doFace){ F.at = now; F.turn = 'hand'; try { const dets = F.det.detectForVideo(video, now).detections || []; if (masky(F.mode)) faceUpdate(dets, now); handsWanted(dets.length, now); } catch(e){} }
   else if (handDue){
     S.lastVideoTime = video.currentTime; F.turn = 'face';
-    try { const r = landmarker.detectForVideo(video, now); updateHands((r.landmarks || []).map(mapLm), now); } catch(e){}
+    try { const t0 = performance.now(), r = landmarker.detectForVideo(video, now); MAIN.ms += (performance.now() - t0 - MAIN.ms)*.1; updateHands((r.landmarks || []).map(mapLm), now); } catch(e){}
   }
   if (!handDue && S.mode === 'cam' && !S.fakeMode && now - S.handsAt > (TW.on ? 600 : 300) && S.hands.length) updateHands([], now);
   if (F.fake) faceUpdate(F.fake, now);
@@ -1858,6 +1874,11 @@ function frame(now){
   if (R.rec){ compose(); const s = (now - R.t0)/1000, left = Math.max(0, Math.ceil(RP.len - s)), lb = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
     if (lb !== recLabel){ recLabel = lb; $('#rec span').textContent = lb; } if (s >= RP.len) recStop(); }
   drawCountdown(now); drawGrab(now);
+  if (DEBUG && S.mode === 'cam'){
+    const t = TW.on ? `worker ${TW.gpu ? 'GPU' : 'CPU'} · 손 ${TW.ms.toFixed(0)}ms · 왕복 ${TW.rt.toFixed(0)}ms · 프레임 준비 ${TW.bmp.toFixed(0)}ms` : `page ${MAIN.gpu ? 'GPU' : 'CPU'} · 손 ${MAIN.ms.toFixed(0)}ms`;
+    g.font = '600 12px "IBM Plex Sans KR",sans-serif'; g.textBaseline = 'top'; const line = `${t} · ${(1000/Math.max(1, Q.ema)).toFixed(0)}fps · 해상도 ${Q.dpr}x · 손 ${S.hands.length}/${HN.n}`;
+    g.fillStyle = 'rgba(7,8,13,.75)'; g.fillRect(padL, barPadTop + 58, g.measureText(line).width + 12, 20); g.fillStyle = '#7cf0c9'; g.fillText(line, padL + 6, barPadTop + 62);
+  }
   if (A.ctx && A.ctx.state === 'running' && !BK.on && !R.rec && !R.cd && now - (A.lastSound || now) > 60000 && !S.strings.some(s => s.bowV)) releaseAudio(false);
   if (now - hintAt > 300){ hintAt = now; hint(now); }
   requestAnimationFrame(frame);
@@ -2030,7 +2051,7 @@ async function start(withCam){
     try {
       st.textContent = '카메라를 여는 중…'; await openCam('user');
       st.textContent = '손 추적 모델을 불러오는 중… (약 8MB)';
-      if (trackerStart()){ const t0 = performance.now(); while (!TW.ready && !TW.failed && performance.now() - t0 < 30000) await new Promise(r => setTimeout(r, 100)); }
+      if (TRACK !== 'main' && trackerStart()){ const t0 = performance.now(); while (!TW.ready && !TW.failed && performance.now() - t0 < 30000) await new Promise(r => setTimeout(r, 100)); }
       if (!TW.ready){ if (TW.w) TW.w.terminate(); TW.on = false; await loadHands(); }
       S.mode = 'cam';
     } catch(e){
@@ -2060,7 +2081,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, HN, TW, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, HN, TW, MAIN, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 <!-- Cloudflare Web Analytics: no cookies, counts visits only; loaded on the public address alone, so local runs and tests are not counted (the site token is public by design) -->
