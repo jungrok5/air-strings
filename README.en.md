@@ -17,6 +17,7 @@ Try it: **https://jungrok5.github.io/air-strings/**
 | Hold an open palm still for 0.6 s, then turn your hand | The instrument wheel turns; make a fist to confirm |
 | Pinch a string's end (or middle) with one hand and move it | That end (or the whole string) follows; drop it on the bin at the top to delete it |
 | Make a fist over a string | Delete that string |
+| (Pads on) hit a pad at the edge of the screen with a hand or finger | A drum or chord sounds |
 | (Wearing a mask) sweep a hand across your face | Face-changing: the next mask |
 | Touch the screen with two fingers / swipe with one | String a new string / pluck by touch |
 | Drag a string's end / press and hold a string, then drag | Move an end / move the whole string by touch (the bin deletes) |
@@ -24,6 +25,7 @@ Try it: **https://jungrok5.github.io/air-strings/**
 
 - Eight instruments: harp, gayageum (with its vibrato), kalimba, marimba, glass bell, synth, cello (bowed) and drums (kick, tom, snare, clap and hi-hat by height). Each string keeps the instrument it was hung with, so instruments can be mixed.
 - Scales: pentatonic, pyeongjo, gyemyeonjo (Korean modes), major, blues. No string ever plays a note outside the scale.
+- Pads: turn them on from the square button at the top right and drum spots appear around the edge of the screen. A fingertip entering one fast hits it (resting a hand inside does not); by touch, tap, or slide across pads to roll them. Each pad plays a kick, snare, hi-hat, tom, clap or crash, or a C, G, Am, F, Dm or Em chord in the chosen instrument. "Arrange pads" lets you drag them, resize them by the corner dot, tap to choose the sound, drop them on the bin, or add more. One person can play the pads around the edge while another plays the strings in the middle (up to four hands are tracked). Pad layouts go into saves and challenge links too.
 - Loop: tap once to record, again to loop it; plucks during playback are overdubbed.
 - Cello (bowed): cello strings are not plucked but rubbed; rubbing speed is loudness, and rubbing along a slanted string glides the pitch.
 - Play-along songs: only the notes a song needs hang as steps, and the next one lights up. Fourteen public-domain tunes are included: Twinkle Twinkle Little Star, Mary Had a Little Lamb, Hänschen klein, Ode to Joy, Happy Birthday, Jingle Bells, Silent Night, Oh My Darling Clementine, London Bridge, Row Row Row Your Boat, Amazing Grace, When the Saints Go Marching In, Für Elise and the Fifth Symphony.

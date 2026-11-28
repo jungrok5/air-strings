@@ -56,6 +56,13 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .pop button[aria-current=true]{background:rgba(255,255,255,.1)}
 .pop small{display:block;padding:4px 14px 6px;color:var(--dim);font-size:13px}
 #menu{top:calc(env(safe-area-inset-top,0px) + 62px);left:max(12px,env(safe-area-inset-left,0px))}
+#layoutMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(250px,calc(100% - 24px))}
+#padMenu{top:50%;left:50%;transform:translate(-50%,-50%);width:min(330px,calc(100% - 24px))}
+#padMenu .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+#padMenu .seg button{font-size:14px}
+#padMenu .seg button i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+#editBar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+#editBar .pill.p{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 #camMenu{top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right,0px));width:min(260px,calc(100% - 24px))}
 #faceList{display:grid;gap:2px}
 #recMenu{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 24px))}
@@ -127,12 +134,23 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
       <option value="blues">블루스</option>
     </select>
     <div class="sp"></div>
-    <button class="ib" id="undo" aria-label="마지막 줄 지우기"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button class="ib" id="clear" aria-label="모든 줄 지우기"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    <button class="ib" id="layoutBtn" aria-label="줄과 패드" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7"/></svg></button>
     <button class="ib" id="camBtn" aria-label="카메라와 얼굴 가리기" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M8.5 9.5h.01M15.5 9.5h.01M9 14c1.8 1.4 4.2 1.4 6 0"/><path d="M5 20h14"/></svg></button>
   </div>
   <div id="menu" class="pop" hidden></div>
   <div id="songMenu" class="pop" hidden></div>
+  <div id="layoutMenu" class="pop" hidden>
+    <small>패드는 화면 가장자리의 드럼 자리예요. 한 사람은 패드, 한 사람은 줄을 쳐도 돼요</small>
+    <button id="padToggle">패드 켜기</button>
+    <button id="padEdit">패드 배치 편집</button>
+    <button id="undo">마지막 줄 지우기</button>
+    <button id="clear">모든 줄 지우기</button>
+  </div>
+  <div id="padMenu" class="pop" hidden>
+    <small>이 패드의 소리 (화음은 지금 고른 악기로 울려요)</small>
+    <div class="seg" id="padSounds"></div>
+    <button id="padDel">이 패드 지우기</button>
+  </div>
   <div id="recMenu" class="pop" hidden>
     <small>녹화 설정 · 쇼츠·릴스용</small>
     <div class="seg" id="recLen"><button data-l="15">15초</button><button data-l="30">30초</button><button data-l="60">60초</button><button data-l="90">90초</button></div>
@@ -156,6 +174,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
       <button class="pill" id="savesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>저장</span></button>
     </div>
     <button class="pill" id="demoStop" hidden>데모 끝내기</button>
+    <div id="editBar" hidden><button class="pill" id="padAdd">+ 패드</button><button class="pill" id="padReset">기본 배치</button><button class="pill p" id="padDone">편집 끝</button></div>
   </div>
 
   <div id="sheet" class="sheet">
@@ -168,6 +187,7 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
         <li><svg viewBox="0 0 44 44"><path d="M4 8h36M4 18h36M4 28h36M4 38h36" stroke="#f4f1ea" stroke-opacity=".3" stroke-width="2"/><path d="M8 38 36 8" stroke="#5eead4" stroke-width="3"/></svg><div><b>높이가 곧 음</b>위로 갈수록 높은 음. 비스듬한 줄은 튕기는 자리마다 음이 달라요</div></li>
         <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="15" stroke="#f4f1ea" stroke-opacity=".35" stroke-width="2"/><path d="M22 7a15 15 0 0 1 14 10" stroke="#ff5ec4" stroke-width="3"/><path d="M33 12l3 5 5-2" stroke="#ff5ec4" stroke-width="2"/></svg><div><b>악기 바퀴</b>손바닥을 펴고 잠깐 멈췄다가 손을 돌려요. 주먹을 쥐면 확정</div></li>
         <li><svg viewBox="0 0 44 44"><path d="M4 22c6-5 10 5 16 0s10-5 16 0" stroke="#b98cff" stroke-width="3"/><path d="M10 34 34 10" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>첼로는 활로</b>첼로 줄은 손끝으로 문지르면 길게 울려요</div></li>
+        <li><svg viewBox="0 0 44 44"><path d="M4 22h36" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><rect x="14" y="12" width="16" height="18" rx="6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>패드</b>오른쪽 위 네모 버튼에서 켜면 화면 가장자리에 드럼 자리가 생겨요. 손이나 손가락으로 치고, 배치도 바꿀 수 있어요</div></li>
         <li><svg viewBox="0 0 44 44"><path d="M4 22h36" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><rect x="14" y="12" width="16" height="18" rx="6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>옮기기·지우기</b>줄 끝이나 가운데를 집어서 옮겨요. 위쪽 휴지통에 놓거나 줄 위에서 주먹을 쥐면 지워져요</div></li>
       </ul>
       <div class="go">
@@ -238,7 +258,7 @@ const INST = [
 const SCALES = {penta:[0,2,4,7,9], pyeong:[0,2,5,7,9], gyemyeon:[0,3,5,7,10], major:[0,2,4,5,7,9,11], blues:[0,3,5,6,7,10]};
 const SOL = ['도','레♭','레','미♭','미','파','솔♭','솔','라♭','라','시♭','시'];
 const LET = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
-const DRUMS = ['킥','탐','스네어','클랩','하이햇'];
+const DRUMS = ['킥','탐','스네어','클랩','하이햇'], DRUM_NAMES = [...DRUMS, '크래시'];
 const ROOT = 48;
 let TOP = .07, BOT = .94; // the note lanes live between the top bar and the bottom buttons (set in layoutLanes)
 const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -386,7 +406,7 @@ function parseSong(text){
   return {notes: f.notes, bad: r.bad.slice(0, 8), fmt: label, title: r.title || '', shift: f.shift, folded: f.folded};
 }
 
-const S = {strings:[], inst:0, scale:'penta', mirror:true, hands:[], live:null, liveLostAt:0, wheel:null, song:null,
+const S = {pads:[], padsOn:false, padEdit:false, pid:0, padDrag:null, strings:[], inst:0, scale:'penta', mirror:true, hands:[], live:null, liveLostAt:0, wheel:null, song:null,
   sparks:[], laneFlash:{}, contacts:[], mode:'off', facing:'user', fake:null, fakeMode:false, sid:0, hid:0, lastVideoTime:-1, handsAt:0};
 
 function laneCount(){ return SCALES[S.scale].length*2 + 1; }
@@ -448,12 +468,13 @@ function genSynth(f, sr){
   return o;
 }
 function genDrum(k, sr){
-  const n = .6*sr|0, o = new Float32Array(n); let ph = 0, prev = 0, prev2 = 0, lp = 0;
+  const n = (k === 5 ? 1.8 : .6)*sr|0, o = new Float32Array(n); let ph = 0, prev = 0, prev2 = 0, lp = 0;
   for (let i=0;i<n;i++){ const t = i/sr, r = Math.random()*2-1, hp = r - prev; prev = r; const hp2 = hp - prev2; prev2 = hp;
     if (k === 0){ ph += TAU*(44 + 110*Math.exp(-t/.045))/sr; o[i] = Math.sin(ph)*Math.exp(-t/.32) + (t<.004 ? r*.4 : 0); }
     else if (k === 1){ ph += TAU*(105 + 70*Math.exp(-t/.07))/sr; o[i] = Math.sin(ph)*Math.exp(-t/.26) + r*.08*Math.exp(-t/.03); }
     else if (k === 2){ o[i] = hp*.55*Math.exp(-t/.14) + Math.sin(TAU*190*t)*.5*Math.exp(-t/.07); }
     else if (k === 3){ lp += (hp - lp)*.35; let e = 0; for (let b=0;b<3;b++){ const tb = t - b*.011; if (tb >= 0) e += Math.exp(-tb/.007); } if (t > .033) e += .7*Math.exp(-(t-.033)/.13); o[i] = lp*e; }
+    else if (k === 5){ o[i] = (hp2*.42 + .16*Math.sin(TAU*3150*t + 2.6*Math.sin(TAU*4270*t)))*Math.exp(-t/.75)*Math.min(1, t/.002); }
     else { o[i] = hp2*.5*Math.exp(-t/.04); } }
   return o;
 }
@@ -511,7 +532,7 @@ function play(inst, nt, vel, xf, str){
 const MI = {on:false, t0:0, ev:[]};
 function midiLog(e, at){ if (!MI.on || !A.ctx) return; MI.ev.push({...e, t:(at ?? A.ctx.currentTime) - MI.t0}); }
 function bowSegEnd(s){ const g0 = s.bowSeg; s.bowSeg = null; if (!g0 || !MI.on) return; MI.ev.push({inst:s.inst, midi:g0.midi, vel:g0.vel, t:g0.t0 - MI.t0, dur:Math.max(.05, A.ctx.currentTime - g0.t0)}); }
-const GM = [46, 107, 108, 12, 8, 81, 42], GM_DRUM = [36, 45, 38, 39, 42];
+const GM = [46, 107, 108, 12, 8, 81, 42], GM_DRUM = [36, 45, 38, 39, 42, 49];
 function midiBytes(evs){
   const TPS = 960, tracks = new Map(); // 480 ticks a beat at 120 bpm
   const add = (ch, prog, note, vel, t, dur) => { if (!tracks.has(ch)) tracks.set(ch, {prog, notes:[]});
@@ -670,6 +691,81 @@ function bowTick(now, dt){
   }
 }
 
+/* ---------- pads: drum spots around the edge of the screen, hit by a hand or a finger ---------- */
+const PAD_SOUNDS = [['d0','킥'],['d2','스네어'],['d4','하이햇'],['d1','탐'],['d3','클랩'],['d5','크래시'],['cC','C 화음'],['cG','G 화음'],['cAm','Am 화음'],['cF','F 화음'],['cDm','Dm 화음'],['cEm','Em 화음']];
+const CHORDS = {C:[60,64,67], G:[55,59,62], Am:[57,60,64], F:[53,57,60], Dm:[50,53,57], Em:[52,55,59]};
+const DRUM_COLOR = ['#ff6b6b', '#ffb347', '#5eead4', '#8ecbff', '#ff5ec4', '#ffe066'];
+const padInst = i => INST[i] && INST[i].gen !== 'drum' && !INST[i].bow ? i : 0;
+const padColor = p => p.s[0] === 'd' ? DRUM_COLOR[+p.s.slice(1)] : INST[padInst(p.inst)].color;
+const padName = p => p.s[0] === 'd' ? DRUM_NAMES[+p.s.slice(1)] : p.s.slice(1);
+function defaultPads(){
+  const t = TOP + .01, b = BOT - .13, L = H >= W
+    ? [[.02, t, .3, .11, 'd5'], [.35, t, .3, .08, 'd4'], [.68, t, .3, .11, 'd1'], [0, .42, .16, .15, 'd2'], [.84, .42, .16, .15, 'd3'], [.02, b, .3, .12, 'd0'], [.68, b, .3, .12, 'd0']]
+    : [[.02, t, .2, .16, 'd5'], [.4, t, .2, .12, 'd4'], [.78, t, .2, .16, 'd1'], [0, .4, .12, .22, 'd2'], [.88, .4, .12, .22, 'd3'], [.02, b - .04, .2, .16, 'd0'], [.78, b - .04, .2, .16, 'd0']];
+  return L.map(([x, y, w, h, sd]) => ({id:++S.pid, x, y, w, h, s:sd, inst:0}));
+}
+const padRect = p => ({x:p.x*W, y:p.y*H, w:p.w*W, h:p.h*H});
+// keep every pad inside the play band (between the top bar and the buttons) and big enough for a fingertip, whatever the screen shape
+function fitPads(){
+  if (!W || !H) return; const top = TOP, bot = BOT;
+  for (const p of S.pads){ p.w = Math.min(1, Math.max(p.w, 48/W)); p.h = Math.min(bot - top, Math.max(p.h, 44/H));
+    p.x = Math.min(1 - p.w, Math.max(0, p.x)); p.y = Math.min(bot - p.h, Math.max(top, p.y)); }
+}
+function inPad(pt, p){ const r = padRect(p); return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h; }
+function padAt(pt){ for (let i = S.pads.length - 1; i >= 0; i--) if (inPad(pt, S.pads[i])) return S.pads[i]; return null; }
+function hitPad(p, vel, now, fromLoop){
+  if (now - (p.hitAt || 0) < 90) return; p.hitAt = now; p.vel = vel;
+  const r = padRect(p), cx = r.x + r.w/2, cy = r.y + r.h/2, xf = cx/W, c = padColor(p);
+  if (p.s[0] === 'd'){ if (wake()){ const k = +p.s.slice(1), src = A.ctx.createBufferSource(), gn = A.ctx.createGain();
+      src.buffer = drumBuf(k); gn.gain.value = .25 + .75*vel; src.connect(gn); out(gn, xf); src.start(); midiLog({kit:true, drum:k, vel}); } }
+  else { const inst = padInst(p.inst); for (const m of CHORDS[p.s.slice(1)]) play(inst, {lane:0, base:m}, vel*.7, xf); }
+  const n = S.sparks.length > 300 ? 6 : 16;
+  for (let i=0;i<n;i++){ const a = Math.random()*TAU, sp = 80 + Math.random()*240*vel; S.sparks.push({x:cx + Math.cos(a)*r.w*.3, y:cy + Math.sin(a)*r.h*.3, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, color:c}); }
+  if (!fromLoop) loopRecord({pad:p.id, vel, x:xf, y:cy/H});
+}
+// a fingertip (or thumb) entering a pad fast enough hits it; resting inside it does not
+function padSweep(a, b, dt, now){
+  const sp = D(a, b)/Math.max(dt, .008); if (sp < Math.min(W, H)*.6) return;
+  for (const p of S.pads){ if (inPad(a, p)) continue;
+    let hit = inPad(b, p); for (let k=1;k<6 && !hit;k++) hit = inPad({x:a.x + (b.x - a.x)*k/6, y:a.y + (b.y - a.y)*k/6}, p);
+    if (hit) hitPad(p, Math.max(.25, Math.min(1, sp/(Math.min(W, H)*3))), now); }
+}
+const rrect = (r, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(r.x, r.y, r.w, r.h, rad); else g.rect(r.x, r.y, r.w, r.h); };
+function drawPad(p, now){
+  const r = padRect(p), c = padColor(p), f = p.hitAt ? Math.max(0, 1 - (now - p.hitAt)/280) : 0, rad = Math.min(16, r.w/4, r.h/4), edit = S.padEdit;
+  g.fillStyle = rgba(c, .1 + .42*f*(p.vel || 1)); rrect(r, rad); g.fill();
+  g.strokeStyle = rgba(c, .5 + .5*f); g.lineWidth = 2 + 2*f; if (edit) g.setLineDash([7, 5]); rrect(r, rad); g.stroke(); g.setLineDash([]);
+  if (f > 0){ const k = (1 - f)*16; g.strokeStyle = rgba(c, .6*f); g.lineWidth = 2; rrect({x:r.x - k, y:r.y - k, w:r.w + 2*k, h:r.h + 2*k}, rad + k); g.stroke(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; const two = p.s[0] === 'c' && r.h > 46;
+  g.font = `600 ${Math.max(12, Math.min(16, r.h*.28))}px "IBM Plex Sans KR",sans-serif`; g.fillStyle = `rgba(255,255,255,${.78 + .22*f})`; g.fillText(padName(p), r.x + r.w/2, r.y + r.h/2 - (two ? 8 : 0));
+  if (two){ g.font = '400 11px "IBM Plex Sans KR",sans-serif'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(INST[padInst(p.inst)].ko, r.x + r.w/2, r.y + r.h/2 + 10); }
+  g.textAlign = 'left';
+  if (edit){ g.fillStyle = c; g.beginPath(); g.arc(r.x + r.w, r.y + r.h, 8, 0, TAU); g.fill(); g.strokeStyle = '#0b0b10'; g.lineWidth = 2; g.beginPath(); g.moveTo(r.x + r.w - 3, r.y + r.h + 3); g.lineTo(r.x + r.w + 3, r.y + r.h - 3); g.stroke(); }
+}
+const padLive = (p, now) => p.hitAt && now - p.hitAt < 280;
+function padUI(){
+  $('#padToggle').textContent = S.padsOn ? '패드 끄기' : '패드 켜기';
+  const ed = S.padEdit; $('#editBar').hidden = !ed; document.querySelector('.acts').hidden = ed || DEMO.on;
+}
+function padsToggle(on){ S.padsOn = on ?? !S.padsOn; if (S.padsOn && !S.pads.length) S.pads = defaultPads(); if (!S.padsOn) S.padEdit = false; padUI(); autosave();
+  hintOnce(S.padsOn ? '가장자리 패드를 손이나 손가락으로 쳐 보세요. 가운데 줄은 그대로예요' : '패드를 껐어요'); }
+function padEditToggle(on){ S.padEdit = on ?? !S.padEdit; if (S.padEdit){ if (!S.padsOn) padsToggle(true); } padUI(); autosave(); }
+function openPadMenu(p){
+  S.padSel = p.id; const box = $('#padSounds'); box.textContent = '';
+  for (const [code, name] of PAD_SOUNDS){ const b = document.createElement('button'), i = document.createElement('i');
+    i.style.setProperty('--c', code[0] === 'd' ? DRUM_COLOR[+code.slice(1)] : INST[padInst(S.inst)].color); b.append(i, document.createTextNode(name));
+    b.dataset.s = code; b.setAttribute('aria-pressed', String(code === p.s)); box.append(b); }
+  closePops(); $('#padMenu').hidden = false;
+}
+$('#padSounds').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = S.pads.find(x => x.id === S.padSel); if (!p) return;
+  p.s = b.dataset.s; if (p.s[0] === 'c') p.inst = padInst(S.inst); $('#padMenu').hidden = true; p.hitAt = 0; hitPad(p, .7, performance.now(), true); autosave(); });
+$('#padDel').addEventListener('click', () => { S.pads = S.pads.filter(x => x.id !== S.padSel); $('#padMenu').hidden = true; autosave(); });
+$('#padToggle').addEventListener('click', () => { closePops(); padsToggle(); });
+$('#padEdit').addEventListener('click', () => { closePops(); padEditToggle(true); });
+$('#padDone').addEventListener('click', () => padEditToggle(false));
+$('#padAdd').addEventListener('click', () => { S.pads.push({id:++S.pid, x:.4, y:.45, w:.2, h:.1, s:'d2', inst:0}); autosave(); });
+$('#padReset').addEventListener('click', () => { S.pads = defaultPads(); autosave(); });
+
 /* ---------- songs: steps of fixed-note strings, the next one lights up ---------- */
 function songStart(k){
   const song = SG(k), now = performance.now(); if (!song) return;
@@ -711,6 +807,7 @@ function loopTick(now){
   for (const e of LP.ev){
     const hit = pos >= last ? (e.at > last && e.at <= pos) : (e.at > last || e.at <= pos);
     if (!hit) continue; if (e.skip){ e.skip = 0; continue; }
+    if (e.pad != null){ const pd = S.pads.find(x => x.id === e.pad); if (pd && S.padsOn){ pd.hitAt = 0; hitPad(pd, e.vel*.9, now, true); } continue; }
     const s = S.strings.find(x => x.id === e.sid && !x.dying);
     play(e.inst, {lane:e.lane, base:e.base}, e.vel*.9, e.x, s); S.laneFlash[e.lane] = now;
     if (s){ excite(s, e.t, e.vel, now); spark({x:e.x*W, y:e.y*H}, s, e.vel*.7); }
@@ -734,10 +831,11 @@ const KEY_CUR = 'airstrings.current', KEY_SAVES = 'airstrings.saves';
 const store = {get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }};
 function snapshot(){
-  const live = S.strings.filter(s => !s.dying), idx = new Map(live.map((s, i) => [s.id, i]));
+  const live = S.strings.filter(s => !s.dying), idx = new Map(live.map((s, i) => [s.id, i])), pidx = new Map(S.pads.map((p, i) => [p.id, i]));
   return {v:1, scale:S.scale, inst:S.inst, song:S.song && !S.song.done ? S.song.k : null,
     strings: live.map(s => ({a:s.a, b:s.b, inst:s.inst, ...(s.note != null ? {note:s.note} : {})})),
-    loop: LP.state === 'play' ? {len:LP.len, ev:LP.ev.filter(e => idx.has(e.sid)).map(({sid, skip, ...e}) => ({...e, si:idx.get(sid)}))} : null};
+    padsOn:S.padsOn, pads:S.pads.map(({x, y, w, h, s:sd, inst}) => ({x, y, w, h, s:sd, inst})),
+    loop: LP.state === 'play' ? {len:LP.len, ev:LP.ev.filter(e => e.pad != null ? pidx.has(e.pad) : idx.has(e.sid)).map(({sid, pad, skip, ...e}) => pad != null ? {...e, pi:pidx.get(pad)} : {...e, si:idx.get(sid)})} : null};
 }
 function restore(st, withLoop){
   if (!st || !Array.isArray(st.strings)) return false;
@@ -746,8 +844,14 @@ function restore(st, withLoop){
   if (SCALES[st.scale]){ S.scale = st.scale; $('#scale').value = st.scale; }
   if (INST[st.inst]) setInst(st.inst);
   const ids = st.strings.map((s, i) => INST[s.inst] ? addString(px(s.a), px(s.b), s.inst, {note:s.note, born:now + i*40, quiet:true}).id : null);
+  if (Array.isArray(st.pads)){
+    const ok = new Set(PAD_SOUNDS.map(x => x[0])), n01 = v => typeof v === 'number' && isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
+    S.pads = st.pads.filter(p => p && ok.has(p.s)).slice(0, 40).map(p => ({id:++S.pid, x:n01(p.x), y:n01(p.y), w:Math.max(.05, n01(p.w)), h:Math.max(.04, n01(p.h)), s:p.s, inst:padInst(p.inst)}));
+    S.padsOn = !!st.padsOn && S.pads.length > 0; S.padEdit = false; fitPads(); padUI();
+  }
+  const pids = S.pads.map(p => p.id);
   LP.state = 'off'; LP.ev = [];
-  if (withLoop && st.loop && st.loop.ev?.length){ LP.len = st.loop.len; LP.ev = st.loop.ev.map(({si, ...e}) => ({...e, sid:ids[si]})); LP.state = 'play'; LP.t0 = now/1000; LP.last = 0; }
+  if (withLoop && st.loop && st.loop.ev?.length){ LP.len = st.loop.len; LP.ev = st.loop.ev.map(({si, pi, ...e}) => pi != null ? {...e, pad:pids[pi]} : {...e, sid:ids[si]}); LP.state = 'play'; LP.t0 = now/1000; LP.last = 0; }
   if (st.song != null && SG(st.song)){ S.song = {k:st.song, i:0, done:false, at:now}; $('#songBtn').classList.add('on'); }
   loopUI(); return true;
 }
@@ -762,7 +866,7 @@ function renderSaves(){
   list.forEach((it, i) => {
     const li = document.createElement('li'), info = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
     b.textContent = it.name;
-    const d = new Date(it.at); sp.textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · 줄 ${it.state.strings.length}개${it.state.loop ? ' · 루프' : ''}`;
+    const d = new Date(it.at); sp.textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · 줄 ${it.state.strings.length}개${it.state.padsOn ? ` · 패드 ${it.state.pads.length}개` : ''}${it.state.loop ? ' · 루프' : ''}`;
     info.append(b, sp);
     const load = document.createElement('button'); load.textContent = '불러오기';
     load.onclick = () => { restore(it.state, true); autosave(); $('#saveSheet').hidden = true; };
@@ -786,6 +890,7 @@ const b64d = x => new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g, 
 function shareCode(){
   const st = snapshot(), r3 = v => Math.round(v*1000)/1000;
   const o = {v:1, sc:st.scale, in:st.inst, st:st.strings.slice(0, 60).map(x => [r3(x.a.x), r3(x.a.y), r3(x.b.x), r3(x.b.y), x.inst, x.note ?? -1])};
+  if (S.padsOn && S.pads.length) o.pa = S.pads.slice(0, 40).map(p => [r3(p.x), r3(p.y), r3(p.w), r3(p.h), p.s, p.inst]);
   if (S.song && SG(S.song.k)) o.so = S.song.k < SONGS.length ? S.song.k : {ko:SG(S.song.k).ko, n:SG(S.song.k).notes};
   return b64e(JSON.stringify(o));
 }
@@ -802,12 +907,13 @@ function decodeShare(code){
       if (notes.length){ let i = MYSONGS.findIndex(x => x.ko === ko && x.notes.join() === notes.join());
         if (i < 0){ MYSONGS.push({ko, notes}); store.set(KEY_SONGS, MYSONGS); songMenuUI(); i = MYSONGS.length - 1; } song = SONGS.length + i; }
     }
-    return {v:1, scale:SCALES[o.sc] ? o.sc : 'penta', inst:INST[o.in] ? o.in : 0, strings, song, loop:null};
+    const pads = Array.isArray(o.pa) ? o.pa.filter(Array.isArray).map(a => ({x:num(a[0]), y:num(a[1]), w:num(a[2]), h:num(a[3]), s:String(a[4]), inst:a[5]})) : null;
+    return {v:1, scale:SCALES[o.sc] ? o.sc : 'penta', inst:INST[o.in] ? o.in : 0, strings, song, loop:null, ...(pads ? {pads, padsOn:true} : {})};
   } catch(e){ return null; }
 }
 const SHARED = location.hash.startsWith('#s=') ? location.hash.slice(3) : null;
 $('#shareBtn').addEventListener('click', async () => {
-  const live = S.strings.filter(x => !x.dying).length; if (!live){ $('#saveNote').textContent = '걸린 줄이 없어요. 줄을 걸고 다시 눌러 주세요.'; return; }
+  const live = S.strings.filter(x => !x.dying).length; if (!live && !(S.padsOn && S.pads.length)){ $('#saveNote').textContent = '걸린 줄도 패드도 없어요. 줄을 걸거나 패드를 켜고 다시 눌러 주세요.'; return; }
   const url = location.origin + location.pathname + '#s=' + shareCode();
   if (navigator.share){ try { await navigator.share({title:'Air Strings 도전', text:'이 줄 배치로 쳐 봐요', url}); $('#saveNote').textContent = '링크를 보냈어요. 받은 사람이 열면 같은 줄 배치로 시작해요.'; return; } catch(e){ if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); $('#saveNote').textContent = '링크를 복사했어요. 받은 사람이 열면 같은 줄 배치로 시작해요.'; }
@@ -1130,7 +1236,7 @@ function vision(){
 async function loadHands(){
   const {mod:{HandLandmarker}, files} = await vision();
   const opts = d => ({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:d},
-    runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
+    runningMode:'VIDEO', numHands:4, minHandDetectionConfidence:.5, minHandPresenceConfidence:.5, minTrackingConfidence:.5});
   try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch(e){ landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
@@ -1200,7 +1306,7 @@ function gestures(dt, now){
   if (!S.wheel){
     for (const h of hs){
       // one open hand held still opens it; two raised hands (getting ready to string) or a hand resting low never do
-      h.stillT = (hs.length === 1 && h.open && !pinchers.length && h.speed < h.size*.9 && h.palm.y < H*.8) ? h.stillT + dt : 0;
+      h.stillT = (!hs.some(o => o !== h && D(o.pts[0], h.pts[0]) < h.size*4) && h.open && !pinchers.length && h.speed < h.size*.9 && h.palm.y < H*.8) ? h.stillT + dt : 0;
       if (h.stillT > .6){ S.wheel = {hid:h.id, a0:h.angle, i0:S.inst, cur:S.inst, lost:0, at:now}; h.stillT = 0; previewInst(); break; }
     }
   } else {
@@ -1213,6 +1319,8 @@ function gestures(dt, now){
       if (h.fist && now - S.wheel.at > 400){ S.wheel = null; h.fistT = -1; }
     }
   }
+  // 6. fingertips entering a pad hit it
+  if (S.padsOn && !S.padEdit && S.pads.length && dt > 0) for (const h of hs){ if (!h.prev) continue; for (const t of [8, 12, 4]) padSweep(h.prev[t], h.pts[t], dt, now); }
   // 5. a hand swept across the face turns to the next mask
   for (const h of hs) if (h.palmPrev && !h.pinch && faceSwipe(h.palmPrev, h.palm, dt, now)) break;
   // 4. a fist held over a string removes it
@@ -1256,7 +1364,16 @@ function grabEnd(now){
   if (D(px(s.a), px(s.b)) < Math.min(W, H)*.06){ s.a = g0.orig.a; s.b = g0.orig.b; hintOnce('너무 짧아서 되돌렸어요'); return; }
   const m = MID(px(s.a), px(s.b)); play(s.inst, noteFor(s, m.y/H), .45, m.x/W); excite(s, .5, .5, now); autosave();
 }
+function drawBin(at){
+  const bin = binPos(), over = D(at, bin) < bin.r*1.3;
+  g.fillStyle = over ? 'rgba(255,77,94,.9)' : 'rgba(14,15,24,.8)'; g.strokeStyle = over ? '#fff' : 'rgba(255,255,255,.5)'; g.lineWidth = 2;
+  g.beginPath(); g.arc(bin.x, bin.y, bin.r*(over ? 1.15 : 1), 0, TAU); g.fill(); g.stroke();
+  const k = bin.r*.42, bx = bin.x, by = bin.y; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(bx - k, by - k*.55); g.lineTo(bx + k, by - k*.55); g.moveTo(bx - k*.35, by - k*.55); g.lineTo(bx - k*.3, by - k*.9); g.lineTo(bx + k*.3, by - k*.9); g.lineTo(bx + k*.35, by - k*.55);
+  g.moveTo(bx - k*.75, by - k*.55); g.lineTo(bx - k*.6, by + k); g.lineTo(bx + k*.6, by + k); g.lineTo(bx + k*.75, by - k*.55); g.stroke();
+}
 function drawGrab(now){
+  if (S.padDrag && S.padDrag.mode === 'move' && S.padDrag.moved) drawBin(S.padDrag.p);
   const g0 = S.grab; if (!g0) return; const s = S.strings.find(x => x.id === g0.sid); if (!s) return;
   const bin = binPos(), over = D(g0.p, bin) < bin.r*1.3, c = INST[s.inst].color;
   g.fillStyle = over ? 'rgba(255,77,94,.9)' : 'rgba(14,15,24,.8)'; g.strokeStyle = over ? '#fff' : 'rgba(255,255,255,.5)'; g.lineWidth = 2;
@@ -1276,13 +1393,20 @@ function previewInst(){ const lane = Math.floor(laneCount()*.45); play(S.inst, {
 
 /* ---------- touch / mouse: two fingers = string, one finger = pluck (or bow) ---------- */
 const ptrs = new Map();
-function closePops(){ $('#menu').hidden = true; $('#songMenu').hidden = true; $('#camMenu').hidden = true; $('#recMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
+function closePops(){ $('#layoutMenu').hidden = true; $('#padMenu').hidden = true; $('#menu').hidden = true; $('#songMenu').hidden = true; $('#camMenu').hidden = true; $('#recMenu').hidden = true; $('#instBtn').setAttribute('aria-expanded','false'); }
 cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch(err){} closePops();
   const now = performance.now(), p = {x:e.clientX, y:e.clientY, t:now, shift:e.shiftKey, start:{x:e.clientX, y:e.clientY}};
   ptrs.set(e.pointerId, p);
+  $('#padMenu').hidden = true;
+  if (S.padEdit){ // arranging pads: drag to move, the corner handle to resize, a tap to choose its sound
+    const pd = padAt(p) || S.pads.find(q => { const r = padRect(q); return D(p, {x:r.x + r.w, y:r.y + r.h}) < 24; });
+    if (pd && !S.padDrag){ const r = padRect(pd); S.padDrag = {id:pd.id, pid:e.pointerId, mode:D(p, {x:r.x + r.w, y:r.y + r.h}) < 26 ? 'size' : 'move', start:{...p}, p:{...p}, orig:{x:pd.x, y:pd.y, w:pd.w, h:pd.h}, moved:false, t0:now}; }
+    return;
+  }
+  if (S.padsOn){ const pd = padAt(p); if (pd){ p.pad = pd; hitPad(pd, .8, now); return; } }
   if (S.grab && S.grab.src === 'touch'){ if (now - S.grab.t0 < 450) grabCancel(); return; }   // a second finger soon after: a new string
-  if (ptrs.size !== 1 || e.shiftKey) return;
+  if ([...ptrs.values()].filter(q => !q.pad).length !== 1 || e.shiftKey) return;
   const end = grabHit(p, 28, 0);
   if (end){ grabStart(end, p, 'touch', e.pointerId, now); return; }
   const mid = grabHit(p, 0, 20);   // press and hold on a string to carry the whole of it
@@ -1291,9 +1415,16 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const now = performance.now(), cur = {x:e.clientX, y:e.clientY}, dt = (now - p.t)/1000;
+  if (S.padEdit){ const d0 = S.padDrag; if (d0 && d0.pid === e.pointerId){ const pd = S.pads.find(q => q.id === d0.id); if (pd){
+      const dx = (cur.x - d0.start.x)/W, dy = (cur.y - d0.start.y)/H; if (D(cur, d0.start) > 6) d0.moved = true; d0.p = {...cur};
+      if (d0.mode === 'move'){ pd.x = Math.min(1 - pd.w, Math.max(0, d0.orig.x + dx)); pd.y = Math.min(1 - pd.h, Math.max(0, d0.orig.y + dy)); }
+      else { pd.w = Math.min(1 - pd.x, Math.max(.08, d0.orig.w + dx)); pd.h = Math.min(1 - pd.y, Math.max(.05, d0.orig.h + dy)); } } }
+    p.x = cur.x; p.y = cur.y; p.t = now; return; }
+  if (p.pad){ const pd = padAt(cur); if (pd && pd !== p.pad) hitPad(pd, .7, now); p.pad = pd || p.pad; p.x = cur.x; p.y = cur.y; p.t = now; return; }   // sliding across pads rolls them
   if (S.grab && S.grab.src === 'touch'){ if (S.grab.id === e.pointerId) grabMove(cur); p.x = cur.x; p.y = cur.y; p.t = now; return; }
   if (p.hold && D(cur, p.start) >= 10){ clearTimeout(p.hold); p.hold = 0; }
-  if (ptrs.size >= 2){ const [a,b] = [...ptrs.values()]; p.x = cur.x; p.y = cur.y; S.live = {a:{x:a.x,y:a.y}, b:{x:b.x,y:b.y}, src:'touch'}; return; }
+  const free = [...ptrs.values()].filter(q => !q.pad);
+  if (free.length >= 2){ const [a,b] = free; p.x = cur.x; p.y = cur.y; S.live = {a:{x:a.x,y:a.y}, b:{x:b.x,y:b.y}, src:'touch'}; return; }
   if (p.shift){ S.live = {a:p.start, b:cur, src:'touch'}; }
   else { sweep({x:p.x, y:p.y}, cur, dt, now, 'p' + e.pointerId); if (dt > 0) contact(cur, D(p, cur)/dt, now); faceSwipe({x:p.x, y:p.y}, cur, dt, now); }
   p.x = cur.x; p.y = cur.y; p.t = now;
@@ -1301,6 +1432,10 @@ cv.addEventListener('pointermove', e => {
 function ptrEnd(e){
   if (!ptrs.has(e.pointerId)) return;
   clearTimeout(ptrs.get(e.pointerId).hold);
+  const d0 = S.padDrag; if (d0 && d0.pid === e.pointerId){ S.padDrag = null; const pd = S.pads.find(q => q.id === d0.id);
+    if (pd && !d0.moved && performance.now() - d0.t0 < 450) openPadMenu(pd);
+    else if (pd && d0.mode === 'move' && D(d0.p, binPos()) < binPos().r*1.3){ S.pads = S.pads.filter(q => q !== pd); hintOnce('패드를 지웠어요'); }
+    autosave(); }
   if (S.grab && S.grab.src === 'touch' && S.grab.id === e.pointerId) grabEnd(performance.now());
   if (S.live && S.live.src === 'touch') commitLive();
   ptrs.delete(e.pointerId);
@@ -1334,6 +1469,7 @@ function layoutLanes(){
   if (!H || !bar.height || !acts.height){ TOP = .07; BOT = .94; return; }
   TOP = Math.min(.3, (bar.bottom + 2)/H); BOT = Math.max(TOP + .4, (acts.top - 50)/H); // leave a one-line hint clear above the buttons
   barPadTop = parseFloat(getComputedStyle($('#bar')).paddingTop) || 10;
+  if (S.pads) fitPads();
 }
 let barPadTop = 10, bgSig = '';
 function qualityTick(raw){
@@ -1374,9 +1510,12 @@ function restingOf(s, now){
 function drawStill(now, rest){
   let sig = `${W}x${H}@${DPR}|${S.mode}|${S.scale}|${S.inst}|${TOP}|${BOT}|${padL}|${maskBed()}|`;
   for (const s of rest) sig += `${s.id}:${s.a.x},${s.a.y},${s.b.x},${s.b.y},${s.inst};`;
+  const pads = S.padsOn ? S.pads.filter(p => !padLive(p, now)) : [];
+  sig += `|p${S.padEdit}|`; for (const p of pads) sig += `${p.id}:${p.x},${p.y},${p.w},${p.h},${p.s},${p.inst};`;
   if (sig === bgSig) return; bgSig = sig;
   g = bctx; g.clearRect(0, 0, W, H);
   if (S.mode !== 'off') drawLanesBase();
+  for (const p of pads) drawPad(p, now);
   for (const s of rest) drawString(s, now);
   g = fctx;
 }
@@ -1525,6 +1664,7 @@ function frame(now){
   g.clearRect(0, 0, W, H);
   if (S.mode !== 'off') drawLanesFx(now);
   drawFaces(now);
+  if (S.padsOn) for (const p of S.pads) if (padLive(p, now)) drawPad(p, now);
   for (const s of S.strings) if (!rest.includes(s)) drawString(s, now);
   drawSong(now); drawLive(now); drawSparks(dt); drawFlash(now); drawHands(now); drawWheel(now);
   if (R.rec){ compose(); const s = (now - R.t0)/1000, left = Math.max(0, Math.ceil(RP.len - s)), lb = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
@@ -1541,6 +1681,7 @@ function hint(now){
   if (DEMO.on) t = DEMO.cap;
   else if (now < hintUntil) t = hintMsg;
   else if (S.wheel) t = `악기 바퀴: ${INST[S.wheel.cur].ko} · 손을 돌려 고르고 주먹을 쥐면 확정`;
+  else if (S.padEdit) t = '패드 편집: 끌어서 옮기기 · 모서리 점으로 크기 · 탭하면 소리 바꾸기 · 휴지통에 놓으면 지우기';
   else if (S.grab) t = '끌어서 옮겨요 · 위쪽 휴지통에 놓으면 지워져요';
   else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
   else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = '손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요';
@@ -1681,13 +1822,14 @@ $('#scale').addEventListener('change', e => { S.scale = e.target.value; S.laneFl
 $('#loop').addEventListener('click', loopBtn);
 $('#beatBtn').addEventListener('click', bkToggle);
 function undo(){ const s = [...S.strings].reverse().find(x => !x.dying); if (s) removeString(s, performance.now()); }
-$('#undo').addEventListener('click', undo);
-$('#clear').addEventListener('click', () => { const now = performance.now(); S.strings.forEach(s => removeString(s, now)); songStop(); });
+$('#undo').addEventListener('click', () => { closePops(); undo(); });
+$('#clear').addEventListener('click', () => { closePops(); const now = performance.now(); S.strings.forEach(s => removeString(s, now)); songStop(); });
 $('#flipCam').addEventListener('click', async () => { closePops(); try { await openCam(S.facing === 'user' ? 'environment' : 'user'); } catch(e){} });
 $('#faceList').innerHTML = FACE_MODES.map(([id, ko]) => `<button data-m="${id}">${ko}</button>`).join('');
 $('#faceList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.m === 'mask' && F.mode === 'mask') swapMask(1, performance.now(), F.faces[0]); else setFace(b.dataset.m); closePops(); });
 $('#camBtn').addEventListener('click', () => { const m = $('#camMenu'), open = m.hidden; closePops(); m.hidden = !open; });
+$('#layoutBtn').addEventListener('click', () => { const m = $('#layoutMenu'), open = m.hidden; closePops(); m.hidden = !open; });
 if (!recSupported()) $('#rec').hidden = true;
 
 async function start(withCam){
@@ -1708,11 +1850,11 @@ async function start(withCam){
   if (SHARED){
     history.replaceState(null, '', location.pathname + location.search);
     const st = decodeShare(SHARED);
-    if (st && st.strings.length && restore(st, false)){ hintOnce('공유받은 줄 배치예요. 같은 배치로 쳐 보세요'); autosave(); }
+    if (st && (st.strings.length || st.pads?.length) && restore(st, false)){ hintOnce(st.pads?.length ? '공유받은 줄과 패드 배치예요. 같은 배치로 쳐 보세요' : '공유받은 줄 배치예요. 같은 배치로 쳐 보세요'); autosave(); }
   }
   if (!S.strings.length){
     const cur = store.get(KEY_CUR);
-    if (cur && cur.strings?.length && restore(cur, false)) hintOnce('지난번에 걸어 둔 줄을 불러왔어요'); else seedStrings();
+    if (cur && (cur.strings?.length || cur.pads?.length) && restore(cur, false)) hintOnce('지난번에 걸어 둔 줄을 불러왔어요'); else seedStrings();
   }
   warm(S.inst);
 }
@@ -1725,7 +1867,7 @@ addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, A, Q, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 </body>
