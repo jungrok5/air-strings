@@ -7,7 +7,7 @@ require('fs').mkdirSync(SHOTS, { recursive: true });
 const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
-  const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, permissions: ['camera'] }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13'], deviceScaleFactor: 1, permissions: ['camera'] }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(400);
   await p.click('#startCam'); await p.waitForFunction(() => document.querySelector('#sheet').hidden, null, { timeout: 90000 });
@@ -76,7 +76,7 @@ const { chromium, devices } = require('playwright');
   const code = await p.evaluate(() => __airStrings.shareCode());
   await p.reload(); await p.waitForTimeout(500); await p.click('#startTouch'); await p.waitForTimeout(400);
   console.log('7) reload:', await p.evaluate(() => ({ on: __airStrings.S.padsOn, pads: __airStrings.S.pads.length, sounds: __airStrings.S.pads.map(q => q.s).join(',') })));
-  const p2 = await (await b.newContext({ ...devices['iPhone 13 landscape'], deviceScaleFactor: 1 })).newPage(); p2.on('pageerror', e => errs.push('P2 ' + e.message));
+  const p2 = await (await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13 landscape'], deviceScaleFactor: 1 })).newPage(); p2.on('pageerror', e => errs.push('P2 ' + e.message));
   await p2.goto(BASE + '/index.html#s=' + code); await p2.waitForTimeout(400); await p2.click('#startTouch'); await p2.waitForTimeout(400);
   console.log('   link:', await p2.evaluate(() => ({ on: __airStrings.S.padsOn, pads: __airStrings.S.pads.length, strings: __airStrings.S.strings.length })));
   await p2.screenshot({ path: SHOTS + '/p-land.png' });

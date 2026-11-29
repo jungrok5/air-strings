@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
 const [url0, label = 'perf', thr = '1'] = process.argv.slice(2); const url = url0 || BASE + '/index.html';
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const ctx = await b.newContext({ ...devices['iPhone 13'] }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const ctx = await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13'] }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForTimeout(500); await p.click('#startTouch'); await p.waitForTimeout(300);
   await p.evaluate(() => { const A = __airStrings; document.querySelector('#clear').click(); document.querySelector('#beatBtn').click();
     // a mask drawn as if a face were found, so the mask layer and the dark bed under strings are both in play

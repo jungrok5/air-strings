@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(500);
@@ -62,7 +62,7 @@ const fs = require('fs');
   await p.evaluate(() => __airStrings.songStart(3)); await p.waitForTimeout(500);
   const code = await p.evaluate(() => __airStrings.shareCode());
   console.log('share code length', code.length);
-  const p2 = await (await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 })).newPage();
+  const p2 = await (await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13'], deviceScaleFactor: 1 })).newPage();
   p2.on('pageerror', e => errs.push('P2 ' + e.message));
   await p2.goto(BASE + '/index.html#s=' + code); await p2.waitForTimeout(500);
   console.log('status', await p2.textContent('#status'));

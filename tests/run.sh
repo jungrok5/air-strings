@@ -25,7 +25,7 @@ fi
 [ $FACE = 1 ] || echo "(ffmpeg or the test portrait is missing: face tests are skipped)"
 
 fail=0
-for t in ${TESTS:-basic edit-mode pads move-strings-audio songs-saves-bow-record songs-all sheet-formats demo-record-midi-links flash layouts face-covers face-changing}; do
+for t in ${TESTS:-basic lang edit-mode pads move-strings-audio songs-saves-bow-record songs-all sheet-formats demo-record-midi-links flash layouts face-covers face-changing}; do
   case $t in face-*|edit-mode) if [ $FACE != 1 ]; then echo "-- skip $t"; continue; fi;; esac
   echo "== $t"
   out=$(node "tests/$t.cjs" 2>&1); code=$?

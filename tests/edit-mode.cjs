@@ -7,7 +7,7 @@ require('fs').mkdirSync(SHOTS, { recursive: true });
 const { chromium, devices } = require('playwright');
 const DIR = FACE_DIR + '/';
 async function open(b, cam, dev = 'iPhone 13'){
-  const ctx = await b.newContext({ ...devices[dev], deviceScaleFactor: 1, permissions: ['camera'] }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ locale: 'ko-KR',  ...devices[dev], deviceScaleFactor: 1, permissions: ['camera'] }); const p = await ctx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(400);
   await p.click('#startCam'); await p.waitForFunction(() => document.querySelector('#sheet').hidden, null, { timeout: 90000 });

@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   for (const [name, opt] of [['narrow', {...devices['iPhone SE'], deviceScaleFactor:1}], ['land', {...devices['iPhone 13 landscape'], deviceScaleFactor:1}], ['desk', {viewport:{width:1280,height:800}}]]) {
-    const p = await (await b.newContext({...opt, permissions:['camera']})).newPage();
+    const p = await (await b.newContext({ locale: 'ko-KR', ...opt, permissions:['camera']})).newPage();
     const errs=[]; p.on('pageerror', e => errs.push(e.message));
     await p.goto(BASE + '/index.html'); await p.waitForTimeout(800);
     if (name==='desk') await p.screenshot({ path: SHOTS + `/s-${name}-sheet.png` });

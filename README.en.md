@@ -7,6 +7,8 @@ It runs in a mobile browser (iPhone Safari, Android Chrome) with nothing to inst
 
 Try it: **https://strings.num2323.com/**
 
+The page text comes in English or Korean (switch at the top right of the start card, or in the strings menu). It starts in your browser's language.
+
 ## How to play
 
 There are two states, **playing** and **editing**. While playing, however wildly you strum, the strings and pads stay where they are; the pencil button at the top switches to editing, where strings are hung, moved and removed and pads are arranged. It keeps a two-person jam from wrecking the layout.
@@ -35,11 +37,11 @@ There are two states, **playing** and **editing**. While playing, however wildly
 - MIDI: the notes played while recording (backing included) are also saved as a Standard MIDI File, one track per instrument, ready for GarageBand and the like.
 - Backing: drums and bass at 96 bpm over four bars; the progression turns major or minor with the scale, and the lanes pulse on the kick.
 - Flash: a hard strum through two or more strings flashes the stage in that instrument's colour.
-- Challenge links: "make a challenge link" in Saves packs the current layout (and song) into one link; whoever opens it starts with the same layout. Everything lives in the URL, no server.
+- Challenge links: "make a challenge link" in Saves packs the current strings and pads (and song) into one link; whoever opens it starts with the same layout. Everything lives in the URL, no server.
 - Demo: "watch the demo first" on the start screen lets virtual hands show stringing, plucking, the instrument wheel, deleting and face-changing in 20 seconds.
 - Face cover: from the face button at the top right, choose a mask, mosaic, blur or hide camera, and how big the cover is (small, medium, large). The live view and the recording get the same cover. Masks and mosaic follow face detection (MediaPipe Face Detector); if no frame may ever show the face, use hide camera (strings and hand skeleton only, no camera picture). The choice is remembered.
 - Face-changing: wearing a mask, sweep a hand across your face and the next mask wipes in the way your hand moved, with a whoosh and a woodblock clack. Sixteen masks: fox, capybara, shiba, baby hippo, crying cat, pixel shades, potato, a paper bag with googly eyes (they swing as your head moves), skull, alien, four painted opera faces (red, blue, gold, black and white), robot and moon. Every mask bounces on plucks, pad hits and the backing kick, and can be picked straight from the face menu. All are original drawings made in code. By touch, swipe a finger fast across the face or tap the mask row in the menu.
-- Saves: name and save the layout, instrument, scale and loop in this browser (localStorage), then load them back. The last state is kept automatically and returns next time.
+- Saves: name and save the strings, pads, instrument, scale and loop in this browser (localStorage), then load them back. The last state is kept automatically and returns next time.
 
 ## Sound and other apps
 
@@ -48,13 +50,14 @@ When you switch apps or turn the screen off, the page lets go of sound and the c
 ## Technology
 
 - Camera: `getUserMedia` (https only)
-- Face position: [MediaPipe Face Detector](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector) (BlazeFace short range, about 230 KB), loaded only when a cover is chosen
-- 21-point hand tracking: [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache-2.0), running in the browser with WASM and the GPU
+- Face position: [MediaPipe Face Detector](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector) (BlazeFace short range, about 230 KB). It loads with the camera to count faces (twice a second when no cover is on); with two or more faces, up to four hands are tracked
+- 21-point hand tracking: [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache-2.0, `@mediapipe/tasks-vision` 0.10.35, float16 model), running in the browser with WASM and the GPU, or the CPU where there is no GPU
 - Sound: synthesised with Web Audio (Karplus–Strong strings, additive synthesis, FM bell, synth, bowed voice, drums); there are no sample files
 - Recording: canvas `captureStream` + Web Audio `MediaStreamDestination` → `MediaRecorder` (H.264 MP4 first, WebM otherwise)
 - Drawing: Canvas 2D, a single `index.html` with no build step
-- Hand and face tracking run in a Web Worker: each camera frame goes over as a 640 px ImageBitmap (transferred, not copied), and the main thread keeps drawing and playing instead of waiting for the models. Where a worker cannot run them, they run on the main thread.
-- Performance: strings at rest and the note lanes are drawn once on a still layer and redrawn only when they change; masks have their own layer. Canvas resolution follows the frame rate, and sparks are drawn in batches by colour. Voices are capped at 24 and a string plucked again damps its last note. Hand and face detection take turns rather than running in the same frame.
+- Hand and face tracking run in a Web Worker: each camera frame goes over as a 640 px ImageBitmap (transferred, not copied), and the main thread keeps drawing and playing instead of waiting for the models. Hands come back first, faces after. If the worker cannot start, gets no GPU, or takes more than 70 ms a round trip, tracking moves to the main thread after the first 25 frames. The camera opens at 1280×720, 30 fps.
+- Diagnostics: add `?debug` to the address for a line at the bottom showing the tracking path (worker/page, GPU/CPU), hand time, round trip, fps and canvas resolution. `?track=main` or `?track=worker` pins the path.
+- Performance: strings at rest and the note lanes are drawn once on a still layer and redrawn only when they change; masks have their own layer. Canvas resolution follows the frame rate, and sparks are drawn in batches by colour. Voices are capped at 24 and a string plucked again damps its last note. Hand tracking always goes first; face detection runs after it.
 
 ## Tests
 
@@ -62,7 +65,8 @@ When you switch apps or turn the screen off, the page lets go of sound and the c
 
 ## Running it
 
-Serve it with GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root).
+The root of `main` is served by GitHub Pages at the domain in `CNAME`, `strings.num2323.com` (a DNS-only Cloudflare CNAME to `jungrok5.github.io`). Visits are counted by Cloudflare Web Analytics, on that domain only (no cookies).
+There is no build step: edit `index.html` and push. The icon source is `icon.svg`; the PNGs and the link preview (`og.jpg`) in `icons/` are made from it.
 Locally, run `python3 -m http.server` and open `http://localhost:8000` (the camera is allowed on localhost).
 
 ## References

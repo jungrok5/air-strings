@@ -6,7 +6,7 @@ const SHOTS = process.env.SHOTS || path.join(__dirname, '.out');
 require('fs').mkdirSync(SHOTS, { recursive: true });
 const { chromium, devices } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const p = await (await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const b = await chromium.launch(); const p = await (await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13'], deviceScaleFactor: 1 })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(400); await p.click('#startTouch'); await p.waitForTimeout(400);
   await p.evaluate(() => { window.__fl = 0; const A = __airStrings; setInterval(() => { if (A.S.flash) window.__fl++; }, 10); });
   await p.mouse.move(200, 100); await p.mouse.down(); await p.mouse.move(200, 560, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(80);

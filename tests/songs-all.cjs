@@ -7,7 +7,7 @@ require('fs').mkdirSync(SHOTS, { recursive: true });
 const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const p = await (await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 })).newPage();
+  const p = await (await b.newContext({ locale: 'ko-KR',  ...devices['iPhone 13'], deviceScaleFactor: 1 })).newPage();
   const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(500); await p.click('#startTouch'); await p.waitForTimeout(300);
   const info = await p.evaluate(() => __airStrings.SONGS.map(s => ({ ko: s.ko, n: s.notes.length, lo: Math.min(...s.notes), hi: Math.max(...s.notes), uniq: new Set(s.notes).size })));

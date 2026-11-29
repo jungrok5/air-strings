@@ -6,6 +6,18 @@
 <meta name="theme-color" content="#07080d">
 <title>Air Strings</title>
 <meta name="description" content="휴대폰 카메라 앞 허공에 빛의 줄을 걸고 손가락으로 튕기는 웹 악기. 손 추적은 기기 안에서만 돌아갑니다.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Air Strings">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Air Strings">
+<meta property="og:description" content="Hang strings of light in the air in front of your phone camera and pluck them with a fingertip. 허공에 빛의 줄을 걸고 손가락으로 튕기는 웹 악기.">
+<meta property="og:url" content="https://strings.num2323.com/">
+<meta property="og:image" content="https://strings.num2323.com/icons/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
@@ -75,6 +87,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .tg input{width:20px;height:20px;accent-color:var(--gold)}
 #recGo{justify-content:center;margin-top:4px;min-height:48px}
 #demoStop{pointer-events:auto}
+.card{position:relative}
+.lang{position:absolute;top:18px;right:18px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--dim);font:600 13px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .demo{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;min-height:44px;padding:0 16px 0 10px;border-radius:22px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.1);color:var(--gold);font:600 15px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .demo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .demo svg path{fill:currentColor;stroke:none}
@@ -128,99 +142,101 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 
   <div class="bar" id="bar" hidden>
     <button class="chip" id="instBtn" aria-haspopup="true" aria-expanded="false"><i></i><span>하프</span></button>
-    <select id="scale" aria-label="음계">
-      <option value="penta">펜타토닉</option>
-      <option value="pyeong">평조</option>
-      <option value="gyemyeon">계면조</option>
-      <option value="major">장조</option>
-      <option value="blues">블루스</option>
+    <select id="scale" aria-label="음계" data-en-aria="Scale">
+      <option value="penta" data-en="Pentatonic">펜타토닉</option>
+      <option value="pyeong" data-en="Pyeongjo (Korean)">평조</option>
+      <option value="gyemyeon" data-en="Gyemyeonjo (Korean)">계면조</option>
+      <option value="major" data-en="Major">장조</option>
+      <option value="blues" data-en="Blues">블루스</option>
     </select>
     <div class="sp"></div>
-    <button class="ib" id="editBtn" aria-label="편집 (줄 걸기·옮기기, 패드 배치)" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
-    <button class="ib" id="layoutBtn" aria-label="줄과 패드" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7"/></svg></button>
-    <button class="ib" id="camBtn" aria-label="카메라와 얼굴 가리기" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M8.5 9.5h.01M15.5 9.5h.01M9 14c1.8 1.4 4.2 1.4 6 0"/><path d="M5 20h14"/></svg></button>
+    <button class="ib" id="editBtn" aria-label="편집 (줄 걸기·옮기기, 패드 배치)" data-en-aria="Edit (hang and move strings, arrange pads)" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+    <button class="ib" id="layoutBtn" aria-label="줄과 패드" data-en-aria="Strings and pads" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7"/></svg></button>
+    <button class="ib" id="camBtn" aria-label="카메라와 얼굴 가리기" data-en-aria="Camera and face cover" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M8.5 9.5h.01M15.5 9.5h.01M9 14c1.8 1.4 4.2 1.4 6 0"/><path d="M5 20h14"/></svg></button>
   </div>
   <div id="menu" class="pop" hidden></div>
   <div id="songMenu" class="pop" hidden></div>
   <div id="layoutMenu" class="pop" hidden>
-    <small>패드는 화면 가장자리의 드럼 자리예요. 한 사람은 패드, 한 사람은 줄을 쳐도 돼요. 배치는 연필 버튼(편집)에서 바꿔요</small>
+    <small data-en="Pads are drum spots around the edge of the screen. One person can play the pads, another the strings. Arrange them with the pencil button (edit)">패드는 화면 가장자리의 드럼 자리예요. 한 사람은 패드, 한 사람은 줄을 쳐도 돼요. 배치는 연필 버튼(편집)에서 바꿔요</small>
     <button id="padToggle">패드 켜기</button>
-    <button id="undo">마지막 줄 지우기</button>
-    <button id="clear">모든 줄 지우기</button>
+    <button id="undo" data-en="Remove the last string">마지막 줄 지우기</button>
+    <button id="clear" data-en="Remove all strings">모든 줄 지우기</button>
+    <button id="langBtn2">English</button>
   </div>
   <div id="padMenu" class="pop" hidden>
-    <small>이 패드의 소리 (화음은 지금 고른 악기로 울려요)</small>
+    <small data-en="This pad's sound (chords play in the chosen instrument)">이 패드의 소리 (화음은 지금 고른 악기로 울려요)</small>
     <div class="seg" id="padSounds"></div>
-    <button id="padDel">이 패드 지우기</button>
+    <button id="padDel" data-en="Remove this pad">이 패드 지우기</button>
   </div>
   <div id="recMenu" class="pop" hidden>
-    <small>녹화 설정 · 쇼츠·릴스용</small>
-    <div class="seg" id="recLen"><button data-l="15">15초</button><button data-l="30">30초</button><button data-l="60">60초</button><button data-l="90">90초</button></div>
-    <label class="tg"><input type="checkbox" id="recCount"> 3초 카운트다운</label>
-    <label class="tg"><input type="checkbox" id="recShort"> 쇼츠 비율 9:16으로 자르기</label>
-    <button class="btn p" id="recGo">녹화 시작</button>
+    <small data-en="Recording · for Shorts and Reels">녹화 설정 · 쇼츠·릴스용</small>
+    <div class="seg" id="recLen"><button data-l="15" data-en="15 s">15초</button><button data-l="30" data-en="30 s">30초</button><button data-l="60" data-en="60 s">60초</button><button data-l="90" data-en="90 s">90초</button></div>
+    <label class="tg"><input type="checkbox" id="recCount"> <span data-en="3-second countdown">3초 카운트다운</span></label>
+    <label class="tg"><input type="checkbox" id="recShort"> <span data-en="Crop to 9:16 for Shorts">쇼츠 비율 9:16으로 자르기</span></label>
+    <button class="btn p" id="recGo" data-en="Start recording">녹화 시작</button>
   </div>
   <div id="camMenu" class="pop" hidden>
-    <small>얼굴 가리기 · 화면과 녹화 영상에 함께 적용돼요</small>
+    <small data-en="Face cover · applies to the screen and the recording">얼굴 가리기 · 화면과 녹화 영상에 함께 적용돼요</small>
     <div id="faceList"></div>
-    <small>가면 고르기 · 손바닥으로 얼굴 앞을 쓸면 다음 가면</small>
+    <small data-en="Pick a mask · sweep a palm across your face for the next one">가면 고르기 · 손바닥으로 얼굴 앞을 쓸면 다음 가면</small>
     <div class="seg" id="maskGrid" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-    <small>가리는 크기</small>
-    <div class="seg" id="maskSize" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-z="s">작게</button><button data-z="m">보통</button><button data-z="l">크게</button></div>
-    <button id="flipCam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg>앞·뒤 카메라 전환</button>
+    <small data-en="Cover size">가리는 크기</small>
+    <div class="seg" id="maskSize" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-z="s" data-en="Small">작게</button><button data-z="m" data-en="Medium">보통</button><button data-z="l" data-en="Large">크게</button></div>
+    <button id="flipCam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1"/></svg><span data-en="Switch front / back camera">앞·뒤 카메라 전환</span></button>
   </div>
 
   <div class="foot" id="foot" hidden>
     <div id="hint" role="status"></div>
     <div class="acts">
-      <button class="pill" id="loop" aria-label="루프 녹음"><b></b><span>루프</span></button>
-      <button class="pill" id="rec" aria-label="연주 영상 녹화"><b></b><span>녹화</span></button>
-      <button class="pill" id="songBtn" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>곡</span></button>
-      <button class="pill" id="beatBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 3l3 5M17 3l-3 5"/></svg><span>반주</span></button>
-      <button class="pill" id="savesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>저장</span></button>
+      <button class="pill" id="loop" aria-label="루프 녹음" data-en-aria="Loop recorder"><b></b><span>루프</span></button>
+      <button class="pill" id="rec" aria-label="연주 영상 녹화" data-en-aria="Record a video"><b></b><span>녹화</span></button>
+      <button class="pill" id="songBtn" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-en="Song">곡</span></button>
+      <button class="pill" id="beatBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 3l3 5M17 3l-3 5"/></svg><span data-en="Beat">반주</span></button>
+      <button class="pill" id="savesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span data-en="Save">저장</span></button>
     </div>
-    <button class="pill" id="demoStop" hidden>데모 끝내기</button>
-    <div id="editBar" hidden><button class="pill" id="padAdd">+ 패드</button><button class="pill" id="padReset">기본 배치</button><button class="pill p" id="padDone">편집 끝</button></div>
+    <button class="pill" id="demoStop" hidden data-en="End demo">데모 끝내기</button>
+    <div id="editBar" hidden><button class="pill" id="padAdd" data-en="+ Pad">+ 패드</button><button class="pill" id="padReset" data-en="Default pads">기본 배치</button><button class="pill p" id="padDone" data-en="Done">편집 끝</button></div>
   </div>
 
   <div id="sheet" class="sheet">
     <div class="card">
-      <h1>Air Strings<span>허공에 빛의 줄을 걸고 손가락으로 튕기는 악기</span></h1>
-      <button class="demo" id="startDemo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>데모 먼저 보기 · 20초</button>
+      <button class="lang" id="langBtn">English</button>
+      <h1>Air Strings<span data-en="Hang strings of light in the air and pluck them with a fingertip">허공에 빛의 줄을 걸고 손가락으로 튕기는 악기</span></h1>
+      <button class="demo" id="startDemo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg><span id="demoLabel" data-en="Watch the demo first · 20 s">데모 먼저 보기 · 20초</span></button>
       <ul class="how">
-        <li><svg viewBox="0 0 44 44"><path d="M4 30 40 30" stroke="#ffd166" stroke-width="3"/><path d="M22 6v34" stroke="#f4f1ea" stroke-width="2" stroke-dasharray="3 4"/><path d="M17 35l5 6 5-6" stroke="#f4f1ea" stroke-width="2"/></svg><div><b>튕기기</b>검지로 줄을 긋고 지나가요. 줄의 높이가 곧 음이에요</div></li>
-        <li><svg viewBox="0 0 44 44"><path d="M8 36h7L36 15l-7-7L8 29z" stroke="#ffd166" stroke-width="2.5"/><path d="M26 11l7 7" stroke="#ffd166" stroke-width="2.5"/></svg><div><b>편집</b>연필 버튼을 누르면 양손을 집고 잠깐 멈췄다 벌려 줄을 걸고, 집어서 옮기고, 휴지통에 놓아 지워요. 연주 중엔 배치가 안 바뀌어요</div></li>
-        <li><svg viewBox="0 0 44 44"><rect x="3" y="6" width="12" height="9" rx="3" stroke="#ff6b6b" stroke-width="2"/><rect x="29" y="6" width="12" height="9" rx="3" stroke="#5eead4" stroke-width="2"/><path d="M8 30 36 26" stroke="#ffd166" stroke-width="3"/></svg><div><b>둘이서</b>한 사람은 가장자리 패드, 한 사람은 가운데 줄. 얼굴은 가면으로 가리고, 손바닥으로 얼굴 앞을 쓸면 변검</div></li>
+        <li><svg viewBox="0 0 44 44"><path d="M4 30 40 30" stroke="#ffd166" stroke-width="3"/><path d="M22 6v34" stroke="#f4f1ea" stroke-width="2" stroke-dasharray="3 4"/><path d="M17 35l5 6 5-6" stroke="#f4f1ea" stroke-width="2"/></svg><div data-en="<b>Pluck</b>Sweep an index finger across a string. Its height is the note"><b>튕기기</b>검지로 줄을 긋고 지나가요. 줄의 높이가 곧 음이에요</div></li>
+        <li><svg viewBox="0 0 44 44"><path d="M8 36h7L36 15l-7-7L8 29z" stroke="#ffd166" stroke-width="2.5"/><path d="M26 11l7 7" stroke="#ffd166" stroke-width="2.5"/></svg><div data-en="<b>Edit</b>With the pencil button on, pinch both hands, hold still a moment and pull apart to hang a string; pinch to move one, drop it on the bin to remove it. Playing never changes the layout"><b>편집</b>연필 버튼을 누르면 양손을 집고 잠깐 멈췄다 벌려 줄을 걸고, 집어서 옮기고, 휴지통에 놓아 지워요. 연주 중엔 배치가 안 바뀌어요</div></li>
+        <li><svg viewBox="0 0 44 44"><rect x="3" y="6" width="12" height="9" rx="3" stroke="#ff6b6b" stroke-width="2"/><rect x="29" y="6" width="12" height="9" rx="3" stroke="#5eead4" stroke-width="2"/><path d="M8 30 36 26" stroke="#ffd166" stroke-width="3"/></svg><div data-en="<b>Together</b>One plays the pads around the edge, one the strings in the middle. Masks hide faces; sweep a palm across your face to change it"><b>둘이서</b>한 사람은 가장자리 패드, 한 사람은 가운데 줄. 얼굴은 가면으로 가리고, 손바닥으로 얼굴 앞을 쓸면 변검</div></li>
       </ul>
       <div class="go">
-        <button class="p" id="startCam">카메라로 시작</button>
-        <button id="startTouch">터치로만 해보기</button>
+        <button class="p" id="startCam" data-en="Start with the camera">카메라로 시작</button>
+        <button id="startTouch" data-en="Touch only">터치로만 해보기</button>
       </div>
       <p id="status"></p>
-      <p class="fine">폰을 세워 두고, 팔을 뻗었을 때 양손이 다 보이는 거리(약 60cm)에서 하세요. 터치로는 두 손가락으로 짚으면 줄, 한 손가락으로 쓸면 튕기기, 줄 끝을 끌면 옮기기, 줄을 길게 누르면 통째로 옮기기예요. 카메라 영상은 기기 밖으로 나가지 않아요. 얼굴이 나오기 싫으면 시작한 뒤 오른쪽 위 얼굴 버튼에서 가면·모자이크·카메라 숨기기를 고르세요.</p>
+      <p class="fine" data-en="Stand the phone up and play from where both outstretched hands are in view (about 60 cm). By touch, swipe a finger to pluck; in editing, touch with two fingers to hang a string, drag a string end to move it, press and hold a string to carry it. The camera picture never leaves your device. To keep your face out, pick a mask, mosaic or hide camera from the face button at the top right once you start.">폰을 세워 두고, 팔을 뻗었을 때 양손이 다 보이는 거리(약 60cm)에서 하세요. 터치로는 한 손가락으로 쓸면 튕기기예요. 편집 상태에서는 두 손가락으로 짚으면 줄, 줄 끝을 끌면 옮기기, 줄을 길게 누르면 통째로 옮기기예요. 카메라 영상은 기기 밖으로 나가지 않아요. 얼굴이 나오기 싫으면 시작한 뒤 오른쪽 위 얼굴 버튼에서 가면·모자이크·카메라 숨기기를 고르세요.</p>
     </div>
   </div>
 
   <div id="saveSheet" class="sheet" hidden>
     <div class="card">
-      <h2>저장함</h2>
-      <form class="row" id="saveForm"><input id="saveName" maxlength="40" aria-label="이름" autocomplete="off"><button class="btn p" type="submit">지금 저장</button></form>
-      <p class="fine" id="saveNote">줄 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.</p>
-      <button class="btn close" id="shareBtn" type="button">도전 링크 만들기 (지금 줄 배치)</button>
+      <h2 data-en="Saves">저장함</h2>
+      <form class="row" id="saveForm"><input id="saveName" maxlength="40" aria-label="이름" data-en-aria="Name" autocomplete="off"><button class="btn p" type="submit" data-en="Save now">지금 저장</button></form>
+      <p class="fine" id="saveNote"></p>
+      <button class="btn close" id="shareBtn" type="button" data-en="Make a challenge link (this layout)">도전 링크 만들기 (지금 줄·패드 배치)</button>
       <ul class="list" id="saveList"></ul>
-      <button class="btn close" id="saveClose">닫기</button>
+      <button class="btn close" id="saveClose" data-en="Close">닫기</button>
     </div>
   </div>
 
   <div id="songSheet" class="sheet" hidden>
     <div class="card">
-      <h2>악보로 곡 넣기</h2>
+      <h2 data-en="Add a song from a sheet">악보로 곡 넣기</h2>
       <form id="songForm">
-        <div class="row" style="margin-bottom:10px"><input id="songTitle" maxlength="40" aria-label="곡 이름" autocomplete="off"></div>
-        <textarea id="songText" aria-label="악보" placeholder="미레도레 미미미 레레레 미솔솔&#10;MML@t120l8edcdeee4ddd4eg4&#10;A S D F G H J (원신 건반)"></textarea>
+        <div class="row" style="margin-bottom:10px"><input id="songTitle" maxlength="40" aria-label="곡 이름" data-en-aria="Song name" autocomplete="off"></div>
+        <textarea id="songText" aria-label="악보" data-en-aria="Sheet" placeholder="미레도레 미미미 레레레 미솔솔&#10;MML@t120l8edcdeee4ddd4eg4&#10;A S D F G H J (원신 건반)" data-en-ph="E4 D4 C4 D4 E4 E4 E4&#10;MML@t120l8edcdeee4ddd4eg4&#10;A S D F G H J (Genshin keys)"></textarea>
         <p class="fine" id="songMsg"></p>
-        <p class="fine">계이름으로 적거나, 흔히 공유되는 악보 텍스트를 그대로 붙여넣으면 형식을 알아서 읽어요. <b>계이름</b> 도 레 미 (가운데 도 기준, 위는 도', 아래는 솔,, 반음은 파# 시♭) · <b>음이름</b> C4 D#4 · <b>MML</b> 마비노기·메이플2 (MML@…, 첫 트랙을 멜로디로) · <b>원신 건반</b> QWERTYU / ASDFGHJ / ZXCVBNM · <b>Sky 악보</b> JSON · <b>ABC</b> · <b>RTTTL</b> 벨소리. 음 순서만 쓰고 박자는 읽지 않아요. 두 옥타브를 넘으면 옥타브를 옮겨 맞춰요. 입력한 곡은 이 기기에만 저장돼요.</p>
-        <div class="go"><button class="btn p" type="submit">만들고 치기</button><button class="btn" type="button" id="songClose">닫기</button></div>
+        <p class="fine" data-en="Type notes, or paste a sheet in a common shared format and it is recognised. <b>Note names</b> C4 D#4 · <b>Korean solfège</b> 도 레 미 (middle C; 도' an octave up, 솔, an octave down; 파# 시♭) · <b>MML</b> (MML@…, the first track is the melody) · <b>Genshin keys</b> QWERTYU / ASDFGHJ / ZXCVBNM · <b>Sky sheets</b> JSON · <b>ABC</b> · <b>RTTTL</b> ringtones. Only the order of pitches is used, not rhythm; tunes wider than two octaves are moved by octaves to fit. Songs you add stay on this device.">계이름으로 적거나, 흔히 공유되는 악보 텍스트를 그대로 붙여넣으면 형식을 알아서 읽어요. <b>계이름</b> 도 레 미 (가운데 도 기준, 위는 도', 아래는 솔,, 반음은 파# 시♭) · <b>음이름</b> C4 D#4 · <b>MML</b> 마비노기·메이플2 (MML@…, 첫 트랙을 멜로디로) · <b>원신 건반</b> QWERTYU / ASDFGHJ / ZXCVBNM · <b>Sky 악보</b> JSON · <b>ABC</b> · <b>RTTTL</b> 벨소리. 음 순서만 쓰고 박자는 읽지 않아요. 두 옥타브를 넘으면 옥타브를 옮겨 맞춰요. 입력한 곡은 이 기기에만 저장돼요.</p>
+        <div class="go"><button class="btn p" type="submit" data-en="Make it and play">만들고 치기</button><button class="btn" type="button" id="songClose" data-en="Close">닫기</button></div>
       </form>
       <ul class="list" id="mySongList"></ul>
     </div>
@@ -228,9 +244,9 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
 
   <div id="recSheet" class="sheet" hidden>
     <div class="card">
-      <h2>연주 영상</h2>
+      <h2 data-en="Your video">연주 영상</h2>
       <video id="recVideo" playsinline controls loop></video>
-      <div class="go"><button class="btn p" id="recSave">영상 저장</button><button class="btn" id="recMidi">MIDI 저장</button><button class="btn" id="recClose">닫기</button></div>
+      <div class="go"><button class="btn p" id="recSave" data-en="Save video">영상 저장</button><button class="btn" id="recMidi" data-en="Save MIDI">MIDI 저장</button><button class="btn" id="recClose" data-en="Close">닫기</button></div>
       <p class="fine" id="recNote"></p>
     </div>
   </div>
@@ -241,6 +257,10 @@ if (location.protocol === 'http:' && location.hostname === 'strings.num2323.com'
 <script type="module">
 {
 const $ = s => document.querySelector(s);
+// language: Korean or English, chosen once from the browser and kept after a switch
+const KEY_LANG = 'airstrings.lang';
+let LANG = (() => { try { const v = localStorage.getItem(KEY_LANG); if (v === 'ko' || v === 'en') return v; } catch(e){} return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; })();
+const TX = (ko, en) => LANG === 'en' ? en : ko;  // not L: several functions have a local L
 const video = $('#cam'), cv = $('#fx'), bgc = $('#bg'), fcv = $('#face'), fctx = cv.getContext('2d'), bctx = bgc.getContext('2d'), mctx = fcv.getContext('2d');
 let g = fctx; // drawing goes to the live layer; the still layer swaps it in while it redraws
 // canvas resolution follows the frame rate: down a step when frames run long, back up when there is room
@@ -250,38 +270,39 @@ const REPO = 'air-strings';
 
 /* ---------- instruments, scales, songs ---------- */
 const INST = [
-  {ko:'하프',   color:'#ffd166', oct:0,   gen:'ks', t60:2.8, bright:.45},
-  {ko:'가야금', color:'#ff5f6d', oct:0,   gen:'ks', t60:1.9, bright:.95, vib:true},
-  {ko:'칼림바', color:'#5eead4', oct:12,  gen:'kalimba'},
-  {ko:'마림바', color:'#ffa24c', oct:0,   gen:'marimba'},
-  {ko:'유리벨', color:'#8ecbff', oct:12,  gen:'bell'},
-  {ko:'신스',   color:'#ff5ec4', oct:-12, gen:'synth'},
-  {ko:'첼로',   color:'#b98cff', oct:-12, gen:'ks', t60:.8, bright:.3, bow:true},
-  {ko:'드럼',   color:'#e9ff70', gen:'drum'},
+  {ko:'하프', en:'Harp',   color:'#ffd166', oct:0,   gen:'ks', t60:2.8, bright:.45},
+  {ko:'가야금', en:'Gayageum', color:'#ff5f6d', oct:0,   gen:'ks', t60:1.9, bright:.95, vib:true},
+  {ko:'칼림바', en:'Kalimba', color:'#5eead4', oct:12,  gen:'kalimba'},
+  {ko:'마림바', en:'Marimba', color:'#ffa24c', oct:0,   gen:'marimba'},
+  {ko:'유리벨', en:'Glass bell', color:'#8ecbff', oct:12,  gen:'bell'},
+  {ko:'신스', en:'Synth',   color:'#ff5ec4', oct:-12, gen:'synth'},
+  {ko:'첼로', en:'Cello',   color:'#b98cff', oct:-12, gen:'ks', t60:.8, bright:.3, bow:true},
+  {ko:'드럼', en:'Drums',   color:'#e9ff70', gen:'drum'},
 ];
 const SCALES = {penta:[0,2,4,7,9], pyeong:[0,2,5,7,9], gyemyeon:[0,3,5,7,10], major:[0,2,4,5,7,9,11], blues:[0,3,5,6,7,10]};
 const SOL = ['도','레♭','레','미♭','미','파','솔♭','솔','라♭','라','시♭','시'];
 const LET = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
-const DRUMS = ['킥','탐','스네어','클랩','하이햇'], DRUM_NAMES = [...DRUMS, '크래시'];
+const DRUMS = ['킥','탐','스네어','클랩','하이햇'], DRUM_NAMES = [...DRUMS, '크래시'], DRUM_EN = ['Kick','Tom','Snare','Clap','Hi-hat','Crash'];
+const drumName = k => TX(DRUM_NAMES[k], DRUM_EN[k]), instName = i => TX(INST[i].ko, INST[i].en), songName = so => TX(so.ko, so.en || so.ko);
 const ROOT = 48;
 let TOP = .07, BOT = .94; // the note lanes live between the top bar and the bottom buttons (set in layoutLanes)
 const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const nm = s => s.split(/\s+/).map(t => { const [, l, acc, o] = t.match(/^([A-G])([#b]?)(\d)$/); return 12*(+o+1) + NOTE[l] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0); });
 const SONGS = [
-  {ko:'반짝반짝 작은 별', notes:nm('C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4')},
-  {ko:'떴다 떴다 비행기', notes:nm('E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 E4 E4 E4 D4 C4 D4 E4 E4 E4 D4 D4 E4 D4 C4')},
-  {ko:'나비야', notes:nm('G4 E4 E4 F4 D4 D4 C4 D4 E4 F4 G4 G4 G4 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 E4 E4 E4 D4 D4 D4 D4 D4 E4 F4 E4 E4 E4 E4 E4 F4 G4 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 C4')},
-  {ko:'환희의 송가', notes:nm('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4')},
-  {ko:'생일 축하합니다', notes:nm('G3 G3 A3 G3 C4 B3 G3 G3 A3 G3 D4 C4 G3 G3 G4 E4 C4 B3 A3 F4 F4 E4 C4 D4 C4')},
-  {ko:'징글벨', notes:nm('E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4 E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4')},
-  {ko:'고요한 밤', notes:nm('G3 A3 G3 E3 G3 A3 G3 E3 D4 D4 B3 C4 C4 G3 A3 A3 C4 B3 A3 G3 A3 G3 E3 A3 A3 C4 B3 A3 G3 A3 G3 E3 D4 D4 F4 D4 B3 C4 E4 C4 G3 E3 G3 F3 D3 C3')},
-  {ko:'넓고 넓은 바닷가에', notes:nm('C4 C4 C4 G3 E4 E4 E4 C4 C4 E4 G4 G4 F4 E4 D4 D4 E4 F4 F4 E4 D4 E4 C4 C4 E4 D4 G3 B3 D4 C4')},
-  {ko:'런던 다리', notes:nm('G4 A4 G4 F4 E4 F4 G4 D4 E4 F4 E4 F4 G4 G4 A4 G4 F4 E4 F4 G4 D4 G4 E4 C4')},
-  {ko:'노를 저어라 (Row Your Boat)', notes:nm('C4 C4 C4 D4 E4 E4 D4 E4 F4 G4 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4 F4 E4 D4 C4')},
-  {ko:'어메이징 그레이스', notes:nm('G3 C4 E4 C4 E4 D4 C4 A3 G3 G3 C4 E4 C4 E4 D4 G4 E4 G4 E4 G4 E4 C4 G3 A3 C4 A3 G3 G3 C4 E4 C4 E4 D4 C4')},
-  {ko:'성자들의 행진', notes:nm('C4 E4 F4 G4 C4 E4 F4 G4 C4 E4 F4 G4 E4 C4 E4 D4 E4 E4 D4 C4 C4 E4 G4 G4 F4 E4 F4 G4 E4 C4 D4 C4')},
-  {ko:'엘리제를 위하여 (베토벤)', notes:nm('E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 G#3 B3 C4 E3 E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 C4 B3 A3')},
-  {ko:'운명 교향곡 (베토벤)', notes:nm('G3 G3 G3 Eb3 F3 F3 F3 D3 G3 G3 G3 Eb3 Ab3 Ab3 Ab3 G3 Eb4 Eb4 Eb4 C4')},
+  {ko:'반짝반짝 작은 별', en:'Twinkle Twinkle Little Star', notes:nm('C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4')},
+  {ko:'떴다 떴다 비행기', en:'Mary Had a Little Lamb', notes:nm('E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 E4 E4 E4 D4 C4 D4 E4 E4 E4 D4 D4 E4 D4 C4')},
+  {ko:'나비야', en:'Hänschen klein', notes:nm('G4 E4 E4 F4 D4 D4 C4 D4 E4 F4 G4 G4 G4 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 E4 E4 E4 D4 D4 D4 D4 D4 E4 F4 E4 E4 E4 E4 E4 F4 G4 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 C4')},
+  {ko:'환희의 송가', en:'Ode to Joy', notes:nm('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4')},
+  {ko:'생일 축하합니다', en:'Happy Birthday', notes:nm('G3 G3 A3 G3 C4 B3 G3 G3 A3 G3 D4 C4 G3 G3 G4 E4 C4 B3 A3 F4 F4 E4 C4 D4 C4')},
+  {ko:'징글벨', en:'Jingle Bells', notes:nm('E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4 E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4')},
+  {ko:'고요한 밤', en:'Silent Night', notes:nm('G3 A3 G3 E3 G3 A3 G3 E3 D4 D4 B3 C4 C4 G3 A3 A3 C4 B3 A3 G3 A3 G3 E3 A3 A3 C4 B3 A3 G3 A3 G3 E3 D4 D4 F4 D4 B3 C4 E4 C4 G3 E3 G3 F3 D3 C3')},
+  {ko:'넓고 넓은 바닷가에', en:'Oh My Darling, Clementine', notes:nm('C4 C4 C4 G3 E4 E4 E4 C4 C4 E4 G4 G4 F4 E4 D4 D4 E4 F4 F4 E4 D4 E4 C4 C4 E4 D4 G3 B3 D4 C4')},
+  {ko:'런던 다리', en:'London Bridge', notes:nm('G4 A4 G4 F4 E4 F4 G4 D4 E4 F4 E4 F4 G4 G4 A4 G4 F4 E4 F4 G4 D4 G4 E4 C4')},
+  {ko:'노를 저어라 (Row Your Boat)', en:'Row, Row, Row Your Boat', notes:nm('C4 C4 C4 D4 E4 E4 D4 E4 F4 G4 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4 F4 E4 D4 C4')},
+  {ko:'어메이징 그레이스', en:'Amazing Grace', notes:nm('G3 C4 E4 C4 E4 D4 C4 A3 G3 G3 C4 E4 C4 E4 D4 G4 E4 G4 E4 G4 E4 C4 G3 A3 C4 A3 G3 G3 C4 E4 C4 E4 D4 C4')},
+  {ko:'성자들의 행진', en:'When the Saints Go Marching In', notes:nm('C4 E4 F4 G4 C4 E4 F4 G4 C4 E4 F4 G4 E4 C4 E4 D4 E4 E4 D4 C4 C4 E4 G4 G4 F4 E4 F4 G4 E4 C4 D4 C4')},
+  {ko:'엘리제를 위하여 (베토벤)', en:'Für Elise (Beethoven)', notes:nm('E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 G#3 B3 C4 E3 E4 D#4 E4 D#4 E4 B3 D4 C4 A3 C3 E3 A3 B3 E3 C4 B3 A3')},
+  {ko:'운명 교향곡 (베토벤)', en:'Symphony No. 5 (Beethoven)', notes:nm('G3 G3 G3 Eb3 F3 F3 F3 D3 G3 G3 G3 Eb3 Ab3 Ab3 Ab3 G3 Eb4 Eb4 Eb4 C4')},
 ];
 // songs the player typed in, kept on this device; index k runs on past the built-in list
 const KEY_SONGS = 'airstrings.songs';
@@ -386,13 +407,13 @@ function parseSky(text){
   return {notes:[...at.entries()].sort((a,b) => a[0]-b[0]).map(e => e[1]), bad:[], title: typeof o.name === 'string' ? o.name : ''};
 }
 function detectFormat(t){
-  if (/^[\[{]/.test(t) && /songNotes/.test(t)) return ['sky', 'Sky 악보'];
+  if (/^[\[{]/.test(t) && /songNotes/.test(t)) return ['sky', TX('Sky 악보', 'Sky sheet')];
   if (/^MML@/i.test(t)) return ['mml', 'MML'];
   if (/^[^:\n]{0,60}:\s*(?:[dob]\s*=\s*\d+\s*,?\s*)+:/i.test(t)) return ['rtttl', 'RTTTL'];
   if (/^\s*[XTKLMQ]:/m.test(t)) return ['abc', 'ABC'];
-  if (/[도레미파솔라시]/.test(t)) return ['solfege', '계이름'];
-  if (!/\d/.test(t) && /[hjkqwrtyuszxvnm]/i.test(t)) return ['keys', '원신·건반 악보'];
-  if (/(^|\s)[A-G][#b]?\d(\s|$)/.test(t) && !/[a-g]/.test(t.replace(/[A-G]b/g, ''))) return ['solfege', '음이름'];
+  if (/[도레미파솔라시]/.test(t)) return ['solfege', TX('계이름', 'solfège')];
+  if (!/\d/.test(t) && /[hjkqwrtyuszxvnm]/i.test(t)) return ['keys', TX('원신·건반 악보', 'Genshin keys')];
+  if (/(^|\s)[A-G][#b]?\d(\s|$)/.test(t) && !/[a-g]/.test(t.replace(/[A-G]b/g, ''))) return ['solfege', TX('음이름', 'note names')];
   if (/[a-g]/.test(t) && (/\d/.test(t) || /[olt<>r&]/i.test(t))) return ['mml', 'MML'];
   return ['abc', 'ABC'];
 }
@@ -418,8 +439,8 @@ function laneOf(yf){ const L = laneCount(); return Math.max(0, Math.min(L-1, Mat
 function laneY(lane){ const L = laneCount(); return (TOP + (BOT-TOP)*(1 - (lane+.5)/L))*H; }
 function baseMidi(lane){ const sc = SCALES[S.scale], n = sc.length; return ROOT + 12*Math.floor(lane/n) + sc[lane%n]; }
 function drumOf(lane){ return Math.min(4, Math.floor(lane / laneCount() * 5)); }
-function midiName(m){ return [SOL[m%12], LET[m%12] + (Math.floor(m/12)-1)]; }
-function laneLabel(inst, lane){ return INST[inst].gen === 'drum' ? [DRUMS[drumOf(lane)], ''] : midiName(baseMidi(lane) + (INST[inst].oct||0)); }
+function midiName(m){ const n = LET[m%12] + (Math.floor(m/12)-1); return LANG === 'en' ? [n, ''] : [SOL[m%12], n]; }
+function laneLabel(inst, lane){ return INST[inst].gen === 'drum' ? [drumName(drumOf(lane)), ''] : midiName(baseMidi(lane) + (INST[inst].oct||0)); }
 // what a pluck on string s at height yf sounds: fixed-note strings (songs) ignore the height
 function noteFor(s, yf){ const lane = laneOf(yf); return {lane, base: s.note != null ? s.note : baseMidi(lane)}; }
 
@@ -506,7 +527,7 @@ function out(node, xf){ node.connect(A.pans[Math.max(0, Math.min(4, Math.round((
 const MAXV = 24;
 function voiceStop(v, t){ try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .012); v.src.stop(t + .08); } catch(e){} }
 function wake(){ // a sound is about to play: bring a resting context back
-  if (!A.ctx){ hintOnce('화면을 한 번 누르면 소리가 다시 나요'); return false; }
+  if (!A.ctx){ hintOnce(TX('화면을 한 번 누르면 소리가 다시 나요', 'Tap the screen once to bring the sound back')); return false; }
   A.lastSound = performance.now(); if (A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); return true;
 }
 // let go of the speaker so other apps (navigation, music, calls) are heard: closed when the page is left,
@@ -583,7 +604,7 @@ function bkToggle(quiet){
   if (BK.on){ for (const k of [0, 2, 4]) drumBuf(k); for (const r of [0, 7, 9, 5, 8, 10]) WQ.push(() => bassBuf(36 + r)); pump();
     BK.step = 0; BK.next = A.ctx.currentTime + .12; BK.timer = setInterval(bkSched, 25); bkSched(); }
   $('#beatBtn').classList.toggle('on', BK.on); $('#beatBtn').setAttribute('aria-pressed', String(BK.on));
-  if (!quiet) hintOnce(BK.on ? '반주를 켰어요. 아무 줄이나 튕겨도 곡이 돼요' : '반주를 껐어요');
+  if (!quiet) hintOnce(BK.on ? TX('반주를 켰어요. 아무 줄이나 튕겨도 곡이 돼요', 'Backing on: any string you pluck now makes a song') : TX('반주를 껐어요', 'Backing off'));
 }
 // bowed voice: two detuned saws, a lowpass and a slow vibrato, held while a fingertip rubs the string
 function bowVoice(xf){
@@ -696,12 +717,12 @@ function bowTick(now, dt){
 }
 
 /* ---------- pads: drum spots around the edge of the screen, hit by a hand or a finger ---------- */
-const PAD_SOUNDS = [['d0','킥'],['d2','스네어'],['d4','하이햇'],['d1','탐'],['d3','클랩'],['d5','크래시'],['cC','C 화음'],['cG','G 화음'],['cAm','Am 화음'],['cF','F 화음'],['cDm','Dm 화음'],['cEm','Em 화음']];
+const PAD_SOUNDS = [['d0','킥','Kick'],['d2','스네어','Snare'],['d4','하이햇','Hi-hat'],['d1','탐','Tom'],['d3','클랩','Clap'],['d5','크래시','Crash'],['cC','C 화음','C chord'],['cG','G 화음','G chord'],['cAm','Am 화음','Am chord'],['cF','F 화음','F chord'],['cDm','Dm 화음','Dm chord'],['cEm','Em 화음','Em chord']];
 const CHORDS = {C:[60,64,67], G:[55,59,62], Am:[57,60,64], F:[53,57,60], Dm:[50,53,57], Em:[52,55,59]};
 const DRUM_COLOR = ['#ff6b6b', '#ffb347', '#5eead4', '#8ecbff', '#ff5ec4', '#ffe066'];
 const padInst = i => INST[i] && INST[i].gen !== 'drum' && !INST[i].bow ? i : 0;
 const padColor = p => p.s[0] === 'd' ? DRUM_COLOR[+p.s.slice(1)] : INST[padInst(p.inst)].color;
-const padName = p => p.s[0] === 'd' ? DRUM_NAMES[+p.s.slice(1)] : p.s.slice(1);
+const padName = p => p.s[0] === 'd' ? drumName(+p.s.slice(1)) : p.s.slice(1);
 function defaultPads(){
   const t = TOP + .01, b = BOT - .13, L = H >= W
     ? [[.02, t, .3, .11, 'd5'], [.35, t, .3, .08, 'd4'], [.68, t, .3, .11, 'd1'], [0, .42, .16, .15, 'd2'], [.84, .42, .16, .15, 'd3'], [.02, b, .3, .12, 'd0'], [.68, b, .3, .12, 'd0']]
@@ -742,28 +763,28 @@ function drawPad(p, now){
   if (f > 0){ const k = (1 - f)*16; g.strokeStyle = rgba(c, .6*f); g.lineWidth = 2; rrect({x:r.x - k, y:r.y - k, w:r.w + 2*k, h:r.h + 2*k}, rad + k); g.stroke(); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; const two = p.s[0] === 'c' && r.h > 46;
   g.font = `600 ${Math.max(12, Math.min(16, r.h*.28))}px "IBM Plex Sans KR",sans-serif`; g.fillStyle = `rgba(255,255,255,${.78 + .22*f})`; g.fillText(padName(p), r.x + r.w/2, r.y + r.h/2 - (two ? 8 : 0));
-  if (two){ g.font = '400 11px "IBM Plex Sans KR",sans-serif'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(INST[padInst(p.inst)].ko, r.x + r.w/2, r.y + r.h/2 + 10); }
+  if (two){ g.font = '400 11px "IBM Plex Sans KR",sans-serif'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(instName(padInst(p.inst)), r.x + r.w/2, r.y + r.h/2 + 10); }
   g.textAlign = 'left';
   if (edit){ g.fillStyle = c; g.beginPath(); g.arc(r.x + r.w, r.y + r.h, 8, 0, TAU); g.fill(); g.strokeStyle = '#0b0b10'; g.lineWidth = 2; g.beginPath(); g.moveTo(r.x + r.w - 3, r.y + r.h + 3); g.lineTo(r.x + r.w + 3, r.y + r.h - 3); g.stroke(); }
 }
 const padLive = (p, now) => p.hitAt && now - p.hitAt < 280;
 function padUI(){
-  $('#padToggle').textContent = S.padsOn ? '패드 끄기' : '패드 켜기';
+  $('#padToggle').textContent = S.padsOn ? TX('패드 끄기', 'Pads off') : TX('패드 켜기', 'Pads on');
   const ed = S.edit && !DEMO.on; $('#editBar').hidden = !ed; document.querySelector('.acts').hidden = ed || DEMO.on;
   $('#editBtn').classList.toggle('on', S.edit); $('#editBtn').setAttribute('aria-pressed', String(S.edit));
   $('#padAdd').hidden = $('#padReset').hidden = !S.padsOn;
 }
 function padsToggle(on){ S.padsOn = on ?? !S.padsOn; if (S.padsOn && !S.pads.length) S.pads = defaultPads(); padUI(); autosave();
-  hintOnce(S.padsOn ? '가장자리 패드를 손이나 손가락으로 쳐 보세요. 가운데 줄은 그대로예요' : '패드를 껐어요'); }
+  hintOnce(S.padsOn ? TX('가장자리 패드를 손이나 손가락으로 쳐 보세요. 가운데 줄은 그대로예요', 'Hit the pads around the edge with a hand or finger; the strings in the middle stay') : TX('패드를 껐어요', 'Pads off')); }
 // Playing never changes the layout; editing is where strings are hung, moved and removed, pads arranged and the instrument wheel turned
 function padEditToggle(on){
   S.edit = on ?? !S.edit;
   if (!S.edit){ S.wheel = null; S.arm = null; grabCancel(); if (S.live) S.live = null; }
-  padUI(); hintOnce(S.edit ? '편집 중이에요. 다 하면 편집 끝을 눌러요' : '연주 상태예요. 이제 쳐도 줄 배치가 바뀌지 않아요');
+  padUI(); hintOnce(S.edit ? TX('편집 중이에요. 다 하면 편집 끝을 눌러요', 'Editing. Press Done when you are finished') : TX('연주 상태예요. 이제 쳐도 줄 배치가 바뀌지 않아요', 'Playing. Strumming no longer changes the layout'));
 }
 function openPadMenu(p){
   S.padSel = p.id; const box = $('#padSounds'); box.textContent = '';
-  for (const [code, name] of PAD_SOUNDS){ const b = document.createElement('button'), i = document.createElement('i');
+  for (const [code, ko, en] of PAD_SOUNDS){ const name = TX(ko, en); const b = document.createElement('button'), i = document.createElement('i');
     i.style.setProperty('--c', code[0] === 'd' ? DRUM_COLOR[+code.slice(1)] : INST[padInst(S.inst)].color); b.append(i, document.createTextNode(name));
     b.dataset.s = code; b.setAttribute('aria-pressed', String(code === p.s)); box.append(b); }
   closePops(); $('#padMenu').hidden = false;
@@ -827,7 +848,7 @@ function loopTick(now){
 }
 function loopUI(){
   const b = $('#loop'); b.className = 'pill ' + (LP.state === 'off' ? '' : LP.state);
-  b.querySelector('span').textContent = LP.state === 'rec' ? '녹음 중' : LP.state === 'play' ? `${LP.len.toFixed(1)}초` : '루프';
+  b.querySelector('span').textContent = LP.state === 'rec' ? TX('녹음 중', 'Recording') : LP.state === 'play' ? TX(`${LP.len.toFixed(1)}초`, `${LP.len.toFixed(1)} s`) : TX('루프', 'Loop');
 }
 function loopBtn(){
   const now = performance.now()/1000;
@@ -870,28 +891,29 @@ let saveTimer = 0;
 function autosave(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (S.mode === 'cam' || S.mode === 'touch') store.set(KEY_CUR, snapshot()); }, 600); }
 function renderSaves(){
   const list = store.get(KEY_SAVES) || [], ul = $('#saveList');
-  $('#saveName').value = `나의 연주 ${list.length + 1}`;
+  $('#saveName').value = TX(`나의 연주 ${list.length + 1}`, `My take ${list.length + 1}`);
   ul.innerHTML = ''; $('#saveList').hidden = !list.length;
   const old = document.querySelector('.empty'); if (old) old.remove();
-  if (!list.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = '아직 저장한 연주가 없어요. 이름을 정하고 지금 저장을 눌러 보세요.'; ul.after(p); return; }
+  if (!list.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = TX('아직 저장한 연주가 없어요. 이름을 정하고 지금 저장을 눌러 보세요.', 'Nothing saved yet. Give it a name and press Save now.'); ul.after(p); return; }
   list.forEach((it, i) => {
     const li = document.createElement('li'), info = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
     b.textContent = it.name;
-    const d = new Date(it.at); sp.textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · 줄 ${it.state.strings.length}개${it.state.padsOn ? ` · 패드 ${it.state.pads.length}개` : ''}${it.state.loop ? ' · 루프' : ''}`;
+    const d = new Date(it.at), hm = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`, ns = it.state.strings.length, np = it.state.padsOn ? it.state.pads.length : 0;
+    sp.textContent = TX(`${d.getMonth()+1}월 ${d.getDate()}일 ${hm} · 줄 ${ns}개${np ? ` · 패드 ${np}개` : ''}${it.state.loop ? ' · 루프' : ''}`, `${d.toLocaleDateString('en', {month:'short', day:'numeric'})} ${hm} · ${ns} strings${np ? ` · ${np} pads` : ''}${it.state.loop ? ' · loop' : ''}`);
     info.append(b, sp);
-    const load = document.createElement('button'); load.textContent = '불러오기';
+    const load = document.createElement('button'); load.textContent = TX('불러오기', 'Load');
     load.onclick = () => { restore(it.state, true); autosave(); $('#saveSheet').hidden = true; };
-    const del = document.createElement('button'); del.textContent = '삭제'; del.className = 'del';
-    del.onclick = () => { if (!del.classList.contains('sure')){ del.classList.add('sure'); del.textContent = '정말 삭제'; return; }
+    const del = document.createElement('button'); del.textContent = TX('삭제', 'Delete'); del.className = 'del';
+    del.onclick = () => { if (!del.classList.contains('sure')){ del.classList.add('sure'); del.textContent = TX('정말 삭제', 'Really delete'); return; }
       const l = store.get(KEY_SAVES) || []; l.splice(i, 1); store.set(KEY_SAVES, l); renderSaves(); };
     li.append(info, load, del); ul.append(li);
   });
 }
 $('#saveForm').addEventListener('submit', e => {
   e.preventDefault();
-  const list = store.get(KEY_SAVES) || [], name = $('#saveName').value.trim() || `나의 연주 ${list.length + 1}`;
+  const list = store.get(KEY_SAVES) || [], name = $('#saveName').value.trim() || TX(`나의 연주 ${list.length + 1}`, `My take ${list.length + 1}`);
   list.unshift({name, at:Date.now(), state:snapshot()}); if (list.length > 40) list.length = 40;
-  $('#saveNote').textContent = store.set(KEY_SAVES, list) ? `"${name}" 저장했어요.` : '저장하지 못했어요. 브라우저의 사이트 데이터 저장이 꺼져 있을 수 있어요.';
+  $('#saveNote').textContent = store.set(KEY_SAVES, list) ? TX(`"${name}" 저장했어요.`, `Saved "${name}".`) : TX('저장하지 못했어요. 브라우저의 사이트 데이터 저장이 꺼져 있을 수 있어요.', 'Could not save. Site data storage may be turned off in this browser.');
   renderSaves();
 });
 
@@ -924,10 +946,10 @@ function decodeShare(code){
 }
 const SHARED = location.hash.startsWith('#s=') ? location.hash.slice(3) : null;
 $('#shareBtn').addEventListener('click', async () => {
-  const live = S.strings.filter(x => !x.dying).length; if (!live && !(S.padsOn && S.pads.length)){ $('#saveNote').textContent = '걸린 줄도 패드도 없어요. 줄을 걸거나 패드를 켜고 다시 눌러 주세요.'; return; }
+  const live = S.strings.filter(x => !x.dying).length; if (!live && !(S.padsOn && S.pads.length)){ $('#saveNote').textContent = TX('걸린 줄도 패드도 없어요. 줄을 걸거나 패드를 켜고 다시 눌러 주세요.', 'No strings or pads yet. Hang a string or turn the pads on, then press again.'); return; }
   const url = location.origin + location.pathname + '#s=' + shareCode();
-  if (navigator.share){ try { await navigator.share({title:'Air Strings 도전', text:'이 줄 배치로 쳐 봐요', url}); $('#saveNote').textContent = '링크를 보냈어요. 받은 사람이 열면 같은 줄 배치로 시작해요.'; return; } catch(e){ if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); $('#saveNote').textContent = '링크를 복사했어요. 받은 사람이 열면 같은 줄 배치로 시작해요.'; }
+  if (navigator.share){ try { await navigator.share({title:TX('Air Strings 도전', 'Air Strings challenge'), text:TX('이 줄 배치로 쳐 봐요', 'Play this layout'), url}); $('#saveNote').textContent = TX('링크를 보냈어요. 받은 사람이 열면 같은 줄 배치로 시작해요.', 'Link sent. Whoever opens it starts with the same layout.'); return; } catch(e){ if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); $('#saveNote').textContent = TX('링크를 복사했어요. 받은 사람이 열면 같은 줄 배치로 시작해요.', 'Link copied. Whoever opens it starts with the same layout.'); }
   catch(e){ $('#saveNote').textContent = url; }
 });
 
@@ -969,9 +991,9 @@ function recStart(){
     'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
   const mime = types.find(t => MediaRecorder.isTypeSupported?.(t)) || '';
   R.ext = mime.includes('mp4') ? 'mp4' : 'webm'; R.chunks = [];
-  if (S.mode === 'cam' && F.mode === 'none') hintOnce('얼굴을 가리려면 오른쪽 위 얼굴 버튼을 눌러요');
+  if (S.mode === 'cam' && F.mode === 'none') hintOnce(TX('얼굴을 가리려면 오른쪽 위 얼굴 버튼을 눌러요', 'To hide your face, use the face button at the top right'));
   try { R.rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6e6} : {}); }
-  catch(e){ R.rec = null; hintOnce('이 브라우저는 녹화를 지원하지 않아요.'); return; }
+  catch(e){ R.rec = null; hintOnce(TX('이 브라우저는 녹화를 지원하지 않아요.', 'This browser cannot record.')); return; }
   R.rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
   R.rec.onstop = recDone; R.rec.start(250); R.t0 = performance.now();
   MI.on = true; MI.t0 = A.ctx.currentTime; MI.ev = [];
@@ -979,11 +1001,12 @@ function recStart(){
 }
 function recStop(){ if (!R.rec || R.rec.state === 'inactive') return; S.strings.forEach(bowSegEnd); R.midi = MI.ev.slice(); MI.on = false; R.rec.stop(); }
 function recDone(){
-  $('#rec').classList.remove('on'); $('#rec span').textContent = '녹화'; recLabel = '';
+  $('#rec').classList.remove('on'); $('#rec span').textContent = TX('녹화', 'Record'); recLabel = '';
   R.blob = new Blob(R.chunks, {type:R.rec.mimeType || `video/${R.ext}`}); R.rec = null;
   if (R.url) URL.revokeObjectURL(R.url); R.url = URL.createObjectURL(R.blob);
   $('#recVideo').src = R.url; $('#recMidi').hidden = !R.midi.length;
-  $('#recNote').textContent = `${R.cv.width}×${R.cv.height} · ${(R.blob.size/1048576).toFixed(1)}MB · ${R.ext.toUpperCase()}${R.midi.length ? ` · MIDI 음 ${R.midi.length}개` : ''}. 휴대폰에서는 영상 저장을 누르면 공유 창에서 사진 앱에 저장할 수 있어요. MIDI는 GarageBand 같은 음악 앱에서 열려요.`;
+  const sz = `${R.cv.width}×${R.cv.height} · ${(R.blob.size/1048576).toFixed(1)}MB · ${R.ext.toUpperCase()}`;
+  $('#recNote').textContent = TX(`${sz}${R.midi.length ? ` · MIDI 음 ${R.midi.length}개` : ''}. 휴대폰에서는 영상 저장을 누르면 공유 창에서 사진 앱에 저장할 수 있어요. MIDI는 GarageBand 같은 음악 앱에서 열려요.`, `${sz}${R.midi.length ? ` · ${R.midi.length} MIDI notes` : ''}. On a phone, Save video opens the share sheet so it can go to Photos. The MIDI file opens in music apps such as GarageBand.`);
   $('#recSheet').hidden = false;
 }
 function compose(){
@@ -1007,7 +1030,7 @@ function compose(){
 }
 $('#rec').addEventListener('click', () => {
   if (R.rec){ recStop(); return; }
-  if (R.cd){ R.cd = 0; $('#rec span').textContent = '녹화'; return; }
+  if (R.cd){ R.cd = 0; $('#rec span').textContent = TX('녹화', 'Record'); return; }
   const m = $('#recMenu'), open = m.hidden; closePops(); recMenuUI(); m.hidden = !open;
 });
 $('#recGo').addEventListener('click', () => { closePops(); audioInit(); if (RP.count){ R.cd = performance.now(); R.cdLast = 0; } else recStart(); });
@@ -1022,9 +1045,10 @@ $('#recClose').addEventListener('click', () => { $('#recSheet').hidden = true; $
 $('#recSave').addEventListener('click', () => { if (R.blob) saveFile(R.blob, `${REPO}-${stamp()}.${R.ext}`); });
 
 /* ---------- face cover: masks, mosaic, blur, or no camera at all ---------- */
-const FACE_MODES = [['none','그대로'],['mask','가면'],['pixel','모자이크'],['blur','흐림'],['hide','카메라 숨기기 (가장 확실)']];
+const FACE_MODES = [['none','그대로','As is'],['mask','가면','Mask'],['pixel','모자이크','Mosaic'],['blur','흐림','Blur'],['hide','카메라 숨기기 (가장 확실)','Hide camera (safest)']];
 // swiping a hand across the face turns to the next one, like face-changing opera
-const MASKS = [['fox','여우'],['capy','카피바라'],['shiba','시바'],['hippo','아기 하마'],['cryCat','우는 고양이'],['shades','선글라스'],['potato','감자'],['bag','종이봉투'],['skull','해골'],['alien','외계인'],['opRed','변검 · 홍'],['opBlue','변검 · 청'],['opGold','변검 · 금'],['opMono','변검 · 흑백'],['robot','로봇'],['moon','달님']];
+const MASKS = [['fox','여우','Fox'],['capy','카피바라','Capybara'],['shiba','시바','Shiba'],['hippo','아기 하마','Baby hippo'],['cryCat','우는 고양이','Crying cat'],['shades','선글라스','Shades'],['potato','감자','Potato'],['bag','종이봉투','Paper bag'],['skull','해골','Skull'],['alien','외계인','Alien'],['opRed','변검 · 홍','Opera · red'],['opBlue','변검 · 청','Opera · blue'],['opGold','변검 · 금','Opera · gold'],['opMono','변검 · 흑백','Opera · mono'],['robot','로봇','Robot'],['moon','달님','Moon']];
+const maskName = i => TX(MASKS[i][1], MASKS[i][2]);
 const OLD_MASKS = ['fox','opRed','opBlue','opGold','opMono','robot','moon']; // saved choices from before the list grew
 const MASK_COLOR = {capy:'#c08a57', shiba:'#e39a4a', hippo:'#b9adc4', cryCat:'#7cc7ff', shades:'#ffcc33', potato:'#c9a063', bag:'#c9a26b', skull:'#f3efe6', alien:'#8fdc6a', fox:'#ff9f45', opRed:'#e0283c', opBlue:'#3d7bff', opGold:'#ffc83d', opMono:'#ffffff', robot:'#c9ced8', moon:'#ffe9a0'};
 const FACE_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
@@ -1041,7 +1065,7 @@ async function loadFace(){
     try { F.det = await FaceDetector.createFromOptions(files, o('GPU')); } catch(e){ F.det = await FaceDetector.createFromOptions(files, o('CPU')); }
     return F.det;
   })();
-  try { return await F.loading; } catch(e){ F.loading = null; F.failed = true; hintOnce('얼굴 인식을 불러오지 못했어요. 카메라 숨기기를 써 주세요'); return null; }
+  try { return await F.loading; } catch(e){ F.loading = null; F.failed = true; hintOnce(TX('얼굴 인식을 불러오지 못했어요. 카메라 숨기기를 써 주세요', 'Face tracking could not load. Use Hide camera instead')); return null; }
 }
 // two hands for one player; four once a second face has been in view for a moment, back to two a few seconds after it leaves
 const HN = {n:2, want:2, since:0};
@@ -1049,7 +1073,7 @@ function handsWanted(faces, now){
   const w = faces >= 2 ? 4 : 2; if (w !== HN.want){ HN.want = w; HN.since = now; }
   if (HN.want !== HN.n && tracking() && now - HN.since > (HN.want === 4 ? 800 : 3000)){
     HN.n = HN.want; if (landmarker) try { landmarker.setOptions({numHands:HN.n}); } catch(e){}
-    hintOnce(HN.n === 4 ? '두 사람이 보여서 손을 4개까지 찾아요' : '한 사람이라 손을 2개만 찾아요');
+    hintOnce(HN.n === 4 ? TX('두 사람이 보여서 손을 4개까지 찾아요', 'Two people in view: looking for up to four hands') : TX('한 사람이라 손을 2개만 찾아요', 'One person: looking for two hands'));
   }
 }
 function setFace(m){
@@ -1061,14 +1085,14 @@ function setFace(m){
   if (masky(m)) loadFace();
 }
 function saveFacePref(){ store.set(KEY_FACE, {mode:F.mode, mask:MASKS[F.mask][0], size:F.size}); }
-function maskGridUI(){ const g0 = $('#maskGrid'); if (!g0.children.length) g0.innerHTML = MASKS.map(([id, ko], i) => `<button data-i="${i}">${ko.replace('변검 · ', '변검 ')}</button>`).join('');
+function maskGridUI(){ const g0 = $('#maskGrid'); if (!g0.children.length) g0.innerHTML = MASKS.map((m, i) => `<button data-i="${i}">${maskName(i).replace(' · ', ' ')}</button>`).join('');
   [...g0.children].forEach((b, i) => b.setAttribute('aria-pressed', String(F.mode === 'mask' && i === F.mask))); }
 $('#maskGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.mask = +b.dataset.i; setFace('mask'); });
 function faceSizeUI(){ maskGridUI(); [...$('#maskSize').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === F.size))); }
 $('#maskSize').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.size = b.dataset.z; saveFacePref(); faceSizeUI(); });
 function faceMenuUI(){ faceSizeUI();
   [...$('#faceList').children].forEach(b => { b.setAttribute('aria-current', b.dataset.m === F.mode);
-    if (b.dataset.m === 'mask') b.textContent = `가면 · ${MASKS[F.mask][1]}`; });
+    if (b.dataset.m === 'mask') b.textContent = `${TX('가면', 'Mask')} · ${maskName(F.mask)}`; });
 }
 function swapMask(dir, now, f){
   F.swap = {from:F.mask, t0:now, dir:dir || 1}; F.swapAt = now;
@@ -1076,7 +1100,7 @@ function swapMask(dir, now, f){
   whoosh(f ? f.x/W : .5);
   if (f){ const c = MASK_COLOR[MASKS[F.mask][0]];
     for (let i=0;i<26;i++){ const a = Math.random()*TAU, sp = 120 + Math.random()*260; S.sparks.push({x:f.x + Math.cos(a)*f.w*.8, y:f.y + Math.sin(a)*f.h*.9, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 60, life:1, color:c}); } }
-  hintOnce(`${MASKS[F.mask][1]} · 손으로 얼굴을 스윽 쓸면 다음 가면`);
+  hintOnce(TX(`${maskName(F.mask)} · 손으로 얼굴을 스윽 쓸면 다음 가면`, `${maskName(F.mask)} · sweep a palm across your face for the next`));
 }
 // a hand (or a finger on the screen) crossing the face's centre line fast enough turns the mask
 function faceSwipe(p0, p1, dt, now){
@@ -1558,8 +1582,8 @@ function grabEnd(now){
   const g0 = S.grab; if (!g0) return; S.grab = null;
   const s = S.strings.find(x => x.id === g0.sid); if (!s) return; s.held = false;
   const bin = binPos();
-  if (D(g0.p, bin) < bin.r*1.3){ removeString(s, now); hintOnce('줄을 지웠어요'); return; }
-  if (D(px(s.a), px(s.b)) < Math.min(W, H)*.06){ s.a = g0.orig.a; s.b = g0.orig.b; hintOnce('너무 짧아서 되돌렸어요'); return; }
+  if (D(g0.p, bin) < bin.r*1.3){ removeString(s, now); hintOnce(TX('줄을 지웠어요', 'String removed')); return; }
+  if (D(px(s.a), px(s.b)) < Math.min(W, H)*.06){ s.a = g0.orig.a; s.b = g0.orig.b; hintOnce(TX('너무 짧아서 되돌렸어요', 'Too short, put back')); return; }
   const m = MID(px(s.a), px(s.b)); play(s.inst, noteFor(s, m.y/H), .45, m.x/W); excite(s, .5, .5, now); autosave();
 }
 function drawBin(at){
@@ -1632,7 +1656,7 @@ function ptrEnd(e){
   clearTimeout(ptrs.get(e.pointerId).hold);
   const d0 = S.padDrag; if (d0 && d0.pid === e.pointerId){ S.padDrag = null; const pd = S.pads.find(q => q.id === d0.id);
     if (pd && !d0.moved && performance.now() - d0.t0 < 450) openPadMenu(pd);
-    else if (pd && d0.mode === 'move' && D(d0.p, binPos()) < binPos().r*1.3){ S.pads = S.pads.filter(q => q !== pd); hintOnce('패드를 지웠어요'); }
+    else if (pd && d0.mode === 'move' && D(d0.p, binPos()) < binPos().r*1.3){ S.pads = S.pads.filter(q => q !== pd); hintOnce(TX('패드를 지웠어요', 'Pad removed')); }
     autosave(); }
   if (S.grab && S.grab.src === 'touch' && S.grab.id === e.pointerId) grabEnd(performance.now());
   if (S.live && S.live.src === 'touch') commitLive();
@@ -1651,7 +1675,7 @@ function pageAway(){
 }
 async function pageBack(){
   if (S.camAway && S.mode === 'cam'){ S.camAway = false; try { await openCam(S.facing); } catch(e){} }
-  if (S.mode === 'cam' || S.mode === 'touch') hintOnce('화면을 한 번 누르면 소리가 다시 나요');
+  if (S.mode === 'cam' || S.mode === 'touch') hintOnce(TX('화면을 한 번 누르면 소리가 다시 나요', 'Tap the screen once to bring the sound back'));
 }
 
 /* ---------- drawing ---------- */
@@ -1761,14 +1785,14 @@ function drawSong(now){
   if (sg.done){
     const f = Math.min(1, (now - sg.at)/500);
     g.font = `400 ${Math.min(64, W*.14)}px "Black Han Sans",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = `rgba(255,209,102,${f})`; g.fillText('완주!', W/2, H*.68); g.textAlign = 'left'; return;
+    g.fillStyle = `rgba(255,209,102,${f})`; g.fillText(TX('완주!', 'Done!'), W/2, H*.68); g.textAlign = 'left'; return;
   }
   const show = (k, strong) => {
     const s = S.strings.find(x => !x.dying && x.note === notes[k]); if (!s) return;
     const m = MID(px(s.a), px(s.b)), r = strong ? 20 + 5*Math.sin(now/140) : 12;
     g.strokeStyle = strong ? '#fff' : 'rgba(255,255,255,.35)'; g.lineWidth = strong ? 3 : 2;
     g.beginPath(); g.arc(m.x, m.y, r, 0, TAU); g.stroke();
-    if (strong){ g.font = '600 14px "IBM Plex Sans KR",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('여기', m.x, m.y - r - 10); g.textAlign = 'left'; }
+    if (strong){ g.font = '600 14px "IBM Plex Sans KR",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(TX('여기', 'Here'), m.x, m.y - r - 10); g.textAlign = 'left'; }
   };
   if (sg.i + 1 < notes.length && notes[sg.i+1] !== notes[sg.i]) show(sg.i + 1, false);
   show(sg.i, true);
@@ -1817,9 +1841,9 @@ function drawWheel(now){
   for (let i=0;i<n;i++){
     const ang = -Math.PI/2 + (i - w.cur - res)*step, x = c.x + Math.cos(ang)*R0, y = c.y + Math.sin(ang)*R0, on = i === w.cur;
     g.fillStyle = on ? INST[i].color : rgba(INST[i].color, .35); g.beginPath(); g.arc(x, y, on ? 26 : 18, 0, TAU); g.fill();
-    g.fillStyle = on ? '#0b0b10' : 'rgba(255,255,255,.85)'; g.font = `600 ${on ? 14 : 11}px "IBM Plex Sans KR",sans-serif`; g.fillText(INST[i].ko, x, y);
+    g.fillStyle = on ? '#0b0b10' : 'rgba(255,255,255,.85)'; g.font = `600 ${on ? 14 : 11}px "IBM Plex Sans KR",sans-serif`; g.fillText(instName(i), x, y);
   }
-  g.fillStyle = '#fff'; g.font = '600 13px "IBM Plex Sans KR",sans-serif'; g.fillText('돌리고 · 주먹으로 확정', c.x, c.y + R0 + 46);
+  g.fillStyle = '#fff'; g.font = '600 13px "IBM Plex Sans KR",sans-serif'; g.fillText(TX('돌리고 · 주먹으로 확정', 'Turn · fist to choose'), c.x, c.y + R0 + 46);
   g.textAlign = 'left';
 }
 function drawSparks(dt){
@@ -1876,8 +1900,8 @@ function frame(now){
     if (lb !== recLabel){ recLabel = lb; $('#rec span').textContent = lb; } if (s >= RP.len) recStop(); }
   drawCountdown(now); drawGrab(now);
   if (DEBUG && S.mode === 'cam'){
-    const t = TW.on ? `worker ${TW.gpu ? 'GPU' : 'CPU'} · 손 ${TW.ms.toFixed(0)}ms · 왕복 ${TW.rt.toFixed(0)}ms · 프레임 준비 ${TW.bmp.toFixed(0)}ms` : `page ${MAIN.gpu ? 'GPU' : 'CPU'} · 손 ${MAIN.ms.toFixed(0)}ms`;
-    g.font = '600 12px "IBM Plex Sans KR",sans-serif'; g.textBaseline = 'top'; const line = `${t} · ${(1000/Math.max(1, Q.ema)).toFixed(0)}fps · 해상도 ${Q.dpr}x · 손 ${S.hands.length}/${HN.n}`;
+    const t = TW.on ? `worker ${TW.gpu ? 'GPU' : 'CPU'} · hands ${TW.ms.toFixed(0)}ms · round trip ${TW.rt.toFixed(0)}ms · frame ${TW.bmp.toFixed(0)}ms` : `page ${MAIN.gpu ? 'GPU' : 'CPU'} · hands ${MAIN.ms.toFixed(0)}ms`;
+    g.font = '600 12px "IBM Plex Sans KR",sans-serif'; g.textBaseline = 'top'; const line = `${t} · ${(1000/Math.max(1, Q.ema)).toFixed(0)}fps · canvas ${Q.dpr}x · hands ${S.hands.length}/${HN.n}`;
     g.fillStyle = 'rgba(7,8,13,.75)'; g.fillRect(padL, barPadTop + 58, g.measureText(line).width + 12, 20); g.fillStyle = '#7cf0c9'; g.fillText(line, padL + 6, barPadTop + 62);
   }
   if (A.ctx && A.ctx.state === 'running' && !BK.on && !R.rec && !R.cd && now - (A.lastSound || now) > 60000 && !S.strings.some(s => s.bowV)) releaseAudio(false);
@@ -1890,20 +1914,20 @@ function hint(now){
   const sg = S.song;
   if (DEMO.on) t = DEMO.cap;
   else if (now < hintUntil) t = hintMsg;
-  else if (S.wheel) t = `악기 바퀴: ${INST[S.wheel.cur].ko} · 손을 돌려 고르고 주먹을 쥐면 확정`;
-  else if (S.edit) t = S.mode === 'touch' ? `편집: 두 손가락으로 줄 걸기 · 줄 끝을 끌어 옮기기 · 길게 눌러 통째로 · 휴지통에 놓으면 지우기${S.padsOn ? ' · 패드는 끌어 옮기고 탭해서 소리 바꾸기' : ''}`
-    : `편집: 양손을 집고 잠깐 멈췄다 벌리면 줄 · 줄 끝을 집고 멈추면 옮기기 · 휴지통에 놓으면 지우기 · 손바닥 펴고 멈추면 악기 바퀴`;
-  else if (S.grab) t = '끌어서 옮겨요 · 위쪽 휴지통에 놓으면 지워져요';
-  else if (S.live) t = '벌린 채로 손을 놓으면 줄이 걸려요';
-  else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = '손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요';
-  else if (masky(F.mode) && S.mode === 'cam' && !F.det && !F.failed) t = '얼굴 인식 모델을 불러오는 중…';
-  else if (sg && SG(sg.k) && sg.done) t = `${SG(sg.k).ko} 완주! 곡 버튼에서 다시 하거나 다른 곡을 골라요`;
-  else if (sg && SG(sg.k)){ const so = SG(sg.k), m = so.notes[sg.i]; t = `${so.ko} ${sg.i + 1}/${so.notes.length} · 다음 음: ${midiName(m)[0]}`; }
-  else if (INST[S.inst].bow) t = '첼로: 줄을 손끝으로 문지르면 길게 울려요. 빠를수록 크게';
-  else if (S.mode === 'touch') t = '한 손가락으로 쓸면 튕기기 · 줄을 걸거나 옮기려면 연필 버튼';
-  else if (!tracking()) t = '손 추적 모델을 불러오는 중…';
-  else if (!S.hands.length) t = '양손을 화면에 보여 주세요';
-  else t = S.padsOn ? '검지로 줄을 튕기고 가장자리 패드를 쳐요 · 배치를 바꾸려면 연필 버튼' : '검지로 줄을 그어 튕겨요 · 줄을 걸거나 옮기려면 연필 버튼';
+  else if (S.wheel) t = TX(`악기 바퀴: ${instName(S.wheel.cur)} · 손을 돌려 고르고 주먹을 쥐면 확정`, `Instrument wheel: ${instName(S.wheel.cur)} · turn your hand, make a fist to choose`);
+  else if (S.edit) t = S.mode === 'touch' ? TX(`편집: 두 손가락으로 줄 걸기 · 줄 끝을 끌어 옮기기 · 길게 눌러 통째로 · 휴지통에 놓으면 지우기${S.padsOn ? ' · 패드는 끌어 옮기고 탭해서 소리 바꾸기' : ''}`, `Editing: two fingers hang a string · drag an end to move it · press and hold to carry it · drop on the bin to remove${S.padsOn ? ' · drag pads, tap one for its sound' : ''}`)
+    : TX(`편집: 양손을 집고 잠깐 멈췄다 벌리면 줄 · 줄 끝을 집고 멈추면 옮기기 · 휴지통에 놓으면 지우기 · 손바닥 펴고 멈추면 악기 바퀴`, `Editing: pinch both hands, hold, pull apart for a string · pinch an end and hold to move it · drop on the bin to remove · hold an open palm still for the instrument wheel`);
+  else if (S.grab) t = TX('끌어서 옮겨요 · 위쪽 휴지통에 놓으면 지워져요', 'Drag to move · drop on the bin at the top to remove');
+  else if (S.live) t = TX('벌린 채로 손을 놓으면 줄이 걸려요', 'Let go to hang the string');
+  else if (F.mode === 'mask' && S.mode === 'cam' && F.det && F.faces.length && now - F.swapAt > 4000 && !S.hands.length) t = TX('손으로 얼굴 앞을 스윽 쓸면 가면이 바뀌어요', 'Sweep an open palm across your face to change the mask');
+  else if (masky(F.mode) && S.mode === 'cam' && !F.det && !F.failed) t = TX('얼굴 인식 모델을 불러오는 중…', 'Loading face tracking…');
+  else if (sg && SG(sg.k) && sg.done) t = TX(`${songName(SG(sg.k))} 완주! 곡 버튼에서 다시 하거나 다른 곡을 골라요`, `${songName(SG(sg.k))} done! Play it again or pick another from Song`);
+  else if (sg && SG(sg.k)){ const so = SG(sg.k), m = so.notes[sg.i]; t = `${songName(so)} ${sg.i + 1}/${so.notes.length} · ${TX('다음 음', 'next')}: ${midiName(m)[0]}`; }
+  else if (INST[S.inst].bow) t = TX('첼로: 줄을 손끝으로 문지르면 길게 울려요. 빠를수록 크게', 'Cello: rub a string with a fingertip to bow it; faster is louder');
+  else if (S.mode === 'touch') t = TX('한 손가락으로 쓸면 튕기기 · 줄을 걸거나 옮기려면 연필 버튼', 'Swipe a finger to pluck · the pencil button hangs and moves strings');
+  else if (!tracking()) t = TX('손 추적 모델을 불러오는 중…', 'Loading hand tracking…');
+  else if (!S.hands.length) t = TX('양손을 화면에 보여 주세요', 'Show both hands to the camera');
+  else t = S.padsOn ? TX('검지로 줄을 튕기고 가장자리 패드를 쳐요 · 배치를 바꾸려면 연필 버튼', 'Pluck with your index finger and hit the edge pads · the pencil button edits') : TX('검지로 줄을 그어 튕겨요 · 줄을 걸거나 옮기려면 연필 버튼', 'Sweep your index finger to pluck · the pencil button hangs and moves strings');
   if (el.textContent !== t) el.textContent = t;
 }
 
@@ -1926,19 +1950,19 @@ function demoPose(t){
   const strum = (u, n, x0) => { const ph = (u*n) % 1, x = x0 + .12*(Math.floor(u*n) % 3);
     if (ph < .4) point(x, L(.12, .86, ph/.4)); else point(L(x, .97, (ph - .4)/.15), L(.86, .12, (ph - .4)/.6)); };
   let cap = '', face = null;
-  if (t < 1.2){ cap = '데모예요. 가상의 손이 연주법을 보여 드려요'; hand(.32, .6, 'open', 0, -1); hand(.68, .6, 'open'); }
-  else if (t < 3){ const u = (t - 1.6)/1.4; cap = '편집 상태에서 양손 엄지·검지를 집고 잠깐 멈췄다가 벌리면'; hand(L(.42, .12, u), L(.58, .64, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.58, .5, u), 'pinch'); }
-  else if (t < 3.6){ cap = '손을 놓으면 줄이 걸려요'; hand(.12, .64, 'pinch', 0, -1); hand(.88, .5, 'open'); }
-  else if (t < 5.4){ const u = (t - 4)/1.4; cap = '높이가 곧 음이에요. 위쪽일수록 높은 음'; hand(L(.42, .12, u), L(.34, .3, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.34, .38, u), 'pinch'); }
-  else if (t < 6){ cap = '줄 하나 더'; hand(.12, .3, 'pinch', 0, -1); hand(.88, .38, 'open'); }
-  else if (t < 8.6){ cap = '검지로 그으면 튕겨요. 세게 쓸면 번쩍'; strum((t - 6)/2.6, 3, .3); }
+  if (t < 1.2){ cap = TX('데모예요. 가상의 손이 연주법을 보여 드려요', 'Demo: virtual hands show how to play'); hand(.32, .6, 'open', 0, -1); hand(.68, .6, 'open'); }
+  else if (t < 3){ const u = (t - 1.6)/1.4; cap = TX('편집 상태에서 양손 엄지·검지를 집고 잠깐 멈췄다가 벌리면', 'In editing, pinch both hands, hold still a moment, then pull apart'); hand(L(.42, .12, u), L(.58, .64, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.58, .5, u), 'pinch'); }
+  else if (t < 3.6){ cap = TX('손을 놓으면 줄이 걸려요', 'Let go and the string hangs'); hand(.12, .64, 'pinch', 0, -1); hand(.88, .5, 'open'); }
+  else if (t < 5.4){ const u = (t - 4)/1.4; cap = TX('높이가 곧 음이에요. 위쪽일수록 높은 음', 'Height is pitch: higher up, higher note'); hand(L(.42, .12, u), L(.34, .3, u), 'pinch', 0, -1); hand(L(.58, .88, u), L(.34, .38, u), 'pinch'); }
+  else if (t < 6){ cap = TX('줄 하나 더', 'One more string'); hand(.12, .3, 'pinch', 0, -1); hand(.88, .38, 'open'); }
+  else if (t < 8.6){ cap = TX('검지로 그으면 튕겨요. 세게 쓸면 번쩍', 'Sweep a finger to pluck; strum hard for a flash'); strum((t - 6)/2.6, 3, .3); }
   else if (t < 12){ const r = t < 9.6 ? 0 : t < 10.8 ? L(0, .95, (t - 9.6)/1.2) : .95;
-    cap = t < 9.6 ? '손바닥을 펴고 잠깐 멈추면 악기 바퀴' : t < 11.3 ? '손을 돌려 악기를 고르고' : '주먹을 쥐면 확정'; hand(.3, .42, t < 11.3 ? 'open' : 'fist', r, -1); }
-  else if (t < 14.4){ cap = `${INST[S.inst].ko}로 바뀌었어요`; strum((t - 12)/2.4, 3, .35); }
-  else if (t < 15.8){ cap = '줄 끝을 집고 잠깐 멈췄다가 위쪽 휴지통에 놓으면 지워져요'; const bn = binPos(), u = (t - 15)/.6;
+    cap = t < 9.6 ? TX('손바닥을 펴고 잠깐 멈추면 악기 바퀴', 'Hold an open palm still for the instrument wheel') : t < 11.3 ? TX('손을 돌려 악기를 고르고', 'Turn your hand to pick an instrument') : TX('주먹을 쥐면 확정', 'Make a fist to choose'); hand(.3, .42, t < 11.3 ? 'open' : 'fist', r, -1); }
+  else if (t < 14.4){ cap = TX(`${instName(S.inst)}로 바뀌었어요`, `Now it is the ${instName(S.inst)}`); strum((t - 12)/2.4, 3, .35); }
+  else if (t < 15.8){ cap = TX('줄 끝을 집고 잠깐 멈췄다가 위쪽 휴지통에 놓으면 지워져요', 'Pinch a string end, hold, and drop it on the bin to remove it'); const bn = binPos(), u = (t - 15)/.6;
     const x = t < 15 ? .88*W : L(.88*W, bn.x, u), y = t < 15 ? .5*H : L(.5*H, bn.y, u); hs.push(mkHand(x + .45*s, y + .35*s, s, t < 14.6 || t > 15.65 ? 'open' : 'pinch')); }
   else { const fy = .2; face = {x:.5*W, y:fy*H, w:Math.min(W, H)*.3, h:Math.min(W, H)*.32};
-    cap = '얼굴은 가면으로 가릴 수 있어요. 손으로 얼굴 앞을 스윽 쓸면 변검';
+    cap = TX('얼굴은 가면으로 가릴 수 있어요. 손으로 얼굴 앞을 스윽 쓸면 변검', 'Masks hide your face; sweep a palm across it to change masks');
     const sw = [[16.4, 1], [18.2, -1], [20, 1]].find(([a]) => t >= a - .5 && t < a + .7);
     if (sw){ const [a, d] = sw, u = (t - a)/.28; palmAt(d > 0 ? L(.06, .94, u) : L(.94, .06, u), fy + .02, 'open'); } }
   return {hands:hs, cap, face};
@@ -1963,53 +1987,54 @@ function demoEnd(){
   S.mode = 'off'; const p = DEMO.prev; S.strings = p.strings; S.song = p.song; S.scale = p.scale; F.mode = p.fmode; F.mask = p.mask; setInst(p.inst);
   S.edit = p.edit; S.padsOn = p.pads; S.arm = null; grabCancel(); padUI();
   document.querySelector('.acts').hidden = false; $('#demoStop').hidden = true; $('#foot').hidden = true; $('#sheet').hidden = false;
-  $('#startDemo').textContent = '데모 다시 보기';
+  DEMO.seen = true; $('#demoLabel').textContent = TX('데모 다시 보기', 'Watch the demo again');
 }
 $('#startDemo').addEventListener('click', demoStart);
 $('#demoStop').addEventListener('click', demoEnd);
 
 /* ---------- UI ---------- */
 function setInst(i){
-  if (S.inst !== i) warm(i); S.inst = i; const b = $('#instBtn'); b.style.setProperty('--c', INST[i].color); b.querySelector('span').textContent = INST[i].ko;
+  if (S.inst !== i) warm(i); S.inst = i; const b = $('#instBtn'); b.style.setProperty('--c', INST[i].color); b.querySelector('span').textContent = instName(i);
   [...$('#menu').children].forEach((m, k) => m.setAttribute('aria-current', k === i));
   autosave();
 }
-$('#menu').innerHTML = INST.map((x, i) => `<button style="--c:${x.color}" data-i="${i}"><i></i>${x.ko}</button>`).join('');
+function buildInstMenu(){ $('#menu').innerHTML = INST.map((x, i) => `<button style="--c:${x.color}" data-i="${i}" aria-current="${i === S.inst}"><i></i>${instName(i)}</button>`).join(''); }
+buildInstMenu();
 $('#menu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setInst(+b.dataset.i); previewInst(); closePops(); });
 $('#instBtn').addEventListener('click', () => { const m = $('#menu'), open = m.hidden; closePops(); m.hidden = !open; $('#instBtn').setAttribute('aria-expanded', String(open)); });
 function songMenuUI(){
   const m = $('#songMenu'); m.textContent = '';
   const small = t => { const e = document.createElement('small'); e.textContent = t; m.append(e); };
   const btn = (t, i, cls) => { const b = document.createElement('button'); b.textContent = t; b.dataset.i = i; if (cls) b.className = cls; m.append(b); };
-  small('줄이 계단처럼 걸리고 다음 음이 빛나요. 지금 걸린 줄은 바뀌니 먼저 저장함에 저장하세요.');
-  SONGS.forEach((s, i) => btn(s.ko, i));
-  if (MYSONGS.length){ small('내가 입력한 곡'); MYSONGS.forEach((s, i) => btn(s.ko, SONGS.length + i)); }
-  btn('+ 계이름·악보 붙여넣기', 'new', 'add'); btn('곡 끄기', -1);
+  small(TX('줄이 계단처럼 걸리고 다음 음이 빛나요. 지금 걸린 줄은 바뀌니 먼저 저장함에 저장하세요.', 'The notes hang as steps and the next one lights up. This replaces the current strings, so save first.'));
+  SONGS.forEach((s, i) => btn(songName(s), i));
+  if (MYSONGS.length){ small(TX('내가 입력한 곡', 'My songs')); MYSONGS.forEach((s, i) => btn(s.ko, SONGS.length + i)); }
+  btn(TX('+ 계이름·악보 붙여넣기', '+ Paste a sheet'), 'new', 'add'); btn(TX('곡 끄기', 'Song off'), -1);
 }
 $('#songMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closePops();
   if (b.dataset.i === 'new'){ openSongSheet(); return; }
   const i = +b.dataset.i; if (i < 0) { songStop(); autosave(); } else songStart(i); });
-function openSongSheet(){ songTitleAuto = true; $('#songText').value = ''; $('#songTitle').value = `내 곡 ${MYSONGS.length + 1}`; $('#songMsg').textContent = ''; renderMySongs(); $('#songSheet').hidden = false; }
+function openSongSheet(){ songTitleAuto = true; $('#songText').value = ''; $('#songTitle').value = TX(`내 곡 ${MYSONGS.length + 1}`, `My song ${MYSONGS.length + 1}`); $('#songMsg').textContent = ''; renderMySongs(); $('#songSheet').hidden = false; }
 function renderMySongs(){
   const ul = $('#mySongList'); ul.textContent = ''; ul.hidden = !MYSONGS.length;
   MYSONGS.forEach((so, i) => {
     const li = document.createElement('li'), info = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
-    b.textContent = so.ko; sp.textContent = `${so.notes.length}음 · ` + so.notes.slice(0, 8).map(n => midiName(n)[0]).join(' ') + (so.notes.length > 8 ? ' …' : '');
+    b.textContent = so.ko; sp.textContent = TX(`${so.notes.length}음 · `, `${so.notes.length} notes · `) + so.notes.slice(0, 8).map(n => midiName(n)[0]).join(' ') + (so.notes.length > 8 ? ' …' : '');
     info.append(b, sp);
-    const go = document.createElement('button'); go.textContent = '치기'; go.onclick = () => { $('#songSheet').hidden = true; songStart(SONGS.length + i); };
-    const del = document.createElement('button'); del.textContent = '삭제'; del.className = 'del';
-    del.onclick = () => { if (!del.classList.contains('sure')){ del.classList.add('sure'); del.textContent = '정말 삭제'; return; }
+    const go = document.createElement('button'); go.textContent = TX('치기', 'Play'); go.onclick = () => { $('#songSheet').hidden = true; songStart(SONGS.length + i); };
+    const del = document.createElement('button'); del.textContent = TX('삭제', 'Delete'); del.className = 'del';
+    del.onclick = () => { if (!del.classList.contains('sure')){ del.classList.add('sure'); del.textContent = TX('정말 삭제', 'Really delete'); return; }
       if (S.song && S.song.k >= SONGS.length) songStop();
       MYSONGS.splice(i, 1); store.set(KEY_SONGS, MYSONGS); renderMySongs(); songMenuUI(); };
     li.append(info, go, del); ul.append(li);
   });
 }
 function songReport(r){
-  if (!r.notes.length) return r.bad.length ? `읽을 수 있는 음이 없어요 (${r.fmt} 형식으로 읽어 봤어요)` : '';
-  let t = `${r.fmt} 형식으로 읽었어요 · ${r.notes.length}음 · 줄 ${new Set(r.notes).size}개`;
-  if (r.shift) t += ` · ${Math.abs(r.shift)}옥타브 ${r.shift > 0 ? '올려서' : '내려서'} 맞췄어요`;
-  if (r.folded) t += ` · 범위 밖 ${r.folded}음은 옥타브를 옮겼어요`;
-  if (r.bad.length) t += ` · 건너뛴 부분: ${r.bad.slice(0, 4).join(' ')}`;
+  if (!r.notes.length) return r.bad.length ? TX(`읽을 수 있는 음이 없어요 (${r.fmt} 형식으로 읽어 봤어요)`, `No notes found (read as ${r.fmt})`) : '';
+  let t = TX(`${r.fmt} 형식으로 읽었어요 · ${r.notes.length}음 · 줄 ${new Set(r.notes).size}개`, `Read as ${r.fmt} · ${r.notes.length} notes · ${new Set(r.notes).size} strings`);
+  if (r.shift) t += TX(` · ${Math.abs(r.shift)}옥타브 ${r.shift > 0 ? '올려서' : '내려서'} 맞췄어요`, ` · moved ${r.shift > 0 ? 'up' : 'down'} ${Math.abs(r.shift)} octave${Math.abs(r.shift) > 1 ? 's' : ''} to fit`);
+  if (r.folded) t += TX(` · 범위 밖 ${r.folded}음은 옥타브를 옮겼어요`, ` · ${r.folded} notes out of range moved by octaves`);
+  if (r.bad.length) t += ` · ${TX('건너뛴 부분', 'skipped')}: ${r.bad.slice(0, 4).join(' ')}`;
   return t;
 }
 let songTitleAuto = true;
@@ -2020,8 +2045,8 @@ $('#songText').addEventListener('input', () => {
 });
 $('#songForm').addEventListener('submit', e => {
   e.preventDefault();
-  const r = parseSong($('#songText').value), name = $('#songTitle').value.trim().slice(0, 40) || `내 곡 ${MYSONGS.length + 1}`;
-  if (!r.notes.length){ $('#songMsg').textContent = '읽을 수 있는 음이 없어요. 예: 미레도레 미미미 레레레 또는 MML@t120l8edcdeee'; return; }
+  const r = parseSong($('#songText').value), name = $('#songTitle').value.trim().slice(0, 40) || TX(`내 곡 ${MYSONGS.length + 1}`, `My song ${MYSONGS.length + 1}`);
+  if (!r.notes.length){ $('#songMsg').textContent = TX('읽을 수 있는 음이 없어요. 예: 미레도레 미미미 레레레 또는 MML@t120l8edcdeee', 'No notes found. Try: E4 D4 C4 D4 E4 or MML@t120l8edcdeee'); return; }
   MYSONGS.push({ko:name, notes:r.notes}); store.set(KEY_SONGS, MYSONGS); songMenuUI();
   $('#songSheet').hidden = true; songStart(SONGS.length + MYSONGS.length - 1);
 });
@@ -2029,7 +2054,7 @@ $('#songClose').addEventListener('click', () => { $('#songSheet').hidden = true;
 MYSONGS = (store.get(KEY_SONGS) || []).filter(x => x && typeof x.ko === 'string' && Array.isArray(x.notes) && x.notes.length && x.notes.every(n => Number.isInteger(n) && n >= ROOT && n <= ROOT + 24));
 songMenuUI();
 $('#songBtn').addEventListener('click', () => { const m = $('#songMenu'), open = m.hidden; closePops(); m.hidden = !open; });
-$('#savesBtn').addEventListener('click', () => { closePops(); renderSaves(); $('#saveNote').textContent = '줄 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.'; $('#saveSheet').hidden = false; });
+$('#savesBtn').addEventListener('click', () => { closePops(); renderSaves(); $('#saveNote').textContent = TX('줄·패드 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.', 'Saves the strings, pads, instrument, scale and loop in this browser. They do not move to other devices.'); $('#saveSheet').hidden = false; });
 $('#saveClose').addEventListener('click', () => { $('#saveSheet').hidden = true; });
 $('#scale').addEventListener('change', e => { S.scale = e.target.value; S.laneFlash = {}; warm(S.inst); previewInst(); autosave(); });
 $('#loop').addEventListener('click', loopBtn);
@@ -2038,7 +2063,8 @@ function undo(){ const s = [...S.strings].reverse().find(x => !x.dying); if (s) 
 $('#undo').addEventListener('click', () => { closePops(); undo(); });
 $('#clear').addEventListener('click', () => { closePops(); const now = performance.now(); S.strings.forEach(s => removeString(s, now)); songStop(); });
 $('#flipCam').addEventListener('click', async () => { closePops(); try { await openCam(S.facing === 'user' ? 'environment' : 'user'); } catch(e){} });
-$('#faceList').innerHTML = FACE_MODES.map(([id, ko]) => `<button data-m="${id}">${ko}</button>`).join('');
+function buildFaceList(){ $('#faceList').innerHTML = FACE_MODES.map(([id, ko, en]) => `<button data-m="${id}">${TX(ko, en)}</button>`).join(''); faceMenuUI(); }
+buildFaceList();
 $('#faceList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.m === 'mask' && F.mode === 'mask') swapMask(1, performance.now(), F.faces[0]); else setFace(b.dataset.m); closePops(); });
 $('#camBtn').addEventListener('click', () => { const m = $('#camMenu'), open = m.hidden; closePops(); m.hidden = !open; });
@@ -2050,13 +2076,13 @@ async function start(withCam){
   const st = $('#status'); $('#startCam').disabled = $('#startTouch').disabled = true;
   if (withCam){
     try {
-      st.textContent = '카메라를 여는 중…'; await openCam('user');
-      st.textContent = '손 추적 모델을 불러오는 중… (약 8MB)';
+      st.textContent = TX('카메라를 여는 중…', 'Opening the camera…'); await openCam('user');
+      st.textContent = TX('손 추적 모델을 불러오는 중… (약 8MB)', 'Loading hand tracking… (about 8 MB)');
       if (TRACK !== 'main' && trackerStart()){ const t0 = performance.now(); while (!TW.ready && !TW.failed && performance.now() - t0 < 30000) await new Promise(r => setTimeout(r, 100)); }
       if (!TW.ready){ if (TW.w) TW.w.terminate(); TW.on = false; await loadHands(); }
       S.mode = 'cam';
     } catch(e){
-      st.textContent = '카메라를 쓸 수 없어서 터치 모드로 시작해요. (' + (e && e.name || '오류') + ')';
+      st.textContent = TX('카메라를 쓸 수 없어서 터치 모드로 시작해요. (', 'The camera is not available, starting in touch mode. (') + (e && e.name || TX('오류', 'error')) + ')';
       await new Promise(r => setTimeout(r, 1600)); S.mode = 'touch'; $('#camBtn').hidden = true;
     }
   } else { S.mode = 'touch'; $('#camBtn').hidden = true; }
@@ -2065,24 +2091,41 @@ async function start(withCam){
   if (SHARED){
     history.replaceState(null, '', location.pathname + location.search);
     const st = decodeShare(SHARED);
-    if (st && (st.strings.length || st.pads?.length) && restore(st, false)){ hintOnce(st.pads?.length ? '공유받은 줄과 패드 배치예요. 같은 배치로 쳐 보세요' : '공유받은 줄 배치예요. 같은 배치로 쳐 보세요'); autosave(); }
+    if (st && (st.strings.length || st.pads?.length) && restore(st, false)){ hintOnce(st.pads?.length ? TX('공유받은 줄과 패드 배치예요. 같은 배치로 쳐 보세요', 'A shared layout of strings and pads. Play the same one') : TX('공유받은 줄 배치예요. 같은 배치로 쳐 보세요', 'A shared layout. Play the same one')); autosave(); }
   }
   if (!S.strings.length){
     const cur = store.get(KEY_CUR);
-    if (cur && (cur.strings?.length || cur.pads?.length) && restore(cur, false)) hintOnce('지난번에 걸어 둔 줄을 불러왔어요'); else seedStrings();
+    if (cur && (cur.strings?.length || cur.pads?.length) && restore(cur, false)) hintOnce(TX('지난번에 걸어 둔 줄을 불러왔어요', 'Your last strings are back')); else seedStrings();
   }
   warm(S.inst);
 }
 $('#startCam').addEventListener('click', () => start(true));
 $('#startTouch').addEventListener('click', () => start(false));
-if (SHARED) $('#status').textContent = '공유받은 줄 배치가 있어요. 시작하면 그 배치로 열려요.';
-if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext){ $('#startCam').disabled = true; $('#status').textContent = '이 브라우저(또는 http 주소)에서는 카메라를 쓸 수 없어요. https 주소로 열어 주세요.'; }
+if (SHARED) $('#status').textContent = TX('공유받은 줄 배치가 있어요. 시작하면 그 배치로 열려요.', 'A shared layout is waiting; it opens when you start.');
+if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext){ $('#startCam').disabled = true; $('#status').textContent = TX('이 브라우저(또는 http 주소)에서는 카메라를 쓸 수 없어요. https 주소로 열어 주세요.', 'The camera is not available in this browser (or on an http address). Open it over https.'); }
 
+function applyLang(){
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-en]')){ if (el.dataset.ko == null) el.dataset.ko = el.innerHTML; el.innerHTML = LANG === 'en' ? el.dataset.en : el.dataset.ko; }
+  for (const el of document.querySelectorAll('[data-en-aria]')){ if (el.dataset.koAria == null) el.dataset.koAria = el.getAttribute('aria-label') || ''; el.setAttribute('aria-label', LANG === 'en' ? el.dataset.enAria : el.dataset.koAria); }
+  for (const el of document.querySelectorAll('[data-en-ph]')){ if (el.dataset.koPh == null) el.dataset.koPh = el.getAttribute('placeholder') || ''; el.setAttribute('placeholder', LANG === 'en' ? el.dataset.enPh : el.dataset.koPh); }
+  $('#langBtn').textContent = $('#langBtn2').textContent = TX('English', '한국어');
+  if (DEMO.seen) $('#demoLabel').textContent = TX('데모 다시 보기', 'Watch the demo again');
+  $('#saveNote').textContent = TX('줄·패드 배치, 악기, 음계, 루프를 이 기기의 브라우저에 저장해요. 다른 기기로는 옮겨지지 않아요.', 'Saves the strings, pads, instrument, scale and loop in this browser. They do not move to other devices.');
+  buildInstMenu(); $('#instBtn span').textContent = instName(S.inst);
+  songMenuUI(); buildFaceList(); $('#maskGrid').textContent = ''; maskGridUI(); padUI(); loopUI();
+  if (!R.rec && !R.cd) $('#rec span').textContent = TX('녹화', 'Record');
+  bgSig = ''; hintAt = 0;
+}
+function setLang(l){ LANG = l; try { localStorage.setItem(KEY_LANG, l); } catch(e){} applyLang(); }
+$('#langBtn').addEventListener('click', () => setLang(LANG === 'en' ? 'ko' : 'en'));
+$('#langBtn2').addEventListener('click', () => { closePops(); setLang(LANG === 'en' ? 'ko' : 'en'); });
+applyLang();
 addEventListener('resize', resize); resize(); setInst(0);
 requestAnimationFrame(frame);
 
 // test hook: feed normalised landmarks as if MediaPipe had found them
-window.__airStrings = {S, LP, R, F, HN, TW, MAIN, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
+window.__airStrings = {S, LP, R, F, HN, TW, MAIN, setLang, TX, MI, BK, RP, DEMO, A, Q, defaultPads, padsToggle, padEditToggle, binPos, pageAway, pageBack, MASKS, INST, SONGS, SG, parseSong, midiBytes, shareCode, decodeShare, demoStart, bkToggle, setFace, faceSwipe, feedFace: d => { F.fake = d; }, feed: hands => { S.fakeMode = true; S.fake = hands; }, voices: () => A.voices.length, songStart, snapshot, restore, composeCanvas: () => R.cv};
 }
 </script>
 <!-- Cloudflare Web Analytics: no cookies, counts visits only; loaded on the public address alone, so local runs and tests are not counted (the site token is public by design) -->

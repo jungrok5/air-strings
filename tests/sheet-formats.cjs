@@ -6,7 +6,7 @@ const SHOTS = process.env.SHOTS || path.join(__dirname, '.out');
 require('fs').mkdirSync(SHOTS, { recursive: true });
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({ locale: 'ko-KR' });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(400);
   const TW = [60,60,67,67,69,69,67];
