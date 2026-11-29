@@ -236,7 +236,8 @@ h2{margin:0 0 14px;font:400 32px/1.05 "Black Han Sans",sans-serif}
   </div>
 </div>
 
-<script>if (location.protocol === 'http:' && location.hostname === 'strings.num2323.com') location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
+<script>/* camera needs https: move there, but only once https really answers (a missing certificate must not strand anyone) */
+if (location.protocol === 'http:' && location.hostname === 'strings.num2323.com') fetch('https://' + location.host + '/CNAME', {mode:'no-cors', cache:'no-store'}).then(() => location.replace('https://' + location.host + location.pathname + location.search + location.hash)).catch(() => {});</script>
 <script type="module">
 {
 const $ = s => document.querySelector(s);
@@ -1348,7 +1349,7 @@ function drawFaceLayer(now){
 
 /* ---------- hands: MediaPipe in the browser ---------- */
 let landmarker = null, visionP = null;
-const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35';
 function vision(){
   return visionP ||= (async () => { const mod = await import(V + '/vision_bundle.mjs'); return {mod, files: await mod.FilesetResolver.forVisionTasks(V + '/wasm')}; })().catch(e => { visionP = null; throw e; });
 }
@@ -1441,7 +1442,7 @@ async function loadHands(){
 }
 async function openCam(facing){
   if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
-  const st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:facing, width:{ideal:1280}, height:{ideal:720}}});
+  const st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:facing, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}}});
   video.srcObject = st; await video.play().catch(()=>{});
   S.facing = facing; S.mirror = facing === 'user';
   video.classList.toggle('mirror', S.mirror); video.classList.toggle('on', F.mode !== 'hide');
